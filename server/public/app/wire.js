@@ -224,12 +224,85 @@
     document.querySelectorAll('a[href]').forEach(function (a) { a.addEventListener('click', function () { left = false; clearInterval(t); }); });
   });
 
+  // Give screen: the item carousel and the amount arc.
+  if (page === 'Donate' || page === 'DonateCrash') ready(function () {
+    var crashGift = page === 'DonateCrash';
+    var ITEMS = {
+      'Blankets': { one: 'piece', many: 'pieces', label: 'Blankets', still: 25, max: 25 },
+      'Cooking oil': { one: 'bottle', many: 'bottles', label: 'Cooking oil 2 L', still: 30, max: 30 },
+      'Rice 5 kg': { one: 'bag', many: 'bags', label: 'Rice 5 kg', still: 40, max: 40 },
+      'Cash': { cash: true, label: 'Cash', min: 10, max: 500, still: crashGift ? 'RM 4,750' : 'RM 17,500' },
+      'Hygiene kit': { one: 'kit', many: 'kits', label: 'Hygiene kit', still: 20, max: 20 }
+    };
+    var btns = Array.prototype.filter.call(document.querySelectorAll('button[aria-label]'), function (b) { return ITEMS[b.getAttribute('aria-label')]; });
+    if (btns.length !== 5) return;
+    var slots = btns.map(function (b) { var im = b.querySelector('img'); return { b: b.getAttribute('style'), i: im ? im.getAttribute('style') : null }; });
+    var order = btns.slice(); // circular order as drawn
+    var badge = null; btns.forEach(function (b) { Array.prototype.forEach.call(b.children, function (c) { if (c.tagName !== 'IMG' && !badge) badge = c; }); });
+    var leaves = Array.prototype.filter.call(document.querySelectorAll('body *'), function (d) { return !d.children.length; });
+    var qty = leaves.filter(function (d) { return /^(\d+ bags?|RM \d+)$/.test(d.textContent.trim()); })[0];
+    var info = leaves.filter(function (d) { return /still needed/.test(d.textContent); })[0];
+    var ends = Array.prototype.filter.call(document.querySelectorAll('span'), function (e) { return /^(1 bag|40 bags|RM \d+)$/.test(e.textContent.trim()); });
+    var svg = Array.prototype.filter.call(document.querySelectorAll('svg'), function (v) { return v.getAttribute('viewBox') === '0 0 350 120'; })[0];
+    var paths = svg ? svg.querySelectorAll('path') : [], knob = svg ? svg.querySelector('circle') : null;
+    var FULL = 'M8 116 C60 52 140 28 232 30 C288 32 318 72 344 108';
+    var L = 0, cur = null, t = 0.03;
+    if (svg && paths.length >= 2) {
+      paths[1].setAttribute('d', FULL); paths[0].setAttribute('d', FULL);
+      svg.insertBefore(paths[1], paths[0]); L = paths[0].getTotalLength();
+      svg.style.touchAction = 'none'; svg.style.cursor = 'pointer';
+    }
+    function value() {
+      var it = ITEMS[cur];
+      if (it.cash) { var v = Math.round((it.min + t * (it.max - it.min)) / 10) * 10; return { v: v, text: 'RM ' + v }; }
+      var n = Math.max(1, Math.round(1 + t * (it.max - 1))); return { v: n, text: n + ' ' + (n === 1 ? it.one : it.many) };
+    }
+    function draw() {
+      var it = ITEMS[cur], val = value();
+      if (qty) qty.textContent = val.text;
+      if (info) info.textContent = it.cash ? 'Cash · ' + it.still + ' still needed' : it.label + ' · ' + it.still + ' ' + it.many + ' still needed';
+      if (ends.length === 2) { ends[0].textContent = it.cash ? 'RM ' + it.min : '1 ' + it.one; ends[1].textContent = it.cash ? 'RM ' + it.max : it.max + ' ' + it.many; }
+      if (L) {
+        paths[0].setAttribute('stroke-dasharray', (L * t) + ' ' + L);
+        var pt = paths[0].getPointAtLength(L * t); if (knob) { knob.setAttribute('cx', pt.x); knob.setAttribute('cy', pt.y); }
+      }
+      sessionStorage.setItem('sanad-gift', it.cash ? val.text : val.text + ' × ' + it.label);
+    }
+    function select(b) {
+      var k = order.indexOf(b);
+      order.forEach(function (x, idx) {
+        var slot = ((idx - k + 2) % 5 + 5) % 5;
+        x.setAttribute('style', slots[slot].b); x.setAttribute('aria-pressed', String(slot === 2));
+        var im = x.querySelector('img'); if (im && slots[slot].i) im.setAttribute('style', slots[slot].i);
+        x.style.transition = 'left .25s, top .25s, width .25s, height .25s';
+      });
+      if (badge) b.appendChild(badge);
+      cur = b.getAttribute('aria-label'); t = ITEMS[cur].cash ? 0.08 : 0.03; draw();
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); select(b); }, true); });
+    function fromPointer(e) {
+      var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * 350 / r.width, y = (e.clientY - r.top) * 120 / r.height, best = 0, bd = 1e9;
+      for (var i = 0; i <= 100; i++) { var p = paths[0].getPointAtLength(L * i / 100), d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = i / 100; } }
+      t = best; draw();
+    }
+    if (L) {
+      var drag = false;
+      svg.addEventListener('pointerdown', function (e) { drag = true; svg.setPointerCapture(e.pointerId); fromPointer(e); });
+      svg.addEventListener('pointermove', function (e) { if (drag) fromPointer(e); });
+      svg.addEventListener('pointerup', function () { drag = false; });
+    }
+    select(crashGift ? btns.filter(function (b) { return b.getAttribute('aria-label') === 'Cash'; })[0] : btns[2]);
+  });
+
+  if (page === 'Receipt') ready(function () { var g = sessionStorage.getItem('sanad-gift'); if (g) setAll('2 bags × Rice 5 kg', g); });
+
   // ---- Make the design's static controls work for the demo ----
   ready(function () {
     // Chips and choice tiles: tap to select. Groups with more than one picked chip allow many.
     var groups = new Map();
     document.querySelectorAll('button[aria-pressed]').forEach(function (b) {
       if (/^(EN|BM)$/.test(b.textContent.trim())) return;
+      if (/position: absolute/.test(b.getAttribute('style') || '')) return; // the Give carousel has its own code
       var g = b.parentElement; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(b);
     });
     groups.forEach(function (bs) {
@@ -411,14 +484,9 @@
       });
       document.querySelectorAll('img[src*="flood"]').forEach(function (im) { im.removeAttribute('src'); im.style.background = 'linear-gradient(160deg,#2B2F33,#55606A)'; });
     }
-    if (page === 'DonateCrash') {
-      var cash = document.querySelector('button[aria-label="Cash"]'); if (cash) cash.click();
-      setAll('Rice 5 kg · 40 bags still needed', 'Cash · RM 4,750 still needed');
-      setAll('2 bags', 'RM 50'); setAll('40 bags', 'RM 500'); setAll('1 bag', 'RM 10');
-      sessionStorage.setItem('sanad-gift', 'RM 50');
-    }
     if (page === 'ReceiptCrash') {
       var gift = sessionStorage.getItem('sanad-gift') || 'RM 50';
+      setAll('RM 50 · Help Aina after a highway crash', gift + ' · Help Aina after a highway crash');
       setAll('2 bags × Rice 5 kg', gift + ' · Help Aina after a highway crash');
       setAll('Show this QR at Masjid Al-Hidayah. Staff scan it to confirm your items arrived.', 'Keep this receipt. Surau Al-Hidayah (demo) uses your gift for Aina’s hospital bills.');
       setAll('Received and verified', 'Received by Surau Al-Hidayah');
