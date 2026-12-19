@@ -31,7 +31,7 @@ SANAD connects Rakyat (the public) with mosques, NGOs and community volunteers b
 ```
 Kiro — spec-driven development (.kiro/specs/crash-sos: requirements, design, tasks); generated server and rule engine
 Nebius Token Factory — open-model LLM rewrites alerts into English and Malay from rule facts; fixed template fallback
-Flutter, Dart, SQLite — Android app (my.sanad.app)
+HTML, JavaScript — labelled web driver simulator, same API as a future app
 Node.js, Express, SQLite — independent monitoring server, 10-second worker, demo clock
 Mobbin — UI research for SOS, countdown and map screens   (only if actually used)
 ```
@@ -43,7 +43,7 @@ Mobbin — UI research for SOS, countdown and map screens   (only if actually us
 | Part | Status |
 |---|---|
 | Crash SOS server: trip start, heartbeats, worker, R1/R2 rules, cancellation, de-duplication, contact inbox, coordinator view, EN/BM alerts, Nebius rewrite + template fallback | **Working build** (target for today) |
-| Driver flow in Flutter, or labelled web simulator if Flutter is not connected by 12:45 | Working / simulator |
+| Driver flow in the labelled web simulator | **Working build** |
 | SOS evidence, recovery support, insurance helper, flood check-in, responder map, allocation, programs, share card, donate, receipt, zakat, offline QR relay | **Clickable UI prototype** |
 | Payments, zakat collection, insurance claims, emergency-service integration | **Not built** — out of scope |
 
@@ -205,7 +205,7 @@ Judging weights: Working build 30 · Technical quality 20 · Problem & track fit
 
 SANAD is a community-led crisis response platform. This hackathon build adds **Crash SOS**, an extension of Safety Journey: "When your phone goes silent, your community checks on you." The wider SANAD product retains its multi-hazard and humanitarian scope. Crash SOS is the new feature being prioritised for today's build.
 
-The authoritative codebase is [NEOHXY/sanad](https://github.com/NEOHXY/sanad). Review the current branch before implementing the spec. Existing features must be preserved. This document specifies the agreed target and does not certify current implementation status.
+This is a fresh build in NEOHXY/sanad-app, started at the event. No code from the earlier prototype (NEOHXY/sanad) is reused. This document specifies the agreed target and does not certify current implementation status.
 
 A driver starts a monitored trip while online. The phone sends heartbeats to an independent server. If the phone reports a possible impact, or goes silent after abnormal motion, a server-side worker raises a welfare-check alert to a trusted contact (family or jemaah). The contact can escalate to a community coordinator (mosque volunteer team or NGO). A human always decides further action.
 
@@ -215,10 +215,10 @@ This is a prototype using synthetic data only. It is NOT crash detection, does n
 
 | Area | Today's scope |
 |---|---|
-| Rakyat portal | Preserve the existing help board, manual SOS, safety updates, medical profile and existing crisis flows. Add the monitored driving journey and Crash SOS prompt. |
-| Crisis types | Preserve existing fire, flood, landslide, medical, missing-person and other supported help categories. Each can use the existing manual report or emergency flow. R1 and R2 apply only to monitored driving journeys. |
-| Organisation and community | Preserve existing coordinator, signed bulletin and supply workflows. Add Contact Inbox, case referral, volunteer assignment and Coordinator View for Crash SOS. |
-| Communication | Preserve the repository's existing QR and SMS workflows. The new MVP uses the shared server and test inbox. New SOS-specific QR import, Nearby relay, LoRa and satellite are deferred. |
+| Rakyat portal | Build the monitored driving journey, the manual SOS button and the Crash SOS prompt in the web driver simulator. Other public flows stay in the clickable UI prototype today. |
+| Crisis types | R1 and R2 apply only to monitored driving journeys. Fire, flood and other crises stay in the UI prototype today. |
+| Organisation and community | Build the Contact Inbox, case referral, volunteer assignment and Coordinator View for Crash SOS. |
+| Communication | The MVP uses the shared server and the test inbox. QR relay, SMS, Nearby relay, LoRa and satellite are deferred. |
 | Long-term plan | SANAD 2.1 remains the product roadmap, including wider donation, medical and insurance assistance, social aid, volunteer matching, resource management, all nine design inspirations and arrival-time monitoring. No additional implementation of those modules is required today. |
 
 ### End-to-end workflow
@@ -241,7 +241,7 @@ flowchart TD
     M --> E
 ```
 
-The existing manual crisis workflow remains available independently. Only enabled, online-started journeys are monitored by the new backend. When disconnected, the server sees only previously received evidence and location. If no abnormal evidence reached the server, today's R1/R2 engine cannot infer a crash from silence alone.
+Manual reports for other crises stay in the UI prototype today. Only enabled, online-started journeys are monitored by the new backend. When disconnected, the server sees only previously received evidence and location. If no abnormal evidence reached the server, today's R1/R2 engine cannot infer a crash from silence alone.
 
 ## Glossary
 
@@ -305,8 +305,8 @@ The existing manual crisis workflow remains available independently. Only enable
 
 1. WHEN peak acceleration exceeds IMPACT_G_THRESHOLD AND the last speed exceeds IMPACT_MIN_SPEED_KMH THE CLIENT SHALL immediately upload an Impact Event and show a CANCEL_WINDOW_S visual and audible prompt with "I'm safe" and "Get help now".
 2. WHEN the driver taps "I'm safe" THE CLIENT SHALL send a cancellation immediately and display "Cancellation pending" until the server acknowledges it.
-3. WHEN the driver taps "Get help now" AND the server receives the request THE SYSTEM SHALL create a high-priority Alert Episode immediately. IF the request cannot reach the server THEN THE CLIENT SHALL show that it is not delivered and preserve the existing manual SOS options.
-4. THE manual SOS SHALL bypass the countdown. THE CLIENT SHALL preserve existing manual SOS entry points for all supported emergencies. The demo must not call actual emergency services.
+3. WHEN the driver taps "Get help now" AND the server receives the request THE SYSTEM SHALL create a high-priority Alert Episode immediately. IF the request cannot reach the server THEN THE CLIENT SHALL show that it is not delivered and keep the manual SOS button available.
+4. THE manual SOS SHALL bypass the countdown. THE manual SOS button SHALL stay available in every trip state. The demo must not call actual emergency services.
 
 ### Requirement 4: Independent worker
 
@@ -413,7 +413,7 @@ The existing manual crisis workflow remains available independently. Only enable
 
 ## Implementation handoff and priorities
 
-Use the agreed four-hour scope. Keep a single Node.js + Express + SQLite server with a 10-second in-process worker and independent demo clock. Use the same server for Contact Inbox, Coordinator View and Driver Simulator. Reuse the existing Flutter application and integrate only the required new journey screens and endpoints. Verify current repository structure before editing.
+Use the agreed four-hour scope. Keep a single Node.js + Express + SQLite server with a 10-second in-process worker and independent demo clock. Use the same server for Contact Inbox, Coordinator View and Driver Simulator. Build fresh in sanad-app and reuse no code from the earlier prototype. Today's driver client is the labelled web simulator; a Flutter client can call the same endpoints later.
 
 | Time (MYT) | A — server and rules | B — Flutter | C — pitch and integration |
 |---|---|---|---|
@@ -448,7 +448,7 @@ Use the seven-slide structure: problem, independent server and community respons
 | 12 | R1 impact timeout then R2 silence for the same event | One alert episode with both reasons, one initial notification |
 | 13 | End Trip while an alert is awaiting resolution | Journey monitoring stops; existing alert remains open |
 | 14 | Switch EN and BM; disable Nebius | Each screen shows one language; templates remain readable and no extra notification appears |
-| 15 | Open existing fire/flood/manual SOS and preserved help or supply screens | Existing functionality remains available; no synthetic driving alert is generated for a manual fire/flood report |
+| 15 | Manual SOS from the simulator | Inbox and coordinator show "Help requested by driver" at once; no R1 or R2 reason is added |
 
 ## Pre-submission checklist (sponsor evidence)
 
@@ -456,7 +456,7 @@ Use the seven-slide structure: problem, independent server and community respons
 - [ ] Nebius: one real model output and one template fallback, logged
 - [ ] Mobbin: reference screens named on the sponsor slide
 - [ ] README states what ran live, what is simulated and what is roadmap
-- [ ] Five starred demo cases pass and targeted regression tests pass for rule precedence, cancellation, End Trip, battery/signal context, EN/BM localisation and preserved multi-hazard flows
+- [ ] Five starred demo cases pass and targeted regression tests pass for rule precedence, cancellation, End Trip, battery/signal context, and EN/BM localisation
 - [ ] Use fictional data only; demonstrate the same incident timeline across roles
 - [ ] Pitch states that total loss of connectivity before abnormal evidence reaches the server cannot generate a real-time crash alert with this MVP
 - [ ] Submit before 15:00 MYT and verify receipt; retain the wider SANAD 2.1 product plan separately
