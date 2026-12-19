@@ -70,6 +70,7 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   mount('programs', r => r({ db, now, demoRoutes: true }));
   mount('zakat', r => r({}));
   mount('aid', r => r({ db, now, demoRoutes: true }));
+  mount('aid-delivered', r => r({ db, now, simulated, demoRoutes: true }));
   mount('saferoute', r => r({ db, now, simulated, demoRoutes: true }));
   mount('activity', r => r({ db, now, sender: require('../activity/push').memorySender(), demoRoutes: true }));
 
