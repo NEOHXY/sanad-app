@@ -35,18 +35,63 @@
     return el.parentElement;
   }
 
-  // 1.5 SOS sent: create a real alert on the server, add a real photo and voice note.
+  // Any screen other than the two "SOS sent" screens starts a fresh SOS next time.
+  if (page !== 'SOSPack' && page !== 'HelpSent') sessionStorage.removeItem('sanad-sos');
+
+  function hhmm() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function setAll(txt, to) { document.querySelectorAll('body *').forEach(function (e) { if (e.children.length === 0 && e.textContent.indexOf(txt) >= 0) e.textContent = e.textContent.split(txt).join(to); }); }
+
+  // Sends the SOS through the trips API. Resolves with the incident id, rejects if the server did not take it.
+  function sendSOS(source, note) {
+    var done = sessionStorage.getItem('sanad-sos');
+    if (done) return Promise.resolve(JSON.parse(done));
+    if (!live) return Promise.reject(new Error('not served by the Sanad server'));
+    var rid = 'phone-' + Date.now();
+    return api('POST', '/api/trips', { request_id: rid, driver_name: 'Aina (demo)', contact_name: 'Mum (demo)', backup_name: 'Masjid Al-Hidayah (demo)', consent_mosque: true, destination: 'Melaka' })
+      .then(function (t) {
+        return api('POST', '/api/trips/' + t.trip_id + '/heartbeats', { seq: 1, captured_at: Date.now(), lat: 2.2667, lng: 102.2833, accuracy_m: 12, speed_kmh: 0, battery_pct: 64, signal: 'good' })
+          .then(function () { return api('POST', '/api/trips/' + t.trip_id + '/help', { request_id: rid + '-h', source: source, description: note }); });
+      })
+      .then(function (h) { var out = { id: h.incident_id, at: hhmm() }; sessionStorage.setItem('sanad-sos', JSON.stringify(out)); return out; });
+  }
+
+  // 1.6 Help status, reached from Report an incident > Voice SOS.
+  if (page === 'HelpSent') ready(function () {
+    var h = byText('Help requested') || byText('Bantuan diminta');
+    setAll('10:12', '…');
+    if (h) h.textContent = 'Sending…';
+    sendSOS('manual_sos', 'SOS from Report an incident (voice or typed).').then(function (r) {
+      if (h) h.textContent = 'Help requested';
+      setAll('…', r.at);
+      toast('SOS on the server: ' + r.id);
+    }).catch(function (e) {
+      console.warn(e);
+      if (h) { h.textContent = 'Not delivered'; h.style.color = '#B91C1C'; }
+      setAll('…', '—');
+      var r2 = byText('Received by SANAD'); if (r2) r2.textContent = 'Not received yet. Call 999 if in danger.';
+    });
+  });
+
+  // 1.5 SOS sent: success only after the server answers; real photo and voice note.
   if (page === 'SOSPack') ready(function () {
-    if (live && !sessionStorage.getItem('sanad-sos')) {
-      var rid = 'phone-' + Date.now();
-      api('POST', '/api/trips', { request_id: rid, driver_name: 'Aina (demo)', contact_name: 'Mum (demo)', backup_name: 'Masjid Al-Hidayah (demo)', consent_mosque: true, destination: 'Melaka' })
-        .then(function (t) {
-          return api('POST', '/api/trips/' + t.trip_id + '/heartbeats', { seq: 1, captured_at: Date.now(), lat: 2.2667, lng: 102.2833, accuracy_m: 12, speed_kmh: 0, battery_pct: 64, signal: 'good' })
-            .then(function () { return api('POST', '/api/trips/' + t.trip_id + '/help', { request_id: rid + '-h', source: 'get_help_now', description: 'SOS from phone after a crash. Photo and voice note on the phone.' }); });
-        })
-        .then(function (h) { sessionStorage.setItem('sanad-sos', h.incident_id); toast('SOS on the server: ' + h.incident_id + ' · open /inbox or /coordinator'); })
-        .catch(function (e) { console.warn('SOS not sent to server', e); });
-    }
+    var h = byText('Help is being alerted') || byText('Bantuan sedang dimaklumkan');
+    var sub = document.querySelector('body') && Array.prototype.filter.call(document.querySelectorAll('body *'), function (e) { return e.children.length === 0 && /got your SOS at|menerima SOS anda/.test(e.textContent); })[0];
+    var subText = sub ? sub.textContent : '';
+    if (h) h.textContent = 'Sending your SOS…';
+    if (sub) sub.textContent = 'Waiting for SANAD to confirm.';
+    sendSOS('get_help_now', 'SOS from phone after a crash. Photo and voice note on the phone.').then(function (r) {
+      if (h) h.textContent = 'Help is being alerted';
+      if (sub) sub.textContent = subText.replace('10:12', r.at);
+      setAll('10:12', r.at);
+      toast('SOS on the server: ' + r.id + ' · open /inbox or /coordinator');
+    }).catch(function (e) {
+      console.warn(e);
+      if (h) { h.textContent = 'Not delivered'; h.style.color = '#B91C1C'; }
+      if (sub) sub.textContent = 'Your SOS did not reach SANAD. Call 999 if you are in danger.';
+      setAll('10:12', '—');
+      var ic = h && h.parentElement && h.parentElement.previousElementSibling;
+      if (ic && ic.querySelector('svg')) ic.innerHTML = '<b style="color:#fff;font-size:28px;font-family:Arial">!</b>';
+    });
     var ph = byText('Add photo') || byText('Tambah gambar');
     if (ph) {
       var tile = tileOf(ph), inp = document.createElement('input');
@@ -65,7 +110,8 @@
     }
     var vo = byText('Voice note') || byText('Nota suara');
     if (vo) {
-      var vt = tileOf(vo), sub = byText('0:12 recorded') || byText('0:12 dirakam');
+      var vt = tileOf(vo), vsub = byText('0:12 recorded') || byText('0:12 dirakam');
+      if (vsub) vsub.textContent = 'Tap to record';
       vt.style.cursor = 'pointer';
       vt.addEventListener('click', function () {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Mic not available here'); return; }
@@ -73,8 +119,8 @@
           var rec = null; try { rec = new MediaRecorder(s); rec.start(); } catch (e) {}
           var t0 = Date.now(), id = setInterval(function () {
             var sec = Math.floor((Date.now() - t0) / 1000);
-            if (sub) sub.textContent = '0:' + String(sec).padStart(2, '0') + ' recording…';
-            if (sec >= 12) { clearInterval(id); try { rec && rec.stop(); } catch (e) {} s.getTracks().forEach(function (k) { k.stop(); }); if (sub) sub.textContent = '0:12 recorded'; toast('Voice note added to your SOS'); }
+            if (vsub) vsub.textContent = '0:' + String(sec).padStart(2, '0') + ' recording…';
+            if (sec >= 12) { clearInterval(id); try { rec && rec.stop(); } catch (e) {} s.getTracks().forEach(function (k) { k.stop(); }); if (vsub) vsub.textContent = '0:12 recorded'; toast('Voice note added to your SOS'); }
           }, 250);
         }).catch(function () { toast('Mic permission refused'); });
       });
