@@ -8,6 +8,7 @@ Built at Conf Muslim Hack 2026, track "Community-Led Crisis Response".
 
 - Work in this repo started on 19 Dec 2026, at the event.
 - We build in [Kiro](https://kiro.dev). Its steering docs, specs and hooks live in `.kiro/`.
+- Who can do what, and how each flow goes: [docs/roles-and-flows.md](docs/roles-and-flows.md).
 
 ## Earlier prototype
 
