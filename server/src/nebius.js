@@ -3,7 +3,7 @@
 // The API key is never logged or returned in errors.
 
 const DEFAULT_BASE_URL = 'https://api.tokenfactory.nebius.com/v1/';
-const DEFAULT_MODEL = 'meta-llama/Llama-3.3-70B-Instruct';
+const DEFAULT_MODEL = 'Qwen/Qwen3-30B-A3B-Instruct-2507';
 
 function createNebiusClient({ apiKey, baseUrl, model, fetchImpl = globalThis.fetch } = {}) {
   const base = (baseUrl || DEFAULT_BASE_URL).replace(/\/?$/, '/');

@@ -44,7 +44,7 @@ Today the phone is a web simulator, and all people and places are made up.
 | Share card for a program, with the same figures as the app at that moment | Live | T16 | `/p/<program id>` |
 | Offline SOS by QR relay: the phone shows a QR, a passer-by uploads it, the SOS ID stops duplicates | Live. "Send by SMS" only opens the phone's messages app; the server never sends SMS | T19 | `/relay.html` |
 | Hazard reports: "Reported" until a verified NGO confirms or clears it | Live, on a made-up town grid, not real map coordinates | T23 | `/hazards` |
-| Alert text in English and Malay: template first, then a Nebius rewrite of the same entry; template kept if Nebius fails | Live | S7 | TODO verify: merged, and the logs hold one Nebius output and one fallback |
+| Alert text in English and Malay: template first, then a Nebius rewrite of the same entry; template kept if Nebius fails | Live | S7 | Checked 19 Dec: INC-261219-TFVN got the template at once, then a Nebius rewrite (Qwen/Qwen3-30B-A3B-Instruct-2507) about 5 s later; INC-261219-5MHP kept the template when Nebius returned an error |
 | Speed, jolt, sharp stop, battery and signal | **Simulated.** The simulator sends them | S4 | The simulator header shows the "Simulator" label, and each reading is tagged "Simulated" |
 | Waiting time in the demo | **Simulated.** The demo clock skips ahead, labelled "Simulated time" | S1 | The badge appears when the demo clock is moved. Our ★ test run used real time |
 | People, places and phone numbers | **Made up**, marked "(demo)". No real person is contacted | all | Demo data uses names marked "(demo)" |
@@ -111,7 +111,7 @@ Work in this repo started on 19 Dec 2026, at the event. We list only what we rea
 - **Claude Code:** wrote the code for the trip API (S2), the web simulator (S4), the shared incident record and Contact Inbox (S5), the Coordinator view (S6), and the changes that join them to the S1 server and the S3 worker. It also wrote the modules for volunteer tasks (T7), accounts (T1), safety profile (T2), push alerts, help status and the 999 card (T6, with T18), flood warnings (T9), flood check-in (T10), responder map (T11), programs and QR receipts (T14), share cards (T16), offline QR relay (T19) and hazard reports (T23), with their tests. Its branches start with `claude/`. It also drafted this README, the form answers and the video script.
 - **Claude (claude.ai):** the clickable UI prototype, SANAD UI v2, is a Claude artifact. TODO verify: confirm with whoever made it.
 - **[Kiro](https://kiro.dev):** we wrote the requirements first ([final.md](final.md) Appendix A). Kiro turned them into a design, a task list and steering docs in `.kiro/`, after the first code was built, then updated them to match the finished code. Kiro did not write the app code.
-- **[Nebius Token Factory](https://nebius.com/services/token-factory):** an open model rewrites each alert in English and Malay from the alert's facts only; the template stays if it fails. TODO verify: S7 is merged, and the logs hold one real Nebius output and one template fallback. Name the model.
+- **[Nebius Token Factory](https://nebius.com/services/token-factory):** an open model rewrites each alert in English and Malay from the alert's facts only; the template stays if it fails. Model: `Qwen/Qwen3-30B-A3B-Instruct-2507`. Checked on 19 Dec with one real rewrite and one template fallback.
 - **Node.js, Express, SQLite:** the server and the shared incident record.
 - **HTML, JavaScript, Leaflet, OpenStreetMap:** the web pages and the street map.
 
