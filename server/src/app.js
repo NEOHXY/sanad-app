@@ -16,6 +16,7 @@ const hazardsRouter = require('../hazards/router');
 const shareRouter = require('../share/router');
 const programsRouter = require('../programs/router');
 const relayRouter = require('../relay/router');
+const responderRouter = require('../responder/router');
 
 // Builds the Express app with every router on one database:
 //   S2 → /api/trips: trips, heartbeats, impact, cancel, help, end   (Neoh)
@@ -79,6 +80,7 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   app.use(shareRouter({ db, now }));
   app.use(programsRouter({ db, now, demoRoutes: true })); // T14; demo actor header until T1 accounts are mounted
   app.use(relayRouter({ db, now }));
+  app.use(responderRouter({ db, now, demoRoutes: true }));  // T11 responder map
 
   const simulatorDir = path.join(__dirname, '..', 'simulator', 'public');
   if (fs.existsSync(simulatorDir)) app.use('/simulator', express.static(simulatorDir));
