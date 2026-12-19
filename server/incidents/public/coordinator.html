@@ -13,6 +13,8 @@
   .hint{font-size:12px;color:var(--teal)}
   .hint.warn{color:var(--red)}
   h3{font-size:15px;margin:16px 0 6px}
+  .vol{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #eee}
+  .vol.on b{color:var(--teal)}
   select{font:inherit;padding:10px 14px;border-radius:999px;border:1px solid #ccc;background:#fff}
 </style>
 </head>
@@ -26,26 +28,24 @@
 <script>
 const { t, esc } = SANAD;
 const ACTOR = new URLSearchParams(location.search).get('as') || 'Ustaz Kamal (demo)';
-// Fictional demo volunteers (Req 13.1).
-const VOLUNTEERS = ['Brother Imran (demo)', 'Sister Nurul (demo)', 'Brother Farid (demo)'];
 const ITEMS = ['family_tried', 'location_recent', 'not_duplicate', 'no_im_safe'];
 const X = {
   en: { human: 'You decide. The system never confirms a crash.', hint_yes: 'record says yes', hint_no: 'check this',
-        outcome: 'Outcome', o_safe: 'Driver is safe', o_helped: 'Help was given', o_false_alarm: 'False alarm',
+        outcome: 'Outcome',
         volunteer: 'Volunteer', family: 'Family' },
   bm: { human: 'Anda yang putuskan. Sistem tidak pernah mengesahkan kemalangan.', hint_yes: 'rekod kata ya', hint_no: 'semak ini',
-        outcome: 'Keputusan', o_safe: 'Pemandu selamat', o_helped: 'Bantuan diberi', o_false_alarm: 'Amaran palsu',
+        outcome: 'Keputusan',
         volunteer: 'Sukarelawan', family: 'Keluarga' },
 };
 const x = (k) => X[SANAD.getLang()][k] || k;
-let sel = null, err = '';
+let sel = null, err = '', danger = false, roster = [];
 
 function tags(i) {
   return `<span class="tag ${i.kind}">${t(i.kind)}</span><span class="tag ${i.status === 'resolved' ? 'safe' : 'grey'}">${t('st_' + i.status)}</span>`;
 }
 
 function actions(i, h) {
-  if (i.status === 'resolved') return `<h3>${t('resolve')}</h3><p>${esc(i.note)}</p>`;
+  if (i.status === 'resolved') return `<h3>${t('resolve')}</h3><p>${i.outcome ? `<b>${t('o_' + i.outcome)}</b> · ` : ''}${esc(i.note)}</p>`;
   const verified = i.status === 'verified' || i.status === 'assigned';
   return `
     ${i.status === 'new' ? `<div class="row"><button class="pill" onclick="act('acknowledge')">${t('acknowledge')}</button></div>` : ''}
@@ -55,16 +55,22 @@ function actions(i, h) {
       ${t('v_' + k)} ${verified ? '' : `<span class="hint ${h[k] ? '' : 'warn'}">· ${x(h[k] ? 'hint_yes' : 'hint_no')}</span>`}</label>`).join('')}
     ${verified ? '' : `<div class="row"><button class="pill primary" id="verify" disabled onclick="verify()">${t('verify')}</button></div>`}
     <h3>2 · ${t('assign')}</h3>
-    <div class="row">
-      <input type="text" id="vol" list="vols" placeholder="${t('volunteer_name')}" value="${esc(i.volunteer || '')}" ${verified ? '' : 'disabled'} style="flex:1">
-      <datalist id="vols">${VOLUNTEERS.map(v => `<option value="${esc(v)}">`).join('')}</datalist>
-      <button class="pill primary" ${verified ? '' : 'disabled'} onclick="act('assign', { volunteer: document.getElementById('vol').value })">${t('assign')}</button>
-    </div>
+    <label class="check"><input type="checkbox" id="dangerous" ${verified ? '' : 'disabled'} ${danger ? 'checked' : ''} onchange="setDanger(this.checked)">
+      ${t('dangerous')} <span class="note">· ${t('dangerous_note')}</span></label>
+    ${roster.map(v => {
+      const blocked = danger && !v.rescue_trained;
+      return `<div class="vol ${i.volunteer_id === v.id ? 'on' : ''}">
+        <div><b>${esc(v.name)}</b><br><span class="note">${v.skills.map(s => t('sk_' + s)).join(', ')} · ${t(v.rescue_trained ? 'trained' : 'untrained')}
+        ${v.distance_km != null ? ` · ${v.distance_km} ${t('km')} (${t('straight')})` : ''}</span></div>
+        <button class="pill primary" data-trained="${v.rescue_trained}" ${verified && !blocked ? '' : 'disabled'} onclick="act('assign', { volunteer_id: '${esc(v.id)}', dangerous: danger })">${t('assign')}</button>
+      </div>`; }).join('')}
+    ${i.task ? `<p class="note">${x('volunteer')}: ${esc(i.volunteer)} · ${t('t_' + i.task.status)}${i.task.report ? ` · ${t('f_' + i.task.report.found)}: ${esc(i.task.report.note)}` : ''}</p>` : ''}
     <h3>3 · ${t('resolve')}</h3>
-    <div class="row"><select id="outcome"><option value="">${x('outcome')}</option>
-      ${['safe', 'helped', 'false_alarm'].map(o => `<option value="${o}">${x('o_' + o)}</option>`).join('')}</select></div>
+    <div class="row"><select id="outcome" onchange="document.getElementById('confirmed').style.display=this.value==='safe'?'':'none'"><option value="">${x('outcome')}</option>
+      ${['safe', 'helped', 'false_alarm'].map(o => `<option value="${o}">${t('o_' + o)}</option>`).join('')}</select></div>
+    <input type="text" id="confirmed" style="display:none" placeholder="${t('confirmed_by')}" value="${esc(i.volunteer || '')}">
     <textarea id="note" placeholder="${t('note')}"></textarea>
-    <div class="row"><button class="pill teal" onclick="act('resolve', { note: document.getElementById('note').value, outcome: document.getElementById('outcome').value || undefined })">${t('resolve')}</button></div>`;
+    <div class="row"><button class="pill teal" onclick="closeCase()">${t('resolve')}</button></div>`;
 }
 
 function detail(i, h) {
@@ -93,17 +99,27 @@ async function render(data) {
   const list = `<div class="list">${data.incidents.map(i => `<button class="pill ${i.id === sel ? 'sel' : ''}" onclick="pick('${esc(i.id)}')">
     ${i.kind === 'manual' ? '🆘' : '⚠️'} ${esc(i.id)} · ${t('st_' + i.status)}</button>`).join('')}</div>`;
   const d = await SANAD.api('/api/coordinator/incidents/' + encodeURIComponent(sel));
+  roster = (await SANAD.api('/api/coordinator/volunteers?incident=' + encodeURIComponent(sel))).volunteers;
   root.innerHTML = list + detail(d.incident, d.hints);
   SANAD.afterRender(d.incident);
 }
 
-function pick(id) { sel = id; err = ''; poller.refresh(); }
+function pick(id) { sel = id; err = ''; danger = false; poller.refresh(); }
 function checks() {
   const all = [...document.querySelectorAll('input[data-k]')].every(b => b.checked);
   const b = document.getElementById('verify'); if (b) b.disabled = !all;
 }
 function verify() {
   act('verify', { checks: Object.fromEntries([...document.querySelectorAll('input[data-k]')].map(b => [b.dataset.k, b.checked])) });
+}
+function setDanger(on) {
+  danger = on;
+  document.querySelectorAll('button[data-trained]').forEach(b => { b.disabled = on && b.dataset.trained !== 'true'; });
+}
+function closeCase() {
+  const outcome = document.getElementById('outcome').value || undefined;
+  act('resolve', { note: document.getElementById('note').value, outcome,
+    confirmed_by: outcome === 'safe' ? document.getElementById('confirmed').value : undefined });
 }
 async function act(action, body = {}) {
   err = '';

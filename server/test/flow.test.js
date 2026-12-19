@@ -196,3 +196,18 @@ test('End Trip stops the worker for that trip; the open alert stays; backup is t
   assert.equal(list[0].backup.name, 'Ayah (demo)');
   assert.ok(list[0].backup.notified_at, 'backup contact told');
 });
+
+test('T7: S1 server serves the volunteer list, so the coordinator page can assign; the volunteer gets the task', async (t) => {
+  const h = await start(); t.after(h.close);
+  const id = await h.trip();
+  const { incident_id: inc } = (await h.post(`/api/trips/${id}/help`, { request_id: 'h', source: 'manual_sos' })).body;
+  const list = await h.get(`/api/coordinator/volunteers?incident=${inc}`);
+  assert.equal(list.status, 200);
+  const vol = list.body.volunteers[0];
+  const checks = { family_tried: true, location_recent: true, not_duplicate: true, no_im_safe: true };
+  assert.equal((await h.post(`/api/coordinator/incidents/${inc}/verify`, { actor: 'Ustaz Kamal (demo)', checks })).status, 200);
+  assert.equal((await h.post(`/api/coordinator/incidents/${inc}/assign`, { actor: 'Ustaz Kamal (demo)', volunteer_id: vol.id })).status, 200);
+  const tasks = await h.get(`/api/volunteer/tasks?as=${vol.id}`);
+  assert.equal(tasks.status, 200);
+  assert.deepEqual(tasks.body.incidents.map((i) => i.id), [inc]);
+});
