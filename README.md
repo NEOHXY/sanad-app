@@ -27,9 +27,9 @@ Today the phone is a web simulator, and all people and places are made up.
 
 | Part | Status | Ticket | Check |
 |---|---|---|---|
-| Server base: Express, SQLite, config, demo clock | Live | S1 | TODO verify: upload to `main` in `server/` finished; run its tests |
+| Server base: Express, SQLite, config, demo clock | Live | S1 | On `main` in `server/`; 4 tests pass. TODO verify: joined with S2, S5 and S6 in one server |
 | Trips, heartbeats, last location, impact event, "I'm safe", "Get help now", manual SOS, End Trip | Live | S2 | TODO verify: merged to `main` (built on `claude/s2-trips-api-9271d1`; 8 tests pass) |
-| Worker every 10 s, rules R1 and R2, one alert per incident | Live | S3 | TODO verify: merged, and ★1 to ★4 pass |
+| Worker every 10 s, rules R1 and R2, one alert per incident | Live | S3 | `server/src/worker.js` and `rules.js` are on `main`. TODO verify: the worker reads the trips S2 stores, and ★1 to ★4 pass |
 | Web driver simulator, labelled "Simulator" | Live | S4 | TODO verify: merged to `main` |
 | Contact Inbox for the family: alert, last known spot on a street map, status steps, timeline | Live | S5 | TODO verify: merged to `main` (built on `claude/project-thread-czbo49`) |
 | Coordinator view for the mosque team: acknowledge, four checks, assign a volunteer, close the case | Live | S6 | TODO verify: merged, and ★5 passes |
@@ -60,7 +60,7 @@ Other limits:
 
 You need Node.js. The parts are not joined into one server yet. TODO verify: update this section once S1 to S7 are merged.
 
-**Trips API with the family inbox and mosque view (S2, S5, S6).** One server, one in-memory database, so the flow runs end to end. Needs Node 22.13 or newer.
+**Trips API with the family inbox and mosque view (S2, S5, S6).** One server and one in-memory database for trips, "Get help now", manual SOS and the two views. It has no worker, so R1 and R2 don't fire here; that needs the join with S1 and S3. Needs Node 22.13 or newer.
 
 ```
 cd server/trips
@@ -89,7 +89,7 @@ npm test
 - `npm test` ran 14 tests, all passing, on 19 Dec 2026 with Node 24.
 - More detail: [server/incidents/README.md](server/incidents/README.md).
 
-**Server base and demo clock (S1).** Being uploaded to `main` in `server/` now. TODO verify: the upload is complete, then run it from the repo root:
+**Server base, demo clock and worker (S1, S3).** On `main` in `server/`. Run it from the repo root:
 
 ```
 npm run setup
@@ -98,6 +98,8 @@ npm test
 ```
 
 - http://localhost:3000 (set `PORT` to change it). Health check: `/api/health`. Demo clock: `/api/demo/clock`.
+- `npm test` ran 4 tests, all passing, on 19 Dec 2026 with Node 24.
+- It starts the S3 worker, but it doesn't serve the trips API, the inbox or the mosque view yet. TODO verify: once S2, S5 and S6 are joined into this server, make this the one command to run, with the page links.
 
 **Nebius key (S7).** Copy `server/.env.example` to `server/.env`, and put the key in `NEBIUS_API_KEY` there, on the server only. `.gitignore` keeps `.env` out of git. Never commit the key. Without a key, alerts use the fixed template. TODO verify: S7 is merged and reads this file.
 
