@@ -29,17 +29,17 @@ Today the phone is a web simulator, and all people and places are made up.
 |---|---|---|---|
 | Server base: Express, SQLite, config, demo clock | Live | S1 | On `main` in `server/`, joined with S2 to S6 |
 | Trips, heartbeats, last location, impact event, "I'm safe", "Get help now", manual SOS, End Trip | Live | S2 | On `main` |
-| Worker every 10 s, rules R1 and R2, one alert per incident | Live | S3 | On `main`, with end-to-end tests for R1, R2 and the control case. TODO verify: ★1 to ★4 pass in the simulator |
+| Worker every 10 s, rules R1 and R2, one alert per incident | Live | S3 | On `main`, with end-to-end tests for R1, R2 and the control case. ★1 to ★4 passed in the simulator on 19 Dec |
 | Web driver simulator, labelled "Simulator" | Live | S4 | On `main`; opens at `/simulator/` |
 | Contact Inbox for the family: alert, last known spot on a street map, status steps, timeline | Live | S5 | On `main` |
-| Coordinator view for the mosque team: acknowledge, four checks, assign a volunteer, close the case | Live | S6 | On `main`. TODO verify: ★5 passes |
+| Coordinator view for the mosque team: acknowledge, four checks, assign a volunteer, close the case | Live | S6 | On `main`. ★5 passed in the simulator on 19 Dec |
 | Alert text in English and Malay: template first, then a Nebius rewrite of the same entry; template kept if Nebius fails | Live | S7 | TODO verify: merged, and the logs hold one Nebius output and one fallback |
-| Speed, jolt, sharp stop, battery and signal | **Simulated.** The simulator sends them | S4 | TODO verify: simulator shows the "Simulator" label |
-| Waiting time in the demo | **Simulated.** The demo clock skips ahead, labelled "Simulated time" | S1 | TODO verify: label shows in every view |
-| People, places and phone numbers | **Made up**, marked "(demo)". No real person is contacted | all | TODO verify: no real names or numbers in the data or the video |
+| Speed, jolt, sharp stop, battery and signal | **Simulated.** The simulator sends them | S4 | The simulator header shows the "Simulator" label, and each reading is tagged "Simulated" |
+| Waiting time in the demo | **Simulated.** The demo clock skips ahead, labelled "Simulated time" | S1 | The badge appears when the demo clock is moved. Our ★ test run used real time |
+| People, places and phone numbers | **Made up**, marked "(demo)". No real person is contacted | all | Demo data uses names marked "(demo)" |
 | SOS photo and voice note, 999 script, recovery support, insurance helper, flood warning and check-in, responder map, allocation, programs, share card, giving, QR receipt, zakat, offline QR relay | **Clickable UI prototype** only: [SANAD UI v2](https://claude.ai/artifact/QSU4Lb9RaBRVTpBua3UGHi) | none | TODO verify: link opens when logged out |
-| Flutter app on the same endpoints, push alerts, SMS, Bluetooth or QR relay, arrival-time checks, real phone sensors | **Roadmap** ([backlog](docs/roles-and-flows.md)) | T-tickets | TODO verify: move here any row above that didn't pass |
-| Payments, zakat collection, insurance claims, link to 999 | **Not built.** Out of scope | none | TODO verify: nothing in the demo suggests otherwise |
+| Flutter app on the same endpoints, push alerts, SMS, Bluetooth or QR relay, arrival-time checks, real phone sensors | **Roadmap** ([backlog](docs/roles-and-flows.md)) | T-tickets | |
+| Payments, zakat collection, insurance claims, link to 999 | **Not built.** Out of scope | none | The SOS button says it alerts the contact and mosque team, not emergency services |
 
 ## The hard limit
 
@@ -85,7 +85,7 @@ npm start
 - Add a made-up alert from a second terminal: `curl -X POST localhost:3005/api/demo/incidents -H "content-type: application/json" -d "{}"`. In Windows PowerShell use `Invoke-RestMethod -Method Post -Uri http://localhost:3005/api/demo/incidents -ContentType application/json -Body '{}'`.
 - More detail: [server/incidents/README.md](server/incidents/README.md).
 
-**Nebius key (S7).** Copy `server/.env.example` to `server/.env`, and put the key in `NEBIUS_API_KEY` there, on the server only. `.gitignore` keeps `.env` out of git. Never commit the key. Without a key, alerts use the fixed template. TODO verify: S7 is merged and reads this file.
+**Nebius key (S7).** Copy `server/.env.example` to `server/.env`, and put the key in `NEBIUS_API_KEY` there, on the server only. `.gitignore` keeps `.env` out of git. Never commit the key. Without a key, alerts use the fixed template. `server/src/index.js` reads this file at start.
 
 ## Tools we used
 
@@ -93,9 +93,8 @@ Work in this repo started on 19 Dec 2026, at the event. We list only what we rea
 
 - **Claude Code:** wrote the code for the trip API (S2), the web simulator (S4), the shared incident record and Contact Inbox (S5), the Coordinator view (S6), and the changes that join them to the S1 server and the S3 worker. Its branches start with `claude/`. It also drafted this README, the form answers and the video script.
 - **Claude (claude.ai):** the clickable UI prototype, SANAD UI v2, is a Claude artifact. TODO verify: confirm with whoever made it.
-- **[Kiro](https://kiro.dev):** we wrote the requirements first ([final.md](final.md) Appendix A). Kiro turned them into a design in `.kiro/specs/crash-sos/`, after the first code was built. TODO verify: `.kiro/` is committed on `main` (at 14:15 it was still uncommitted, with no `tasks.md`). Confirm Kiro made these files. Say "built with Kiro" only for code Kiro wrote.
+- **[Kiro](https://kiro.dev):** we wrote the requirements first ([final.md](final.md) Appendix A). Kiro turned them into a design, a task list and steering docs in `.kiro/`, after the first code was built, then updated them to match the finished code. Kiro did not write the app code.
 - **[Nebius Token Factory](https://nebius.com/services/token-factory):** an open model rewrites each alert in English and Malay from the alert's facts only; the template stays if it fails. TODO verify: S7 is merged, and the logs hold one real Nebius output and one template fallback. Name the model.
-- **[Mobbin](https://mobbin.com):** UI research for the countdown, family inbox and mosque screens. TODO verify: Mobbin links are pasted in issues #4, #5 and #6.
 - **Node.js, Express, SQLite:** the server and the shared incident record.
 - **HTML, JavaScript, Leaflet, OpenStreetMap:** the web pages and the street map.
 
