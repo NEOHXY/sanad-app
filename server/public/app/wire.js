@@ -52,7 +52,7 @@
         return api('POST', '/api/trips/' + t.trip_id + '/heartbeats', { seq: 1, captured_at: Date.now(), lat: 2.2667, lng: 102.2833, accuracy_m: 12, speed_kmh: 0, battery_pct: 64, signal: 'good' })
           .then(function () { return api('POST', '/api/trips/' + t.trip_id + '/help', { request_id: rid + '-h', source: source, description: note }); });
       })
-      .then(function (h) { var out = { id: h.incident_id, at: hhmm() }; sessionStorage.setItem('sanad-sos', JSON.stringify(out)); return out; });
+      .then(function (h) { var out = { id: h.incident_id, at: hhmm() }; sessionStorage.setItem('sanad-sos', JSON.stringify(out)); try { localStorage.setItem('sanad-last-sos', JSON.stringify(out)); } catch (e) {} return out; });
   }
 
   // 1.6 Help status, reached from Report an incident > Voice SOS.
@@ -378,7 +378,7 @@
     // Share card: draw the real card as a PNG and share it with a link back into the app.
     var isCrashCard = page === 'ShareCardCrash';
     var C = isCrashCard
-      ? { key: 'crash', title: 'Help Aina after a highway crash', sub: 'Hospital bills and car repairs after the accident on Lebuh AMJ.', amt: 'RM 3,250', pct: 41, goal: 'Goal RM 8,000', org: 'Surau Al-Hidayah (demo)', img: null }
+      ? { key: 'crash', title: 'Help Aina after a highway crash', sub: 'Hospital bills and car repairs after the accident on Lebuh AMJ.', amt: 'RM 3,250', pct: 41, goal: 'Goal RM 8,000', org: 'Surau Al-Hidayah (demo)', img: (function () { try { var e = JSON.parse(localStorage.getItem('sanad-evidence-photo') || 'null'); return e && e.data; } catch (x) { return null; } })() }
       : { key: 'flood', title: 'Flood relief for families in Kelantan', sub: 'Help families get clean water, food and dry bedding.', amt: 'RM 32,500', pct: 65, goal: 'Goal RM 50,000', org: 'Kasih Relief (demo)', img: 'img/flood.jpg' };
     var shareLink = location.origin + '/c/' + C.key;
     var shareText = C.title + ' · ' + C.amt + ' raised (' + C.pct + '%). Give in Sanad: ' + shareLink;
@@ -511,6 +511,13 @@
         if (/flood\.jpg/.test(bg)) e.style.backgroundImage = 'linear-gradient(160deg,#2B2F33,#55606A)';
       });
       document.querySelectorAll('img[src*="flood"]').forEach(function (im) { im.removeAttribute('src'); im.style.background = 'linear-gradient(160deg,#2B2F33,#55606A)'; });
+      try {
+        var ev = JSON.parse(localStorage.getItem('sanad-evidence-photo') || 'null');
+        if (ev && ev.data) document.querySelectorAll('*').forEach(function (e) { if (/linear-gradient\(160deg, ?rgb\(43, 47, 51\)|#2B2F33/i.test(e.style.backgroundImage || '')) { e.style.backgroundImage = 'url(' + ev.data + ')'; e.style.backgroundSize = 'cover'; e.style.backgroundPosition = 'center'; } });
+      } catch (e) {}
+    }
+    if (page === 'CrashCare') {
+      try { var sos = JSON.parse(sessionStorage.getItem('sanad-sos') || localStorage.getItem('sanad-last-sos') || 'null'); if (sos && sos.id) setAll('Case #INC-0419 closed', 'Case #' + sos.id + ' closed'); } catch (e) {}
     }
     if (page === 'ReceiptCrash') {
       var gift = sessionStorage.getItem('sanad-gift') || 'RM 50';
