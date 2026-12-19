@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanad demo click-through</title>
+<meta name="claude:search" content="A clickable phone mock-up of the Sanad community crisis app. It walks through a highway crash SOS with photo and voice capture, a flood map of nearby people sorted by urgency, an insurance claim helper, and a donation share card with a progress bar. White screens with teal buttons inside a phone frame; all data is fictional.">
+<style>
+:root{--t:#2A8C8C;--tl:#E3F2F1;--ink:#1C2B2D;--g:#6B7A7C;--f:#F1F3F4;--r:#E5393A;--a:#F2A33A;--al:#FDF1DE;--gr:#3BA55C;--line:#E4E8E9}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(160deg,#dcecf6,#eef6fb);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:28px;padding:16px;flex-wrap:wrap}
+.phone{width:390px;height:800px;max-height:calc(100vh - 32px);background:#fff;border-radius:44px;box-shadow:0 0 0 10px #111,0 30px 60px #0003;overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media(max-width:600px){.phone{width:100%;height:calc(100vh - 32px);border-radius:24px;box-shadow:0 0 0 4px #111}}
+.status{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:600}
+.screen{flex:1;overflow-y:auto;padding:4px 18px 20px}
+.screen.dark{background:#16191b;color:#fff}
+.nav{flex:none;display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--line);height:64px;font-size:11px;color:var(--g)}
+.nav div{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.nav .on{color:var(--t);font-weight:600}
+.nav .sos{width:54px;height:54px;border-radius:50%;background:var(--r);color:#fff;font-weight:800;font-size:14px;justify-content:center;margin-top:-20px;box-shadow:0 6px 14px #e5393a66}
+.top{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.top h2{flex:1;text-align:center;font-size:17px;margin:0}
+.rb{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;font-size:18px;color:var(--ink)}
+.dark .rb{background:#23282b;border-color:#333;color:#fff}
+h1.big{font-size:26px;margin:4px 0 2px}
+h3{font-size:15px;margin:18px 0 8px}
+.muted{color:var(--g);font-size:13px}
+.dark .muted{color:#9aa6a8}
+.card{border:1px solid var(--line);border-radius:20px;padding:14px;margin:10px 0;background:#fff}
+.dark .card{background:#202528;border-color:#30373a}
+.hero{border-radius:20px;height:150px;color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;margin:10px 0;cursor:pointer;position:relative;overflow:hidden}
+.hero b{font-size:18px}
+.hero.crash{background:linear-gradient(#0000 30%,#000a),linear-gradient(135deg,#5b6e7a,#2d3b44)}
+.hero.flood{background:linear-gradient(#0000 30%,#000a),linear-gradient(135deg,#4f8fb0,#2a5a73)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero>*:not(svg){position:relative}
+button{font:inherit;border:0;border-radius:999px;padding:12px 16px;background:var(--t);color:#fff;font-weight:600;cursor:pointer;min-height:44px}
+button.soft{background:var(--tl);color:var(--t)}
+button.red{background:var(--r)}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.dark button.ghost{background:#23282b;color:#fff;border-color:#3a4245}
+button.full{width:100%;margin-top:10px}
+button:focus-visible,.chip:focus-visible{outline:3px solid #2a8c8c88;outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;padding:8px 12px;background:var(--f);font-size:13px;cursor:pointer;border:1px solid transparent}
+.chip.on{background:var(--t);color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600}
+.p-crit{background:#fde3e3;color:var(--r)}.p-high{background:var(--al);color:#b86f00}.p-med{background:var(--tl);color:var(--t)}.p-safe{background:#e2f4e7;color:var(--gr)}
+.demo{font-size:11px;color:var(--g);text-align:center;margin:12px 0 0}
+.sim{display:inline-block;font-size:10px;font-weight:700;color:#b86f00;background:var(--al);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.steps{list-style:none;padding:0;margin:8px 0}
+.steps li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #30373a;opacity:.35;transition:opacity .3s}
+.steps li.done{opacity:1}
+.steps .ic{width:26px;height:26px;border-radius:50%;background:#30373a;display:grid;place-items:center;font-size:13px;flex:none}
+.steps li.done .ic{background:var(--gr)}
+.count{font-size:84px;font-weight:800;text-align:center;margin:16px 0 0;color:var(--r)}
+.media{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.media .box{border-radius:16px;background:#202528;height:120px;overflow:hidden;display:grid;place-items:center;position:relative;font-size:12px;color:#9aa6a8;text-align:center}
+.media video,.media img{width:100%;height:100%;object-fit:cover}
+.wave{display:flex;gap:3px;align-items:center;height:40px}
+.wave i{width:4px;background:var(--r);border-radius:2px;height:6px;transition:height .1s}
+.map{position:relative;height:320px;border-radius:20px;overflow:hidden;background:#eef0ee;border:1px solid var(--line)}
+.map svg{width:100%;height:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.pin b{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px #0004}
+.pin b span{transform:rotate(45deg);color:#fff;font-size:11px;font-weight:700}
+.pin.me b{border-radius:50%;transform:none;width:20px;height:20px;background:#3b82f6;box-shadow:0 0 0 8px #3b82f633}
+.pin.res b{border-radius:8px;transform:none;background:#fff;border:2px solid var(--t)}
+.pin.res b span{transform:none;color:var(--t)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:var(--c)}
+.list .item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.sheet{position:absolute;inset:0;background:#0006;display:flex;align-items:flex-end;z-index:5}
+.sheet>div{background:#fff;color:var(--ink);width:100%;border-radius:24px 24px 0 0;padding:10px 18px 22px;max-height:86%;overflow:auto}
+.sheet .handle{width:40px;height:5px;border-radius:3px;background:#d5dadb;margin:0 auto 10px}
+label{font-size:13px;color:var(--g);display:block;margin:10px 0 4px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;border:0;background:var(--f);border-radius:14px;padding:11px 12px;color:var(--ink)}
+textarea{min-height:70px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.check input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--t)}
+.ins{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.bar{height:10px;background:var(--f);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--t);border-radius:6px}
+canvas{width:100%;border-radius:20px;display:block;box-shadow:0 8px 20px #0002}
+.dark a{color:#7fd1d1}
+.toast{position:absolute;left:18px;right:18px;bottom:80px;background:var(--ink);color:#fff;border-radius:14px;padding:12px;font-size:13px;z-index:9;text-align:center}
+pre.script{white-space:pre-wrap;background:var(--f);border-radius:14px;padding:12px;font:13px/1.5 inherit;margin:6px 0}
+.tabs{display:flex;background:var(--f);border-radius:999px;padding:4px;gap:4px;margin:8px 0}
+.tabs div{flex:1;text-align:center;padding:8px;border-radius:999px;font-size:13px;cursor:pointer}
+.tabs .on{background:#fff;font-weight:600;box-shadow:0 1px 3px #0002}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="status"><span>9:41</span><span>●●● ▴ ▮</span></div>
+  <div class="screen" id="scr"></div>
+  <div class="nav" id="nav">
+    <div data-go="home" data-tab="home">⌂<span>Home</span></div>
+    <div data-go="map" data-tab="map">👥<span>Help</span></div>
+    <div class="sos" data-go="impact">SOS</div>
+    <div data-go="campaign" data-tab="campaign">♡<span>Give</span></div>
+    <div data-go="insurance" data-tab="insurance">▤<span>Claims</span></div>
+  </div>
+</div>
+
+<input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="cardIn" accept="image/*" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const scr=$('#scr'),phone=$('#phone');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let timers=[],stream=null,rec=null,raf=0;
+const S={view:'home',me:{level:'high',conds:['Asthma'],note:'Inhaler running low. 2 kids with me.'},photo:null,cardPhoto:null,raised:18450,goal:30000,zakat:true,insType:'flood',sent:{},gave:0,lang:'en'};
+try{const k=JSON.parse(localStorage.getItem('sanad-demo')||'{}');if(k.me)S.me=k.me;if(k.gave)S.gave=k.gave}catch(e){}
+const save=()=>{try{localStorage.setItem('sanad-demo',JSON.stringify({me:S.me,gave:S.gave}))}catch(e){}};
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;phone.appendChild(d);setTimeout(()=>d.remove(),2200)};
+const clear=()=>{timers.forEach(clearInterval);timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf);if(rec&&rec.state==='recording')try{rec.stop()}catch(e){};if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}};
+const top=(t,back='home')=>`<div class="top"><div class="rb" data-go="${back}">‹</div><h2>${t}</h2><div class="rb">⋮</div></div>`;
+
+const LV={crit:{n:'Critical',c:'#E5393A',p:'p-crit'},high:{n:'High',c:'#F2A33A',p:'p-high'},med:{n:'Medium',c:'#2A8C8C',p:'p-med'},safe:{n:'Safe',c:'#3BA55C',p:'p-safe'}};
+const ORDER={crit:0,high:1,med:2,safe:3};
+const people=[
+ {id:'p1',name:'Pak Hamid',age:74,x:30,y:30,level:'crit',conds:['Elderly','Wheelchair'],note:'Water at the door. Cannot walk to the boat.',dist:'0.4 km'},
+ {id:'p2',name:'Mei Ling',age:31,x:62,y:22,level:'crit',conds:['Pregnant'],note:'38 weeks. Roof only.',dist:'0.9 km'},
+ {id:'p3',name:'Kavitha',age:45,x:72,y:58,level:'high',conds:['Diabetes'],note:'Insulin needs a fridge. Power is out.',dist:'1.1 km'},
+ {id:'p4',name:'Adam',age:9,x:22,y:66,level:'high',conds:['Child','Asthma'],note:'With grandmother. Wheezing since morning.',dist:'0.7 km'},
+ {id:'p5',name:'Farid',age:28,x:48,y:76,level:'med',conds:[],note:'Need drinking water for 4.',dist:'0.5 km'},
+ {id:'p6',name:'Siti',age:52,x:84,y:36,level:'safe',conds:[],note:'At the relief hall now.',dist:'1.4 km'}];
+const res=[{x:56,y:44,i:'⛺',n:'Dewan Rimbun relief hall',d:'Beds 40 of 120 free · food · first aid'},{x:14,y:44,i:'🚤',n:'Boat team 2',d:'2 boats · 6 volunteers'},{x:88,y:72,i:'💊',n:'Klinik Desa (pop-up)',d:'Nebuliser · insulin cold box'}];
+const resources=['Boat pick-up','Inhaler / nebuliser','Insulin cold box','Drinking water','Food pack','Medic visit'];
+
+const V={};
+V.home=()=>`
+ <div class="row" style="margin-top:4px"><div><div class="muted">Good morning</div><h1 class="big">Hi, Aina</h1></div><div class="av" style="background:var(--t);flex:none">A</div></div>
+ <div class="chips" style="margin:8px 0"><span class="chip on">Sungai Rimbun flood · Day 1</span><span class="pill p-safe">Online</span></div>
+ <h3>Two demo stories</h3>
+ <div class="hero crash" data-go="trip"><svg viewBox="0 0 350 150" preserveAspectRatio="none"><path d="M0 150 L150 60 L200 60 L350 150Z" fill="#3a3f44"/><path d="M175 60 L175 150" stroke="#fff" stroke-dasharray="8 8" stroke-width="3"/><circle cx="300" cy="30" r="40" fill="#ffffff22"/></svg><span class="muted" style="color:#ddd">Story 1</span><b>Highway crash</b><span style="font-size:13px">Crash SOS · after care</span></div>
+ <div class="hero flood" data-go="map"><svg viewBox="0 0 350 150" preserveAspectRatio="none"><path d="M0 95 Q60 80 120 95 T240 95 T350 95 V150 H0Z" fill="#7fb6d3aa"/><rect x="40" y="55" width="50" height="45" fill="#ffffff55"/><path d="M35 58 L65 35 L95 58Z" fill="#ffffff77"/><rect x="230" y="60" width="60" height="40" fill="#ffffff44"/></svg><span class="muted" style="color:#ddd">Story 2</span><b>Flood</b><span style="font-size:13px">People near you · resources · urgency</span></div>
+ <div class="row" style="margin-top:6px">
+  <button class="soft" data-go="insurance">Insurance help</button>
+  <button class="soft" data-go="campaign">Give · Zakat</button>
+ </div>
+ <p class="demo">Demo data. All names are made up.</p>`;
+
+V.trip=()=>`${top('Safety Journey')}
+ <div class="card" style="background:var(--tl);border:0"><b>Trip on</b> <span class="pill p-safe">Live</span><div class="muted">Melaka → Seremban · North-South Highway</div></div>
+ <div class="card"><div class="row"><div><div class="muted">Speed</div><b style="font-size:22px">92 km/h</b></div><div><div class="muted">Last spot saved</div><b>6PJ9+4Q</b></div></div>
+ <div class="muted" style="margin-top:8px">Location sent every 30 s<span class="sim">SIMULATED</span></div></div>
+ <div class="card"><b>If a crash is sensed</b><div class="muted">30 s to cancel, then Sanad sends your spot, a photo and a short sound clip to your contacts and the mosque team.</div></div>
+ <button class="red full" data-go="impact">Simulate crash</button>
+ <p class="demo">No real crash sensor in the emulator. This button stands in for it.</p>`;
+
+V.impact=()=>`<div style="text-align:center;padding-top:20px">
+ <div class="muted">Possible crash</div><h1 class="big">Are you OK?</h1>
+ <div class="count" id="cd">30</div><div class="muted">Help is sent when it reaches 0</div></div>
+ <button class="ghost full" data-go="ok">I'm OK</button>
+ <button class="red full" data-go="sos">Send help now</button>`;
+V.impact.dark=1;
+
+V.ok=()=>`${top('Cancelled','home')}<div class="card"><b>No alert sent.</b><div class="muted">Saved in History as SND-4821.</div></div><button class="full" data-go="trip">Back to trip</button>`;
+
+const steps=[
+ ['📍','Last spot saved','6PJ9+4Q · KM 214 North-South Hwy · 09:41:07'],
+ ['☁','Sent to Sanad cloud','<span id="incId">Incident SND-4822</span> · stays open if the phone dies','SIM'],
+ ['📷','Photo taken','Back camera'],
+ ['🎙','Sound clip','15 s from the mic'],
+ ['👪','Contacts told','Mum (SMS + call) · Abang Hafiz (SMS) · <a id="inboxL" href="/inbox" target="_blank">open inbox</a>','SIM'],
+ ['🕌','Mosque team told','Surau Al-Hidayah volunteer desk · <a id="coordL" href="/coordinator" target="_blank">open view</a>','SIM'],
+ ['🚓','999 call ready','Tap below. Your spot is read out on screen']];
+V.sos=()=>`<div class="top"><div class="rb" data-go="home">‹</div><h2>Help is on the way</h2><div class="rb">⋮</div></div>
+ <div class="media">
+  <div class="box" id="camBox"><span>Opening camera…</span></div>
+  <div class="box" style="flex-direction:column;gap:6px"><div class="wave" id="wave">${'<i></i>'.repeat(16)}</div><span id="micT">Mic 0 s / 15 s</span></div>
+ </div>
+ <div class="row" style="margin-top:8px"><button class="ghost" id="takePhoto">Retake photo</button></div>
+ <ul class="steps" id="steps">${steps.map(s=>`<li><span class="ic">${s[0]}</span><div><b>${s[1]}</b>${s[3]?'<span class="sim">SIMULATED</span>':''}<div class="muted">${s[2]}</div></div></li>`).join('')}</ul>
+ <a href="tel:999" style="text-decoration:none"><button class="red full">Call 999</button></a>
+ <div class="muted" style="text-align:center;margin-top:6px">999 · Malaysia emergency line</div>
+ <button class="ghost full" data-go="aftercare">After care: money, medical, insurance</button>`;
+V.sos.dark=1;
+
+V.aftercare=()=>`${top('After the crash')}
+ <div class="card"><b>Incident SND-4822</b> <span class="pill p-high">Open</span><div class="muted">Photo, sound clip and spot are kept here for your claim and police report.</div></div>
+ <div class="card" data-go="insurance" style="cursor:pointer"><b>Insurance and Takaful helper</b><div class="muted">What to tell the agent, so nothing is missed</div></div>
+ <div class="card" data-go="campaign" style="cursor:pointer"><b>Ask the community for help</b><div class="muted">Hospital bills · Zakat for those who qualify</div></div>
+ <div class="card"><b>Medical</b><div class="muted">Nearest emergency unit: Hospital Demo Alor Gajah · 12 min</div><button class="soft full">Share my medical info</button></div>
+ <p class="demo">Hospital name is fictional.</p>`;
+
+V.map=()=>{const me=S.me;const list=[...people].sort((a,b)=>ORDER[a.level]-ORDER[b.level]);
+ return `${top('People near you')}
+ <div class="tabs" id="mtabs"><div class="on" data-mt="p">People</div><div data-mt="r">Resources</div></div>
+ <div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
+  <rect width="100" height="100" fill="#eef0ee"/><path d="M0 52 C20 40 35 62 55 50 S85 40 100 48 L100 60 C80 52 70 66 50 62 S20 54 0 64Z" fill="#bcdcf0"/>
+  <path d="M0 52 C20 40 35 62 55 50 S85 40 100 48 L100 70 C80 62 70 76 50 72 S20 64 0 74Z" fill="#7fb6d355"/>
+  <rect x="5" y="8" width="18" height="12" rx="2" fill="#d9eed9"/><rect x="70" y="80" width="22" height="14" rx="2" fill="#d9eed9"/>
+  <path d="M0 30 H100 M40 0 V100 M0 88 H100 M78 0 V100" stroke="#fff" stroke-width="2.4"/></svg>
+  <div id="pins"></div>
+ </div>
+ <div class="legend">${Object.values(LV).map(l=>`<span style="--c:${l.c}">${l.n}</span>`).join('')}<span style="--c:#3b82f6">You</span></div>
+ <div class="card" style="background:var(--al);border:0;cursor:pointer" data-go="status"><div class="row"><div><b>Your status</b> <span class="pill ${LV[me.level].p}">${LV[me.level].n}</span><div class="muted">${esc(me.conds.join(', ')||'No conditions')} · ${esc(me.note)}</div></div><span style="flex:none;color:var(--t);font-weight:600">Edit</span></div></div>
+ <h3>Most urgent first</h3><div class="list">${list.map(p=>`<div class="item" data-person="${p.id}"><div class="av" style="background:${LV[p.level].c}">${p.name[0]}</div><div style="flex:1"><b>${p.name}</b>, ${p.age} <span class="pill ${LV[p.level].p}">${LV[p.level].n}</span><div class="muted">${p.conds.join(', ')}${p.conds.length?' · ':''}${p.dist}</div></div>${S.sent[p.id]?'<span class="pill p-safe">Sent</span>':''}</div>`).join('')}</div>
+ <p class="demo">Fictional people in a fictional kampung. Positions are approximate.</p>`};
+
+function drawPins(mode){const box=$('#pins');if(!box)return;
+ const pin=(x,y,cls,bg,txt,attr)=>`<div class="pin ${cls}" style="left:${x}%;top:${y}%" ${attr}><b style="background:${bg}"><span>${txt}</span></b></div>`;
+ let h=pin(42,40,'me','','', 'title="You"');
+ if(mode==='p')h+=people.map(p=>pin(p.x,p.y,'',LV[p.level].c,p.name[0],`data-person="${p.id}"`)).join('');
+ else h+=res.map((r,i)=>pin(r.x,r.y,'res','',r.i,`data-res="${i}"`)).join('');
+ box.innerHTML=h}
+
+V.status=()=>{const me=S.me;return `${top('Your status','map')}
+ <h3>How urgent is it?</h3><div class="chips" id="lv">${Object.entries(LV).map(([k,l])=>`<span class="chip ${me.level===k?'on':''}" data-lv="${k}" tabindex="0">${l.n}</span>`).join('')}</div>
+ <h3>Health needs</h3><div class="chips" id="cn">${['Asthma','Diabetes','Pregnant','Elderly','Child','Wheelchair','Heart','Dialysis'].map(c=>`<span class="chip ${me.conds.includes(c)?'on':''}" data-cn="${c}" tabindex="0">${c}</span>`).join('')}</div>
+ <label for="note">Note</label><textarea id="note">${esc(me.note)}</textarea>
+ <button class="full" id="saveSt">Share my status</button>
+ <p class="demo">Shared with people helping in this crisis only.</p>`};
+
+V.person=(id)=>{const p=people.find(x=>x.id===id);return `${top(p.name,'map')}
+ <div class="card"><div class="row"><div class="av" style="background:${LV[p.level].c};flex:none">${p.name[0]}</div><div><b>${p.name}, ${p.age}</b> <span class="pill ${LV[p.level].p}">${LV[p.level].n}</span><div class="muted">${p.dist} away · updated 4 min ago</div></div></div>
+ <div class="chips" style="margin-top:10px">${p.conds.map(c=>`<span class="chip">${c}</span>`).join('')}</div><p style="margin:10px 0 0">${p.note}</p></div>
+ <h3>Send a resource</h3><div class="chips" id="rs">${resources.map(r=>`<span class="chip" data-rs="${r}" tabindex="0">${r}</span>`).join('')}</div>
+ <label for="from">From</label><select id="from">${res.map(r=>`<option>${r.n}</option>`).join('')}</select>
+ <button class="full" id="assign" data-p="${p.id}">Assign</button>
+ ${S.sent[p.id]?`<div class="card" style="background:#e2f4e7;border:0"><b>Assigned:</b> ${esc(S.sent[p.id])}<div class="muted">Boat team 2 told · ETA 15 min</div></div>`:''}
+ <p class="demo">Fictional person. A coordinator confirms each assignment.</p>`};
+
+const INS={
+ crash:{need:['Date and time of the crash','Exact place (KM marker, road, direction)','How it happened, in order','Police report number and station','Other vehicle plate, insurer and driver name','Photos: all cars, plates, road, injuries','Witness name and phone','Who was hurt and which hospital','Where your car was towed, and by whom'],
+  say:'On {date} at about {time}, I was driving on {place}. {what}. I made a police report at {police} (report no. {report}). The other car was {plate}. {hurt}. My car is now at {tow}. I have photos and a sound clip saved in Sanad (SND-4822).',
+  tips:['Make the police report soon. TODO verify the time limit before the video.','Use the tow truck your insurer sends. Ask before agreeing to another one.','Ask: "Is this an own-damage or third-party claim?"','Ask for a claim number and the adjuster\'s name.','Do not admit fault at the scene. Say what happened.']},
+ flood:{need:['Date and time the water came in','Address and how high the water rose','Photos and video of the damage, before cleaning','List of damaged items, with rough age and price','Receipts or photos of big items','Car plate and where it was parked, if flooded','Where you are staying now','Bank account for payout'],
+  say:'On {date} at about {time}, flood water entered my home at {place}. {what}. Water reached about {height}. I have photos taken before cleaning, saved in Sanad. Damaged items: {items}. I am now staying at {stay}.',
+  tips:['Take photos before you clean or throw anything away.','Ask: "Does my policy cover flood, or is it a special peril I had to add?"','Ask if temporary stay costs are covered.','Ask for a claim number and the adjuster\'s name.','Keep the damaged items until the adjuster says you can throw them out.']}};
+const INSURERS=[
+ {n:'Amanah Takaful (demo)',c:'#2A8C8C',k:'AT',cov:['Car: own damage, third party','Home: flood if added','Medical card'],ph:'1-300-00-0001'},
+ {n:'Sejahtera General (demo)',c:'#3b6fb6',k:'SG',cov:['Car: comprehensive','Home and contents','Personal accident'],ph:'1-300-00-0002'},
+ {n:'Rimbun Insurance (demo)',c:'#b6713b',k:'RI',cov:['Medical and hospital','Personal accident','Travel'],ph:'1-300-00-0003'}];
+
+V.insurance=()=>{const d=INS[S.insType];return `${top('Insurance helper')}
+ <div class="tabs" id="itabs"><div class="${S.insType==='crash'?'on':''}" data-it="crash">Car crash</div><div class="${S.insType==='flood'?'on':''}" data-it="flood">Flood</div></div>
+ <div class="card" style="background:var(--tl);border:0"><b>Panicked? That's normal.</b><div class="muted">Tick each item. Missing details can mean a smaller claim.</div></div>
+ <h3>Must be in your incident description</h3>
+ <div id="need">${d.need.map((n,i)=>`<label class="check" style="color:var(--ink);margin:0"><input type="checkbox" id="n-${S.insType}-${i}"> ${n}</label>`).join('')}</div>
+ <div class="muted" id="needC" style="margin-top:6px"></div>
+ <h3>What to tell the agent</h3>
+ <div class="row"><div><label for="f-date">Date</label><input id="f-date" value="19 Dec 2026"></div><div><label for="f-time">Time</label><input id="f-time" value="09:41"></div></div>
+ <label for="f-place">Place</label><input id="f-place" value="${S.insType==='crash'?'KM 214, North-South Hwy, southbound':'No. 12, Kampung Sungai Rimbun, Melaka'}">
+ <label for="f-what">What happened</label><textarea id="f-what">${S.insType==='crash'?'A car in front braked hard and I hit its back':'Water came in fast after heavy rain at night'}</textarea>
+ ${S.insType==='crash'?`<div class="row"><div><label for="f-police">Police station</label><input id="f-police" value="Balai Polis Demo"></div><div><label for="f-report">Report no.</label><input id="f-report" value="DEMO/1234/26"></div></div>
+ <label for="f-plate">Other car</label><input id="f-plate" value="MDM 0000 (demo)">
+ <label for="f-hurt">Injuries</label><input id="f-hurt" value="I have neck pain and went to Hospital Demo Alor Gajah">
+ <label for="f-tow">Car towed to</label><input id="f-tow" value="Bengkel Panel Demo, Alor Gajah">`:
+ `<label for="f-height">Water height</label><input id="f-height" value="knee level, 0.5 m">
+ <label for="f-items">Damaged items</label><input id="f-items" value="fridge, sofa, 2 mattresses, motorbike">
+ <label for="f-stay">Staying at</label><input id="f-stay" value="Dewan Rimbun relief hall">`}
+ <pre class="script" id="script"></pre>
+ <button class="full" id="copy">Copy for the call</button>
+ <h3>Ask the agent</h3><ul style="padding-left:18px;margin:4px 0">${d.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+ <h3>Insurers and Takaful</h3>
+ ${INSURERS.map(i=>`<div class="ins"><div class="logo" style="background:${i.c}">${i.k}</div><div style="flex:1"><b>${i.n}</b><div class="muted">${i.cov.join(' · ')}</div><div style="font-size:13px">Claims line: ${i.ph}</div></div><a href="tel:${i.ph.replace(/-/g,'')}"><button class="soft" style="padding:8px 12px">Call</button></a></div>`).join('')}
+ <p class="demo">Insurer names and numbers are made up for the demo. Real ones go here after checking. Advice only, not legal advice.</p>`};
+
+function fillScript(){const d=INS[S.insType];const g=k=>{const e=$('#f-'+k);return e?e.value:''};
+ $('#script').textContent=d.say.replace(/\{(\w+)\}/g,(m,k)=>g(k)||'…');
+ const all=document.querySelectorAll('#need input'),on=[...all].filter(x=>x.checked).length;
+ $('#needC').textContent=`${on} of ${all.length} ready`+(on<all.length?'':' · all set');}
+
+V.campaign=()=>{const pct=Math.min(100,Math.round((S.raised+S.gave)/S.goal*100));return `${top('Give')}
+ <div class="hero flood" style="height:170px;cursor:default" id="cHero"><svg viewBox="0 0 350 150" preserveAspectRatio="none"><path d="M0 95 Q60 80 120 95 T240 95 T350 95 V150 H0Z" fill="#7fb6d3aa"/><rect x="40" y="55" width="50" height="45" fill="#ffffff55"/><path d="M35 58 L65 35 L95 58Z" fill="#ffffff77"/></svg><b>Rebuild Kampung Sungai Rimbun</b><span style="font-size:13px">by Surau Al-Hidayah relief team · Verified</span></div>
+ <div class="row"><div><b style="font-size:20px">RM ${(S.raised+S.gave).toLocaleString()}</b><div class="muted">of RM ${S.goal.toLocaleString()}</div></div><div style="text-align:right;flex:none"><b>${pct}%</b><div class="muted">212 givers</div></div></div>
+ <div class="bar" style="margin:8px 0"><i style="width:${pct}%"></i></div>
+ <h3>Give as</h3><div class="tabs" id="ztabs"><div class="${S.zakat?'on':''}" data-z="1">Zakat</div><div class="${S.zakat?'':'on'}" data-z="0">Sadaqah</div></div>
+ <div class="muted">${S.zakat?'Zakat goes only to people who qualify (asnaf), checked by the zakat body. Kept apart from sadaqah.':'Sadaqah can help anyone in this crisis, Muslim or not.'}</div>
+ <div class="chips" style="margin-top:10px" id="amts">${[20,50,100,250].map(a=>`<span class="chip" data-amt="${a}" tabindex="0">RM ${a}</span>`).join('')}</div>
+ <button class="full" id="give">Give</button>
+ <button class="soft full" data-go="share">Make a share card</button>
+ <p class="demo">Fictional campaign. Payment is SIMULATED, no money moves.</p>`};
+
+V.share=()=>`${top('Share card','campaign')}
+ <canvas id="cv" width="1080" height="1350"></canvas>
+ <div class="row" style="margin-top:10px"><button class="soft" id="pickPhoto">Change photo</button><button id="dl">Save image</button></div>
+ <button class="ghost full" id="copyLink">Copy link</button>
+ <p class="demo">Use a real photo with permission. Numbers are fictional.</p>`;
+
+function drawCard(){const cv=$('#cv');if(!cv)return;const x=cv.getContext('2d'),W=1080,H=1350;
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ const ph=820;
+ const finish=()=>{const gr=x.createLinearGradient(0,ph-360,0,ph);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000c');x.fillStyle=gr;x.fillRect(0,ph-360,W,360);
+  x.fillStyle='#fff';x.font='700 40px Inter,system-ui,sans-serif';x.fillText('SANAD · Flood relief',60,ph-190);
+  x.font='800 70px Inter,system-ui,sans-serif';x.fillText('Rebuild Kampung',60,ph-110);x.fillText('Sungai Rimbun',60,ph-35);
+  const tot=S.raised+S.gave,pct=Math.min(1,tot/S.goal);
+  x.fillStyle='#1C2B2D';x.font='800 84px Inter,system-ui,sans-serif';x.fillText('RM '+tot.toLocaleString(),60,ph+130);
+  x.fillStyle='#6B7A7C';x.font='500 40px Inter,system-ui,sans-serif';x.fillText('raised of RM '+S.goal.toLocaleString(),60,ph+190);
+  x.textAlign='right';x.fillStyle='#2A8C8C';x.font='800 84px Inter,system-ui,sans-serif';x.fillText(Math.round(pct*100)+'%',W-60,ph+130);x.textAlign='left';
+  const rr=(X,Y,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
+  rr(60,ph+230,W-120,36,18,'#F1F3F4');rr(60,ph+230,Math.max(36,(W-120)*pct),36,18,'#2A8C8C');
+  x.fillStyle='#1C2B2D';x.font='600 38px Inter,system-ui,sans-serif';x.fillText(S.zakat?'Zakat and sadaqah welcome':'Sadaqah welcome',60,ph+340);
+  x.fillStyle='#6B7A7C';x.font='500 32px Inter,system-ui,sans-serif';x.fillText('Surau Al-Hidayah relief team · Verified',60,ph+395);
+  x.fillStyle='#2A8C8C';x.font='700 34px Inter,system-ui,sans-serif';x.fillText('Give in the Sanad app',60,ph+470);
+  x.fillStyle='#9aa6a8';x.font='500 24px Inter,system-ui,sans-serif';x.textAlign='right';x.fillText('Demo · fictional campaign',W-60,ph+470);x.textAlign='left'};
+ if(S.cardPhoto){const im=new Image();im.onload=()=>{const s=Math.max(W/im.width,ph/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2,(ph-h)/2,w,h);finish()};im.src=S.cardPhoto}
+ else{const g=x.createLinearGradient(0,0,W,ph);g.addColorStop(0,'#5a8fae');g.addColorStop(1,'#24526a');x.fillStyle=g;x.fillRect(0,0,W,ph);
+  x.fillStyle='#ffffff55';x.fillRect(140,300,260,220);x.beginPath();x.moveTo(110,310);x.lineTo(270,190);x.lineTo(430,310);x.fill();x.fillRect(640,330,300,190);
+  x.fillStyle='#8fc2dcaa';x.beginPath();x.moveTo(0,480);for(let i=0;i<=W;i+=60)x.quadraticCurveTo(i+30,450,i+60,480);x.lineTo(W,ph);x.lineTo(0,ph);x.fill();finish()}}
+
+async function sendToServer(){
+ if(!/^https?:$/.test(location.protocol))return;
+ const j=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
+ try{
+  const rid='phone-'+Date.now();
+  const t=await j('POST','/api/trips',{request_id:rid,driver_name:'Aina (demo)',contact_name:'Mum (demo)',backup_name:'Abang Hafiz (demo)',consent_mosque:true,destination:'Seremban'});
+  await j('POST',`/api/trips/${t.trip_id}/heartbeats`,{seq:1,captured_at:Date.now(),lat:2.3812,lng:102.2186,accuracy_m:12,speed_kmh:92,heading:300,battery_pct:64,signal:'good'});
+  const h=await j('POST',`/api/trips/${t.trip_id}/help`,{request_id:rid+'-h',source:'get_help_now',description:'Crash SOS from phone. Photo and 15 s sound clip saved on the phone.'});
+  S.incident=h.incident_id;
+  document.querySelectorAll('#steps .sim').forEach((e,i)=>{if(i<3)e.remove()});
+  const el=$('#incId');if(el)el.textContent='Incident '+h.incident_id;
+  toast('Alert live on the server: '+h.incident_id);
+ }catch(e){console.warn('Server not reached, staying simulated',e)}}
+
+function startSOS(){
+ sendToServer();
+ const li=[...document.querySelectorAll('#steps li')];
+ li.forEach((l,i)=>timers.push(setTimeout(()=>l.classList.add('done'),400+i*650)));
+ const box=$('#camBox'),bars=[...document.querySelectorAll('#wave i')];
+ const fakeWave=()=>{let t=0;const id=setInterval(()=>{t++;bars.forEach(b=>b.style.height=(6+Math.random()*30)+'px');$('#micT').innerHTML=`Mic ${Math.min(15,Math.floor(t/5))} s / 15 s<span class="sim">SIMULATED</span>`;if(t>=75){clearInterval(id);bars.forEach(b=>b.style.height='6px');$('#micT').textContent='Clip saved · 15 s'}},200);timers.push(id)};
+ const showPhoto=()=>{box.innerHTML=S.photo?`<img src="${S.photo}" alt="Crash photo">`:`<span>Tap Retake photo<br>to add a picture</span>`};
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showPhoto();fakeWave();return}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:true}).then(s=>{stream=s;
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.autoplay=true;v.srcObject=s;box.innerHTML='';box.appendChild(v);
+  timers.push(setTimeout(()=>{try{const c=document.createElement('canvas');c.width=v.videoWidth||640;c.height=v.videoHeight||480;c.getContext('2d').drawImage(v,0,0,c.width,c.height);S.photo=c.toDataURL('image/jpeg',.8);s.getVideoTracks().forEach(t=>t.stop());showPhoto()}catch(e){}},1900));
+  const ac=new (window.AudioContext||window.webkitAudioContext)(),an=ac.createAnalyser();an.fftSize=64;ac.createMediaStreamSource(s).connect(an);const buf=new Uint8Array(an.frequencyBinCount);const t0=Date.now();
+  try{rec=new MediaRecorder(new MediaStream(s.getAudioTracks()));rec.start()}catch(e){}
+  const loop=()=>{an.getByteFrequencyData(buf);bars.forEach((b,i)=>b.style.height=(6+buf[i+1]/255*34)+'px');const sec=Math.floor((Date.now()-t0)/1000);$('#micT').textContent=`Mic ${Math.min(15,sec)} s / 15 s`;
+   if(sec<15)raf=requestAnimationFrame(loop);else{try{rec&&rec.stop()}catch(e){};s.getTracks().forEach(t=>t.stop());ac.close();bars.forEach(b=>b.style.height='6px');$('#micT').textContent='Clip saved · 15 s'}};loop();
+ }).catch(()=>{showPhoto();fakeWave()})}
+
+function go(v,arg){clear();S.view=v;const f=V[v];scr.className='screen'+(f.dark?' dark':'');scr.innerHTML=f(arg);scr.scrollTop=0;
+ document.querySelectorAll('#nav [data-tab]').forEach(n=>n.classList.toggle('on',n.dataset.tab===v));
+ try{if(location.hash!=='#'+v&&!arg)history.replaceState(null,'','#'+v)}catch(e){}
+ if(v==='impact'){let n=30;timers.push(setInterval(()=>{n--;const e=$('#cd');if(e)e.textContent=n;if(n<=0)go('sos')},1000))}
+ if(v==='sos')startSOS();
+ if(v==='map')drawPins('p');
+ if(v==='insurance'){fillScript()}
+ if(v==='share')drawCard();}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-person],[data-res],[data-mt],[data-lv],[data-cn],[data-rs],[data-it],[data-z],[data-amt],button');if(!t)return;
+ if(t.dataset.go){go(t.dataset.go);return}
+ if(t.dataset.person){go('person',t.dataset.person);return}
+ if(t.dataset.res){const r=res[t.dataset.res];toast(r.n+' · '+r.d);return}
+ if(t.dataset.mt){document.querySelectorAll('#mtabs div').forEach(d=>d.classList.toggle('on',d===t));drawPins(t.dataset.mt);return}
+ if(t.dataset.lv){S.me.level=t.dataset.lv;document.querySelectorAll('#lv .chip').forEach(c=>c.classList.toggle('on',c===t));return}
+ if(t.dataset.cn){const c=t.dataset.cn,a=S.me.conds;a.includes(c)?a.splice(a.indexOf(c),1):a.push(c);t.classList.toggle('on');return}
+ if(t.dataset.rs){t.classList.toggle('on');return}
+ if(t.dataset.it){S.insType=t.dataset.it;go('insurance');return}
+ if(t.dataset.z){S.zakat=t.dataset.z==='1';go('campaign');return}
+ if(t.dataset.amt){document.querySelectorAll('#amts .chip').forEach(c=>c.classList.toggle('on',c===t));return}
+ switch(t.id){
+  case 'saveSt':S.me.note=$('#note').value;save();toast('Status shared with helpers nearby');go('map');break;
+  case 'assign':{const picked=[...document.querySelectorAll('#rs .chip.on')].map(c=>c.dataset.rs);if(!picked.length){toast('Pick at least one resource');break}S.sent[t.dataset.p]=picked.join(', ')+' from '+$('#from').value;toast('Assigned. Team told.');go('person',t.dataset.p);break}
+  case 'takePhoto':$('#photoIn').click();break;
+  case 'copy':navigator.clipboard?.writeText($('#script').textContent).then(()=>toast('Copied. Read it out on the call.'),()=>toast('Select the text to copy'));break;
+  case 'give':{const c=$('#amts .chip.on');if(!c){toast('Pick an amount');break}S.gave+=+c.dataset.amt;save();toast(`Thank you. RM ${c.dataset.amt} as ${S.zakat?'zakat':'sadaqah'} (simulated)`);go('campaign');break}
+  case 'pickPhoto':$('#cardIn').click();break;
+  case 'dl':{const a=document.createElement('a');a.href=$('#cv').toDataURL('image/png');a.download='sanad-share-card.png';a.click();toast('Saved (if your browser allows downloads)');break}
+  case 'copyLink':navigator.clipboard?.writeText('https://sanad.example/give/rimbun-demo').then(()=>toast('Link copied (demo link)'),()=>toast('Demo link: sanad.example/give/rimbun-demo'));break;
+ }});
+document.addEventListener('input',e=>{if(S.view==='insurance')fillScript()});
+const readImg=(inp,k,after)=>inp.addEventListener('change',()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S[k]=r.result;after()};r.readAsDataURL(f);inp.value=''});
+readImg($('#photoIn'),'photo',()=>{const b=$('#camBox');if(b)b.innerHTML=`<img src="${S.photo}" alt="Crash photo">`});
+readImg($('#cardIn'),'cardPhoto',drawCard);
+const start=()=>{const h=location.hash.slice(1);go(V[h]&&h!=='person'?h:'home')};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.view&&h!=='person')go(h)});
+start();
+}
+</script>
+</body>
+</html>
