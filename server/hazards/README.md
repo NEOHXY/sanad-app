@@ -19,7 +19,7 @@ Table `hz_reports (hazard_id, type, user_id, reports, demo, created_at)` keeps w
 app.use(require('../hazards/router')({ db, now, simulated }));   // seeds 3 demo hazards if sr_hazards is empty
 ```
 
-The T1 accounts router must also be mounted for `/api/auth/signin` and `/api/me`; the page says so if it is missing.
+The T1 accounts router (mounted in `server/src/app.js` with `demoRoutes: true`) gives `/api/auth/signin`, `/api/me` and the (demo) reviewer screen at `/review` to verify an NGO.
 
 ## Endpoints
 

@@ -7,6 +7,7 @@ const tripsRouter = require('../trips/router');
 const inboxRouter = require('../incidents/router');
 const coordinatorRouter = require('../incidents/coordinator');
 const volunteerRouter = require('../incidents/volunteer');
+const accountsRouter = require('../accounts/router');
 const hazardsRouter = require('../hazards/router');
 
 // Builds the Express app with every router on one database:
@@ -62,6 +63,7 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   app.use(inboxRouter({ db, now, simulated }));
   app.use(coordinatorRouter({ db, now, simulated }));
   app.use(volunteerRouter({ db, now, simulated }));
+  app.use(accountsRouter({ db, now, demoRoutes: true }));   // T1: demoRoutes adds the (demo) reviewer switch
   app.use(hazardsRouter({ db, now, simulated }));
 
   const simulatorDir = path.join(__dirname, '..', 'simulator', 'public');
