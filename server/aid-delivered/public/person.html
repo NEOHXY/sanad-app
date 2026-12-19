@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANAD · Your aid</title>
+<link rel="stylesheet" href="/aid-delivered-assets/aid.css">
+<script src="/aid-delivered-assets/aid.js"></script>
+</head>
+<body>
+<header>
+  <h1>SANAD · Your aid</h1>
+  <span class="sim" style="display:none">Simulated time</span>
+  <span class="lang"><button data-l="en" onclick="AID.setLang('en')">EN</button><button data-l="bm" onclick="AID.setLang('bm')">BM</button></span>
+</header>
+<main id="root"></main>
+<script>
+const { t, esc } = AID;
+const ID = decodeURIComponent(location.pathname.split('/').pop());
+let sig = '', err = '';
+
+function body(c) {
+  switch (c.status) {
+    case 'open': return `<p>${t('p_wait')}</p>`;
+    case 'allocated': return `<p>${t('p_way')}</p>
+      <dl class="facts"><dt>${t('helper')}</dt><dd>${esc(c.helper)}</dd><dt>${t('ngo')}</dt><dd>${esc(c.ngo)}</dd></dl>
+      <div class="row"><button class="pill" onclick="act('not-received')">${t('nothing')}</button></div>`;
+    case 'delivered': return `<p><b>${t('p_delivered')}</b></p>
+      <div class="note">${t('p_check')}</div>
+      <div class="code">${esc(c.receipt_code)}</div>
+      <div class="row">
+        <button class="pill teal" style="flex:1" onclick="act('received',{code:'${esc(c.receipt_code)}'})">${t('received')}</button>
+        <button class="pill" style="flex:1" onclick="act('not-received')">${t('nothing')}</button>
+      </div>`;
+    case 'not_received': return `<p>${t('p_nothing_sent')}</p>`;
+    case 'received': return `<p>${t('p_done')}</p>`;
+    case 'closed': return `<p>${t('p_closed')}: ${esc(c.close_reason)}</p>`;
+  }
+  return '';
+}
+
+function render(d) {
+  AID.header('person_title', d.simulated);
+  const c = d.case;
+  document.getElementById('root').innerHTML = `
+    <div class="card">
+      ${AID.tag(c.status)}
+      <h2 style="margin-top:10px">${c.items.map(i => `${esc(i.item)} × ${i.qty}`).join(', ') || '—'}</h2>
+      ${body(c)}
+      <div class="err">${esc(err)}</div>
+    </div>
+    <div class="card"><h3 style="margin-top:0">${t('timeline')}</h3>${AID.timeline(c.timeline)}</div>
+    <p class="note">${t('demo')}</p>`;
+}
+
+async function load(force) {
+  try {
+    const d = await AID.api('/api/aid/cases/' + encodeURIComponent(ID));
+    const s = t('h') + d.case.updated_at + err;
+    if (force || s !== sig) { sig = s; render(d); }
+  } catch (e) {
+    AID.header('person_title', false);
+    document.getElementById('root').innerHTML = `<p class="empty card">${t('not_found')}</p>`;
+  }
+}
+
+async function act(action, extra) {
+  try { await AID.api(`/api/aid/cases/${encodeURIComponent(ID)}/${action}`, { actor: '', ...extra }); err = ''; }
+  catch (e) { err = e.message; }
+  load(true);
+}
+
+AID.onLang(() => load(true));
+load(true);
+setInterval(load, 2000);
+</script>
+</body>
+</html>

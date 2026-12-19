@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANAD · Aid cases</title>
+<link rel="stylesheet" href="/aid-delivered-assets/aid.css">
+<script src="/aid-delivered-assets/aid.js"></script>
+</head>
+<body>
+<header>
+  <h1>SANAD · Aid cases</h1>
+  <span class="sim" style="display:none">Simulated time</span>
+  <span class="lang"><button data-l="en" onclick="AID.setLang('en')">EN</button><button data-l="bm" onclick="AID.setLang('bm')">BM</button></span>
+</header>
+<main>
+  <section class="card" id="waiting"></section>
+  <div class="row" id="filters"></div>
+  <div id="list"></div>
+  <p class="note" id="demo"></p>
+</main>
+<script>
+const { t, esc } = AID;
+const ACTOR = new URLSearchParams(location.search).get('as') || 'Ustazah Aminah (demo)';
+const HOURS = [1, 3, 6, 12];
+let hours = 6, openOnly = true, sig = '', last = null;
+const errs = {};
+
+function keepInputs() {
+  const v = {};
+  document.querySelectorAll('input[data-keep]').forEach(i => { v[i.dataset.keep] = i.value; });
+  return v;
+}
+
+function renderWaiting(w) {
+  document.getElementById('waiting').innerHTML = `
+    <h2>${t('waiting')}</h2>
+    <div class="row">${t('waiting_for')} ${HOURS.map(h => `<button class="pill ${h === hours ? 'sel' : ''}" onclick="hours=${h};load(true)">${h} ${t('h')}+</button>`).join('')}</div>
+    ${w.areas.length ? `<ul class="areas">${w.areas.map(a =>
+      `<li><span>${esc(a.area)}</span><span><b>${a.cases}</b> ${a.cases === 1 ? t('case1') : t('cases')} · ${AID.dur(a.longest_wait_s)}</span></li>`).join('')}</ul>`
+      : `<p class="empty">${t('none_waiting')}</p>`}
+    <p class="note">${t('wait_note')}</p>`;
+}
+
+function actions(c) {
+  if (c.closed) return c.status === 'closed'
+    ? `<p class="note">${esc(c.closed_by)}: ${esc(c.close_reason)}</p>` : '';
+  const out = [];
+  if (c.status === 'allocated') out.push(`<button class="pill primary" onclick="act('${c.id}','delivered',{actor:${esc(JSON.stringify(c.helper || ''))}})">${t('mark_delivered')}</button>`);
+  if (c.status === 'open' || c.status === 'not_received')
+    out.push(`<button class="pill" onclick="allocate('${c.id}')">${c.status === 'open' ? t('demo_alloc') : t('send_again')}</button>`);
+  return `
+    <div class="row">${out.join('')}<a class="note" href="/aid/case/${encodeURIComponent(c.id)}" target="_blank">${t('person_title')} ↗</a></div>
+    <div class="row">
+      <input type="text" data-keep="r-${c.id}" id="r-${c.id}" placeholder="${t('reason')}">
+      <button class="pill" onclick="closeCase('${c.id}')">${t('close')}</button>
+    </div>
+    <div class="err">${esc(errs[c.id] || '')}</div>`;
+}
+
+function card(c) {
+  return `<div class="card">
+    ${AID.tag(c.status)} <span class="note">${esc(c.id)}</span>
+    <h2 style="margin-top:8px">${esc(c.person)}</h2>
+    <dl class="facts">
+      <dt>${t('household')}</dt><dd>${c.household ?? '—'}</dd>
+      <dt>${t('items')}</dt><dd>${c.items.map(i => `${esc(i.item)} × ${i.qty}`).join(', ') || '—'}</dd>
+      ${c.helper ? `<dt>${t('helper')}</dt><dd>${esc(c.helper)} · ${esc(c.ngo)}</dd>` : ''}
+      ${c.receipt_code ? `<dt>${t('code')}</dt><dd><b>${esc(c.receipt_code)}</b></dd>` : ''}
+      ${c.waiting_s != null ? `<dt>${t('waiting')}</dt><dd>${AID.dur(c.waiting_s)}</dd>` : ''}
+    </dl>
+    <p class="note">${esc(c.area)}</p>
+    ${actions(c)}
+    <h3>${t('timeline')}</h3>${AID.timeline(c.timeline)}
+  </div>`;
+}
+
+function render(data, w) {
+  AID.header('ngo_title', data.simulated);
+  renderWaiting(w);
+  document.getElementById('filters').innerHTML = `
+    <button class="pill ${openOnly ? 'sel' : ''}" onclick="openOnly=true;load(true)">${t('open_only')}</button>
+    <button class="pill ${openOnly ? '' : 'sel'}" onclick="openOnly=false;load(true)">${t('all')}</button>
+    <span style="flex:1"></span>
+    <button class="pill" onclick="demoAdd()">${t('demo_add')}</button>`;
+  const kept = keepInputs();
+  const cases = data.cases.filter(c => !openOnly || !c.closed);
+  document.getElementById('list').innerHTML = cases.length ? cases.map(card).join('') : `<p class="empty card">—</p>`;
+  for (const [k, v] of Object.entries(kept)) { const i = document.querySelector(`[data-keep="${k}"]`); if (i) i.value = v; }
+  document.getElementById('demo').textContent = t('demo');
+}
+
+async function load(force) {
+  try {
+    const [data, w] = await Promise.all([AID.api('/api/aid/cases'), AID.api('/api/aid/waiting?hours=' + hours)]);
+    const s = [AID.t('h'), hours, openOnly, data.simulated, JSON.stringify(errs), w.areas.map(a => a.area + a.cases + Math.floor(a.longest_wait_s / 60)).join(),
+      data.cases.map(c => c.id + c.updated_at + Math.floor((c.waiting_s || 0) / 60)).join()].join('|');
+    if (force || s !== sig) { sig = s; last = [data, w]; render(data, w); }
+  } catch (e) { console.warn(e); }
+}
+
+async function act(id, action, body) {
+  try { await AID.api(`/api/aid/cases/${encodeURIComponent(id)}/${action}`, body); delete errs[id]; }
+  catch (e) { errs[id] = e.message; }
+  load(true);
+}
+function allocate(id) {
+  // T12 hook. Until Allocate (T12) is in, this sends a fictional helper.
+  act(id, 'allocate', { ngo: 'Masjid Demo relief team', helper: 'Brother Imran (demo)', actor: ACTOR });
+}
+function closeCase(id) {
+  const reason = document.getElementById('r-' + id).value;
+  act(id, 'close', { actor: ACTOR, reason });
+}
+async function demoAdd() {
+  const n = Math.floor(Math.random() * 3);
+  const areas = ['Kampung Demo A, Melaka (demo)', 'Taman Demo B, Melaka (demo)', 'Kampung Demo C, Melaka (demo)'];
+  const people = ['Puan Siti (demo)', 'Encik Ali (demo)', 'Cik Mei (demo)', 'Mr Raju (demo)'];
+  try {
+    await AID.api('/api/demo/aid/cases', { area: areas[n], person: people[Math.floor(Math.random() * people.length)], waitingHours: [0, 4, 8][Math.floor(Math.random() * 3)] });
+  } catch (e) { console.warn(e); }
+  load(true);
+}
+
+AID.onLang(() => load(true));
+load(true);
+setInterval(load, 2000);
+</script>
+</body>
+</html>
