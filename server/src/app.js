@@ -17,6 +17,8 @@ const volunteerRouter = require('../incidents/volunteer');
 function createApp({ db, clock, config, nebiusConfigured = false }) {
   const app = express();
   app.disable('x-powered-by');
+  // SOS photos and voice notes are bigger than other requests, so their parser must come first.
+  app.use('/api/evidence', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '100kb' }));
   app.locals = { ...app.locals, db, clock, config };
 
@@ -64,7 +66,7 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
 
   // SOS evidence from the phone (photo, voice note, last spot). Kept on the server's disk.
   const evidenceDir = path.join(__dirname, '..', 'data', 'evidence');
-  app.post('/api/evidence', express.json({ limit: '8mb' }), (req, res) => {
+  app.post('/api/evidence', (req, res) => {
     const b = req.body || {};
     const kind = ['photo', 'voice', 'location'].includes(b.kind) ? b.kind : null;
     const id = /^[A-Za-z0-9-]{1,40}$/.test(String(b.incident_id || '')) ? b.incident_id : 'no-incident';
