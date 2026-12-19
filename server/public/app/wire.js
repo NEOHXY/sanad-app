@@ -530,4 +530,20 @@
       setAll('Given to a family', 'Paid to the hospital');
     }
   });
+  // Every page gets a Home button, unless it is Home or already has the bottom nav. The case step row is hidden.
+  if (page !== 'Home') ready(function () {
+    var en = Array.prototype.filter.call(document.querySelectorAll('button[aria-pressed]'), function (b) { return b.textContent.trim() === 'EN'; })[0];
+    if (page === 'Coordinator' || page === 'Verify') {
+      var steps = Array.prototype.filter.call(document.querySelectorAll('body div'), function (d) { return d.children.length === 5 && d.offsetHeight < 60 && d.children[0].textContent.trim() === 'SOS'; })[0];
+      if (steps) steps.style.display = 'none';
+    }
+    var hasNav = Array.prototype.some.call(document.querySelectorAll('a[href="Home.dc.html"]'), function (a) { return a.textContent.trim() === 'Home' && a.offsetHeight > 0; });
+    if (!en || hasNav || document.getElementById('sanad-home')) return;
+    var pill = en.parentElement, home = document.createElement('a');
+    home.id = 'sanad-home'; home.href = 'Home.dc.html'; home.setAttribute('aria-label', 'Home');
+    home.style.cssText = 'width:44px;height:44px;flex-shrink:0;margin-left:auto;margin-right:8px;border-radius:999px;background:#FFFFFF;border:1px solid #E7E7E3;box-sizing:border-box;display:flex;align-items:center;justify-content:center';
+    home.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>';
+    pill.style.flexShrink = '0';
+    pill.parentElement.insertBefore(home, pill);
+  });
 })();
