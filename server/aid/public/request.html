@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Request aid · SANAD</title>
+<link rel="stylesheet" href="/aid-assets/aid.css">
+</head>
+<body>
+<header></header>
+<main>
+  <div class="warn" id="never"></div>
+  <form class="card" id="form" autocomplete="off"></form>
+  <h2 id="mineTitle"></h2>
+  <div id="mine"></div>
+</main>
+<script src="/aid-assets/aid.js"></script>
+<script>
+const { t, esc, myt, api, steps, timeline, docsList } = AID;
+const draft = { category: '', description: '', source: 'typed', size: '', area: '', docs: '' };
+let lastJson = '';
+let rec = null;
+
+function drawForm() {
+  const f = document.getElementById('form');
+  const cats = ['food', 'shelter', 'medical', 'cash', 'cleanup', 'other'];
+  f.innerHTML = `
+    <label class="f">${esc(t('category'))}</label>
+    <div class="chips">${cats.map(c => `<button type="button" data-c="${c}" class="${draft.category === c ? 'on' : ''}">${esc(t('cat_' + c))}</button>`).join('')}</div>
+    <label class="f" for="desc">${esc(t('describe'))}</label>
+    <textarea id="desc">${esc(draft.description)}</textarea>
+    <div class="row"><button type="button" class="pill" id="mic">🎤 ${esc(t('speak'))}</button><span class="note" id="micNote">${draft.source === 'voice' ? esc(t('voice_check')) : ''}</span></div>
+    <label class="f" for="size">${esc(t('household'))}</label>
+    <input type="number" id="size" min="1" max="30" value="${esc(draft.size)}" style="max-width:120px">
+    <label class="f" for="area">${esc(t('area'))}</label>
+    <input type="text" id="area" value="${esc(draft.area)}">
+    <label class="f" for="docs">${esc(t('docs'))}</label>
+    <input type="text" id="docs" placeholder="${esc(t('docs_hint'))}" value="${esc(draft.docs)}">
+    <p class="note">🔒 ${esc(t('private'))}</p>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="pill primary" id="send">${esc(t('send'))} →</button></div>`;
+  f.querySelectorAll('.chips button').forEach(b => b.onclick = () => { draft.category = b.dataset.c; drawForm(); });
+  const bind = (id, k) => f.querySelector('#' + id).oninput = e => { draft[k] = e.target.value; };
+  bind('desc', 'description'); bind('size', 'size'); bind('area', 'area'); bind('docs', 'docs');
+  f.querySelector('#mic').onclick = voice;
+}
+
+// Voice: the words land in the box so the person checks them before sending (typing always works).
+function voice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const note = document.getElementById('micNote');
+  if (!SR) { note.textContent = t('no_voice'); return; }
+  if (rec) { rec.stop(); return; }
+  rec = new SR();
+  rec.lang = AID.getLang() === 'bm' ? 'ms-MY' : 'en-MY';
+  rec.interimResults = false;
+  note.textContent = t('listening');
+  rec.onresult = e => {
+    const words = Array.from(e.results).map(r => r[0].transcript).join(' ');
+    draft.description = (draft.description ? draft.description + ' ' : '') + words;
+    draft.source = 'voice';
+    document.getElementById('desc').value = draft.description;
+  };
+  rec.onend = () => { rec = null; note.textContent = draft.source === 'voice' ? t('voice_check') : ''; };
+  rec.onerror = () => { rec = null; note.textContent = t('no_voice'); };
+  rec.start();
+}
+
+document.getElementById('form').onsubmit = async e => {
+  e.preventDefault();
+  const err = document.getElementById('err');
+  try {
+    await api('POST', '/api/aid/requests', {
+      category: draft.category, description: draft.description, description_source: draft.source,
+      household_size: Number(draft.size), area: draft.area, documents: docsList(draft.docs),
+    });
+    Object.assign(draft, { category: '', description: '', source: 'typed', size: '', area: '', docs: '' });
+    drawForm();
+    document.getElementById('err').textContent = '✓ ' + t('sent');
+    load(true);
+  } catch (x) { err.textContent = x.message; }
+};
+
+function card(r) {
+  return `<div class="card" data-id="${esc(r.id)}">
+    <div><span class="tag st-${esc(r.status)}">${esc(t('st_' + r.status))}</span><span class="tag">${esc(t('cat_' + r.category))}</span><span class="note">${esc(r.id)} · ${esc(myt(r.created_at))}</span></div>
+    ${steps(r.status)}
+    <p>${esc(r.description)}</p>
+    <dl class="facts"><dt>${esc(t('household_n'))}</dt><dd>${r.household_size}</dd>
+      ${r.documents.length ? `<dt>${esc(t('documents'))}</dt><dd>${r.documents.map(d => esc(d.label)).join(', ')}</dd>` : ''}
+      ${r.reviewer_org ? `<dt>${esc(t('reviewed_by'))}</dt><dd>${esc(r.reviewer_org)}</dd>` : ''}</dl>
+    ${r.info_request ? `<div class="box ask"><b>${esc(t('they_ask'))}:</b> ${esc(r.info_request)}
+        <label class="f">${esc(t('reply'))}</label><textarea class="reply"></textarea>
+        <label class="f">${esc(t('add_docs'))}</label><input type="text" class="rdocs" placeholder="${esc(t('docs_hint'))}">
+        <div class="err"></div><div class="row"><button class="pill primary send-info">${esc(t('send_info'))}</button></div></div>` : ''}
+    ${r.decision_note ? `<div class="box ${r.status === 'rejected' ? 'bad' : 'good'}"><b>${esc(t('decision'))}:</b> ${esc(r.decision_note)}</div>` : ''}
+    ${r.medical_referral ? `<div class="box info"><b>${esc(t('med'))}:</b> ${esc(r.medical_referral)}</div>` : ''}
+    ${r.takaful_guidance ? `<div class="box info"><b>${esc(t('takaful'))}:</b> ${esc(r.takaful_guidance)}</div>` : ''}
+    ${timeline(r.timeline)}
+  </div>`;
+}
+
+async function load(force) {
+  const box = document.getElementById('mine');
+  let data;
+  try { data = await api('GET', '/api/aid/requests'); }
+  catch (x) { box.innerHTML = `<div class="empty">${esc(x.status === 401 ? t('sign_in') : x.message)}</div>`; lastJson = ''; return; }
+  const json = JSON.stringify(data.requests);
+  // Don't wipe a half-typed answer on a poll.
+  if (!force && json === lastJson) return;
+  if (!force && box.querySelector('.reply:focus, .rdocs:focus')) return;
+  lastJson = json;
+  box.innerHTML = data.requests.length ? data.requests.map(card).join('') : `<div class="empty">${esc(t('none_mine'))}</div>`;
+  box.querySelectorAll('.send-info').forEach(b => b.onclick = async () => {
+    const c = b.closest('.card');
+    try {
+      await api('POST', `/api/aid/requests/${c.dataset.id}/info`, { text: c.querySelector('.reply').value, documents: docsList(c.querySelector('.rdocs').value) });
+      load(true);
+    } catch (x) { c.querySelector('.box.ask .err').textContent = x.message; }
+  });
+}
+
+function drawAll() {
+  document.getElementById('never').textContent = '⚠ ' + t('never');
+  document.getElementById('mineTitle').textContent = t('mine');
+  drawForm();
+  load(true);
+}
+AID.onLang(drawAll);
+AID.header('title_request', 'u-aina').then(drawAll);
+setInterval(() => load(false), 3000);
+</script>
+</body>
+</html>
