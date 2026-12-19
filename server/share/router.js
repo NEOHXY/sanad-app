@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const programs = require('../programs/store');
-const { buildCard, cardSvg, esc } = require('./store');
+const { buildCard, cardSvg, cardPng, esc } = require('./store');
 
 const PAGE = fs.readFileSync(path.join(__dirname, 'public', 'share.html'), 'utf8');
 
@@ -34,11 +34,19 @@ module.exports = function shareRouter({ db, now = () => Date.now(), baseUrl = pr
   // Card data for the app (Share sheet, Copy link, Save image).
   r.get('/api/share/:id', handle((q, s) => s.json({ card: card(q) })));
 
-  // The image. Instagram gets this; Save image downloads it.
+  // The image as SVG (sharp at any size, for the app and the page).
   r.get('/p/:id/card.svg', handle((q, s) => {
     s.type('image/svg+xml');
     if (q.query.download) s.attachment(`sanad-${q.params.id}.svg`);
     s.send(cardSvg(card(q)));
+  }));
+
+  // The same card as a PNG: link previews (WhatsApp, Facebook, Threads don't show SVG), Instagram and Save image.
+  r.get('/p/:id/card.png', handle((q, s) => {
+    const png = cardPng(card(q));
+    s.type('image/png');
+    if (q.query.download) s.attachment(`sanad-${q.params.id}.png`);
+    s.send(png);
   }));
 
   // The public link. Open Graph tags give WhatsApp, Telegram, Facebook and Threads a preview.

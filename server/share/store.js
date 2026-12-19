@@ -5,6 +5,8 @@
 // Nothing here stores, rounds up or makes up a figure: a number only appears if
 // it is in the program's record (goal, raised, items, volunteers).
 
+const fs = require('fs');
+const path = require('path');
 const programs = require('../programs/store');
 
 const TEXT = {
@@ -80,7 +82,8 @@ function buildCard(db, id, now, { baseUrl = '', language = 'en' } = {}) {
     open_label: t.open,
     link,
     program_url: `${baseUrl}/programs#c-${encodeURIComponent(c.id)}`,
-    image_url: `${baseUrl}/p/${encodeURIComponent(c.id)}/card.svg?lang=${L}`,
+    image_url: `${baseUrl}/p/${encodeURIComponent(c.id)}/card.png?lang=${L}`,
+    svg_url: `${baseUrl}/p/${encodeURIComponent(c.id)}/card.svg?lang=${L}`,
   };
 }
 
@@ -98,10 +101,10 @@ function safePhoto(url) {
 }
 
 // The image: 1080 × 1350 (Instagram portrait), Sanad logo at the top.
-function cardSvg(card) {
+function cardSvg(card, { photoHref } = {}) {
   const W = 1080, H = 1350;
   const green = '#0f766e';
-  const photo = safePhoto(card.photo_url);
+  const photo = photoHref !== undefined ? photoHref : safePhoto(card.photo_url);
   const out = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Roboto, Arial, sans-serif">`);
   out.push(`<rect width="${W}" height="${H}" fill="#ffffff"/>`);
@@ -121,7 +124,9 @@ function cardSvg(card) {
   out.push(`<text x="60" y="${y}" font-size="30" fill="#333">${esc(cut(card.organiser_line, 60))}</text>`);
   y += 48;
   out.push(`<rect x="60" y="${y - 32}" rx="20" width="${card.verified ? 420 : 620}" height="44" fill="${card.verified ? '#dcfce7' : '#e5e7eb'}"/>`);
-  out.push(`<text x="80" y="${y}" font-size="26" fill="${card.verified ? '#166534' : '#374151'}">${card.verified ? '✓ ' : ''}${esc(card.verified_label)}</text>`);
+  // The tick is drawn, not typed, so the label keeps its font in the PNG renderer.
+  if (card.verified) out.push(`<path d="M80 ${y - 10} l8 8 l16 -18" stroke="#166534" stroke-width="4" fill="none" data-verified="1"/>`);
+  out.push(`<text x="${card.verified ? 114 : 80}" y="${y}" font-size="26" fill="${card.verified ? '#166534' : '#374151'}">${esc(card.verified_label)}</text>`);
   y += 70;
   for (const line of card.lines.slice(0, 6)) {
     out.push(`<text x="60" y="${y}" font-size="36" fill="#111">${esc(cut(line, 50))}</text>`);
@@ -140,4 +145,26 @@ function cardSvg(card) {
   return out.join('\n');
 }
 
-module.exports = { buildCard, cardSvg, esc, rm, TEXT };
+// The PNG of the same card, for link previews (WhatsApp, Facebook and Threads
+// don't show SVG). The renderer can't fetch URLs, so a photo we serve from T14's
+// assets is read from disk and put inline; any other photo is left off the PNG.
+const PROGRAM_ASSETS = path.join(__dirname, '..', 'programs', 'public');
+const MIME = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+
+function localPhoto(url) {
+  const m = /^\/programs-assets\/([\w.-]+)$/.exec(url || '');
+  if (!m) return null;
+  const file = path.join(PROGRAM_ASSETS, m[1]);
+  const type = MIME[path.extname(file).toLowerCase()];
+  if (!type || !fs.existsSync(file)) return null;
+  return `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
+}
+
+let Resvg;
+function cardPng(card) {
+  Resvg = Resvg || require('@resvg/resvg-js').Resvg;
+  const svg = cardSvg(card, { photoHref: localPhoto(card.photo_url) });
+  return new Resvg(svg, { font: { loadSystemFonts: true, defaultFontFamily: 'Arial' } }).render().asPng();
+}
+
+module.exports = { buildCard, cardSvg, cardPng, esc, rm, TEXT };

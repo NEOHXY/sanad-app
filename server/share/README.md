@@ -19,7 +19,10 @@ A card anyone can share for a program, with the Sanad logo at the top (UI 2.9). 
 |---|---|---|
 | GET | `/api/share/:id?lang=en\|bm` | Card data for the app: the lines to print, `link`, `image_url`, `program_url`, `verified` |
 | GET | `/p/:id?lang=` | The public link. Open Graph tags give WhatsApp, Telegram, Facebook and Threads a preview. Buttons: Share (share sheet), Copy link, Save image, and app links. "Open in Sanad" goes to `/programs#c-<id>` |
-| GET | `/p/:id/card.svg?lang=&download=1` | The image, 1080 × 1350 (Instagram portrait). `download=1` saves it |
+| GET | `/p/:id/card.png?lang=&download=1` | The image as PNG, 1080 × 1350 (Instagram portrait). Used for link previews (`og:image`), Instagram and Save image. `download=1` saves it |
+| GET | `/p/:id/card.svg?lang=&download=1` | The same card as SVG, sharp at any size |
+
+The PNG is drawn from the same SVG by `@resvg/resvg-js` with the machine's own fonts. The renderer can't fetch URLs, so a photo from T14's `/programs-assets/` is put inline, and any other photo appears on the SVG only. A Linux host with no fonts installed would draw blank text, so install one (for example `fonts-dejavu`).
 
 ## Mount
 
@@ -33,10 +36,9 @@ The link's web address comes from `SANAD_PUBLIC_URL` (for example `https://sanad
 
 ## Tests
 
-`node --test share/test/*.test.js` (part of `npm test`): the amount matches the app and moves with new gifts; the link and preview tags; no money on goods-only cards; unverified label; volunteer and charity cards; escaping.
+`node --test share/test/*.test.js` (part of `npm test`): the amount matches the app and moves with new gifts; the PNG is a real 1080 × 1350 image that changes when the amount does; the link and preview tags; no money on goods-only cards; unverified label; volunteer and charity cards; escaping.
 
 ## Not here yet
 
-- **A PNG image.** WhatsApp, Facebook and Threads don't show SVG previews, so the link preview has a title and description but maybe no picture until there's a PNG. That needs an image library (for example `@resvg/resvg-js`), or the mobile app can draw the card from `/api/share/:id`.
 - The organiser's OK for the photo, and the "no faces of people in need" check. These belong at the moment the program is posted (T14).
 - The real public web address.

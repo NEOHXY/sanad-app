@@ -19,7 +19,7 @@ async function setup() {
   const server = await new Promise(res => { const s = app.listen(0, () => res(s)); });
   const base = `http://127.0.0.1:${server.address().port}`;
   const get = async p => { const r = await fetch(base + p); return { status: r.status, headers: r.headers, text: await r.text() }; };
-  return { db, clock, get, close: () => server.close() };
+  return { db, clock, base, get, close: () => server.close() };
 }
 
 function fundraiser(db) {
@@ -71,12 +71,34 @@ test('the link opens the program, with a preview for WhatsApp and friends', asyn
     const page = await s.get(`/p/${p.id}`);
     assert.strictEqual(page.status, 200);
     assert.match(page.text, new RegExp(`<meta property="og:url" content="https://sanad.example/p/${p.id}">`));
-    assert.match(page.text, /<meta property="og:image" content="https:\/\/sanad.example\/p\/PRG-[^/]+\/card.svg\?lang=en">/);
+    assert.match(page.text, /<meta property="og:image" content="https:\/\/sanad.example\/p\/PRG-[^/]+\/card.png\?lang=en">/);
     assert.match(page.text, /<meta property="og:title" content="Flood relief Kampung Demo \(demo\)">/);
     assert.ok(page.text.includes(`href="https://sanad.example/programs#c-${p.id}"`), 'opens the program');
 
     assert.strictEqual((await s.get('/p/PRG-NOPE-NOPE')).status, 404);
     assert.strictEqual((await s.get('/api/share/PRG-NOPE-NOPE')).status, 404);
+  } finally { s.close(); }
+});
+
+test('the PNG preview is a real image of the current card, and changes when the amount does', async () => {
+  const s = await setup();
+  try {
+    const p = fundraiser(s.db);
+    const png = async () => {
+      const r = await fetch(`${s.base}/p/${p.id}/card.png`);
+      assert.strictEqual(r.status, 200);
+      assert.strictEqual(r.headers.get('content-type'), 'image/png');
+      assert.match(r.headers.get('cache-control'), /no-store/);
+      return Buffer.from(await r.arrayBuffer());
+    };
+    const a = await png();
+    assert.deepStrictEqual([...a.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    assert.strictEqual(a.readUInt32BE(16), 1080);
+    assert.strictEqual(a.readUInt32BE(20), 1350);
+    assert.ok(a.equals(await png()), 'same data, same image');
+    programs.createPledge(s.db, p.id, { kind: 'cash', amount_rm: 50 }, T0 + 1000);
+    assert.ok(!a.equals(await png()), 'new amount, new image');
+    assert.strictEqual((await fetch(`${s.base}/p/PRG-NOPE-NOPE/card.png`)).status, 404);
   } finally { s.close(); }
 });
 
@@ -90,7 +112,7 @@ test('no made-up figures: a goods-only drive shows no money, unverified groups a
     assert.ok(!svg.includes('RM '), 'no money on a goods-only card');
     assert.ok(svg.includes('0 / 30 pc'));
     assert.ok(svg.includes('not verified'));
-    assert.ok(!svg.includes('✓'));
+    assert.ok(!svg.includes('data-verified'), 'no tick');
 
     const bm = JSON.parse((await s.get(`/api/share/${p.id}?lang=bm`)).text).card;
     assert.strictEqual(bm.verified, false);
