@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanad · Responder map</title>
+<link rel="stylesheet" href="/warnings-assets/leaflet/leaflet.css">
+<script src="/warnings-assets/leaflet/leaflet.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #1d2433; background: #f6f7f9; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #0f3d5e; color: #fff; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header button { background: #fff; color: #0f3d5e; border: 0; padding: 5px 10px; border-radius: 6px; cursor: pointer; }
+  .lang button { background: none; border: 1px solid #fff8; color: #fff; padding: 4px 8px; }
+  .lang button.on { background: #fff; color: #0f3d5e; }
+  main { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 12px; padding: 12px; }
+  #map { height: calc(100vh - 90px); min-height: 380px; border-radius: 8px; }
+  .advice { background: #fff4d6; border: 1px solid #e7c25b; padding: 6px 8px; border-radius: 6px; font-weight: 600; }
+  .card { background: #fff; border-radius: 8px; padding: 8px 10px; margin: 8px 0; border-left: 6px solid #c62828; }
+  .card.today { border-color: #e98a2b; } .card.can_wait { border-color: #e7c25b; } .card.done { opacity: .55; }
+  .card button { margin-top: 4px; background: #0f3d5e; color: #fff; border: 0; padding: 4px 10px; border-radius: 5px; cursor: pointer; }
+  .meta { color: #556; font-size: 12px; } .err { color: #c62828; font-size: 13px; }
+  .mode { font-size: 13px; padding: 3px 8px; border-radius: 10px; background: #e3f2e6; }
+  .mode.public { background: #eee; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } #map { height: 60vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="title"></h1>
+  <span class="mode" id="mode"></span>
+  <button id="bResp" data-t="asResponder"></button>
+  <button id="bPublic" data-t="asPublic"></button>
+  <span class="lang"><button data-l="en">EN</button><button data-l="bm">BM</button></span>
+</header>
+<main>
+  <section>
+    <p class="advice" id="advice"></p>
+    <p class="meta" id="note"></p>
+    <p class="meta" data-t="tapNear"></p>
+    <p class="err" id="err"></p>
+    <div id="list"></div>
+  </section>
+  <div id="map"></div>
+</main>
+<script>
+const T = {
+  en: { title: 'Responder map', asResponder: 'Demo responder', asPublic: 'Public view', responder: 'Verified responder (demo)', public: 'Public: area totals only',
+    tapNear: 'Responders: tap the map to list what is near that spot.', assign: 'Assign to us', release: 'Release', done: 'Mark done',
+    assigned: 'Assigned to', waiting: 'waiting', min: 'min', needs: 'Need help', near: 'Near this spot', health: 'Health', water: 'Water', with: 'With',
+    centre: 'Relief centre', supply: 'Supply point', offer: 'Offer', safe: 'Safe', urg: { now: 'Now', today: 'Today', can_wait: 'Can wait' } },
+  bm: { title: 'Peta responder', asResponder: 'Responder demo', asPublic: 'Paparan awam', responder: 'Responder disahkan (demo)', public: 'Awam: jumlah kawasan sahaja',
+    tapNear: 'Responder: ketik peta untuk senarai berhampiran tempat itu.', assign: 'Ambil tugasan', release: 'Lepaskan', done: 'Selesai',
+    assigned: 'Diambil oleh', waiting: 'menunggu', min: 'min', needs: 'Perlukan bantuan', near: 'Berhampiran tempat ini', health: 'Kesihatan', water: 'Air', with: 'Bersama',
+    centre: 'Pusat pemindahan', supply: 'Titik bekalan', offer: 'Tawaran', safe: 'Selamat', urg: { now: 'Segera', today: 'Hari ini', can_wait: 'Boleh tunggu' } },
+};
+let lang = localStorage.getItem('sanad.lang') === 'bm' ? 'bm' : 'en';
+let token = sessionStorage.getItem('sanad.respToken');
+let last = null, nearSpot = null;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const map = L.map('map').setView([3.1420, 101.6890], 14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+const layer = L.layerGroup().addTo(map);
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, { ...opts, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) } });
+  return { ok: res.ok, body: await res.json() };
+}
+document.querySelectorAll('.lang button').forEach((b) => b.onclick = () => { lang = b.dataset.l; localStorage.setItem('sanad.lang', lang); draw(); });
+document.getElementById('bResp').onclick = async () => {
+  await api('/api/demo/responder/seed', { method: 'POST' });
+  const r = await api('/api/demo/checkin/responder', { method: 'POST' });
+  if (r.ok) { token = r.body.token; sessionStorage.setItem('sanad.respToken', token); load(); }
+};
+document.getElementById('bPublic').onclick = () => { token = null; sessionStorage.removeItem('sanad.respToken'); nearSpot = null; load(); };
+map.on('click', (e) => { if (token) { nearSpot = e.latlng; load(); } });
+
+async function load() {
+  document.getElementById('err').textContent = '';
+  if (token) {
+    const r = await api('/api/responder/map');
+    if (!r.ok) { document.getElementById('err').textContent = r.body.error; token = null; return load(); }
+    last = { mode: 'responder', ...r.body };
+    if (nearSpot) last.near = (await api(`/api/responder/near?lat=${nearSpot.lat}&lng=${nearSpot.lng}&radius_m=1500`)).body.pins;
+  } else {
+    last = { mode: 'public', ...(await api('/api/responder/public')).body };
+  }
+  draw();
+}
+
+function pin(p, color, html) { L.circleMarker([p.place.lat, p.place.lng], { radius: 9, color, fillOpacity: 0.85 }).bindPopup(html).addTo(layer); }
+
+function draw() {
+  const t = T[lang];
+  document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t[el.dataset.t]; });
+  document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === lang));
+  if (!last) return;
+  document.getElementById('mode').textContent = last.mode === 'responder' ? t.responder : t.public;
+  document.getElementById('mode').className = 'mode ' + last.mode;
+  document.getElementById('advice').textContent = last.advice[lang];
+  document.getElementById('note').textContent = last.note ? last.note[lang] : '';
+  layer.clearLayers();
+  for (const w of last.warnings) L.circle([w.area.lat, w.area.lng], { radius: w.area.radius_m, color: '#e98a2b', fillOpacity: 0.08, weight: 1 }).addTo(layer);
+  const list = document.getElementById('list');
+  if (last.mode === 'public') {
+    for (const a of last.areas) {
+      L.rectangle(a.bounds, { color: '#0f3d5e', weight: 1, fillOpacity: 0.15 })
+        .bindPopup(`${t.needs}: ${esc(a.need_help)}<br>${t.safe}: ${esc(a.safe)}<br>${t.offer}: ${esc(a.can_help)}`).addTo(layer);
+    }
+    for (const c of last.centres) pin(c, '#1565c0', `<b>${esc(c.name)}</b><br>${t.centre} · ${esc(c.status)}<br>${esc(c.source)}`);
+    list.innerHTML = last.areas.map((a) => `<div class="card can_wait">${t.needs}: ${esc(a.need_help)} · ${t.safe}: ${esc(a.safe)} · ${t.offer}: ${esc(a.can_help)}</div>`).join('');
+    return;
+  }
+  for (const n of last.needs) {
+    const h = n.health ? `<br>${t.health}: ${esc(n.health.needs.join(', '))}` : '';
+    pin(n, '#c62828', `<b>${esc(n.name || '?')}</b> · ${esc(t.urg[n.urgency])}<br>${t.water}: ${esc(n.water || '-')}${h}`);
+  }
+  for (const s of last.safe) pin(s, '#1b7f3b', `<b>${esc(s.name || '?')}</b> · ${t.safe}`);
+  for (const p of last.resources) {
+    const label = p.kind === 'relief_centre' ? t.centre : p.kind === 'supply_point' ? t.supply : t.offer;
+    pin(p, p.kind === 'offer' ? '#2e7d32' : '#1565c0', `<b>${esc(p.name || '?')}</b><br>${label}${p.offers ? ': ' + esc(p.offers.join(', ')) : ' · ' + esc(p.status)}`);
+  }
+  const card = (n) => {
+    const a = n.assigned, mins = Math.round(n.waiting_ms / 60000);
+    const btns = !a ? `<button data-a="assign" data-id="${n.id}">${t.assign}</button>`
+      : a.status === 'assigned' ? `<button data-a="done" data-id="${n.id}">${t.done}</button> <button data-a="release" data-id="${n.id}">${t.release}</button>` : '';
+    return `<div class="card ${n.urgency} ${a && a.status === 'done' ? 'done' : ''}"><b>${esc(t.urg[n.urgency])}</b> · ${esc(n.name || '?')}
+      <div class="meta">${t.waiting} ${mins} ${t.min} · ${t.with}: ${esc(Object.entries(n.with).map(([k, v]) => v + ' ' + k).join(', ') || '-')}${n.health ? ' · ' + t.health + ': ' + esc(n.health.needs.join(', ')) : ''}</div>
+      ${a ? `<div class="meta">${t.assigned} ${esc(a.org_name)} (${esc(a.status)})</div>` : ''}${btns}</div>`;
+  };
+  let html = `<h3>${t.needs}</h3>` + last.needs.map(card).join('');
+  if (last.near) html = `<h3>${t.near}</h3>` + last.near.map((p) => `<div class="meta">${esc(p.distance_m)} m · ${esc(p.kind)} · ${esc(p.name || '')}</div>`).join('') + html;
+  list.innerHTML = html;
+  list.querySelectorAll('button[data-a]').forEach((b) => b.onclick = async () => {
+    const r = await api(`/api/responder/needs/${encodeURIComponent(b.dataset.id)}/${b.dataset.a}`, { method: 'POST', body: '{}' });
+    if (!r.ok) document.getElementById('err').textContent = r.body.error;
+    load();
+  });
+}
+
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>
