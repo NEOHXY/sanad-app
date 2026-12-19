@@ -23,7 +23,7 @@ Today the phone is a web simulator, and all people and places are made up.
 
 ## What is live, simulated and roadmap
 
-> **Draft.** Each row says `TODO verify` until its ticket is merged to `main` and its test passes. If a part doesn't pass, move it to Roadmap. Don't call anything live that we can't show.
+> **Draft.** A part is **Live** only if it is mounted in `server/src/app.js` and its tests pass. Checked on `main` (1b028d3) on 19 Dec 2026 with Node 24: `npm test` ran 96 tests, and the accounts and programs tests (run on their own) ran 21, all passing; every page below opened on one server. A row that says `TODO verify` still needs its proof. If a part stops passing, move it to Roadmap.
 
 | Part | Status | Ticket | Check |
 |---|---|---|---|
@@ -33,13 +33,24 @@ Today the phone is a web simulator, and all people and places are made up.
 | Web driver simulator, labelled "Simulator" | Live | S4 | On `main`; opens at `/simulator/` |
 | Contact Inbox for the family: alert, last known spot on a street map, status steps, timeline | Live | S5 | On `main` |
 | Coordinator view for the mosque team: acknowledge, four checks, assign a volunteer, close the case | Live | S6 | On `main`. ★5 passed in the simulator on 19 Dec |
+| Volunteer tasks: on my way, arrived, report back, on the same incident record | Live | T7 | `/volunteer` |
+| Accounts, roles and organisations; reviewer verifies an NGO | Live. **Sign-in is a demo:** name and phone, no SMS code. The reviewer switch is demo only | T1 | `/review`. Tests in `server/accounts` |
+| Safety profile: trusted contacts, medical ID, consent | Live, behind the demo sign-in | T2 | `/profile` |
+| Push alerts to the family and mosque team, driver help status, a script to read to the 999 operator, family call log | Live. **Push is simulated:** no push service is chosen, so a demo sender records what each phone would get and nothing leaves the machine. Sanad never calls 999: the card has a `tel:` link the person taps | T6 (with T18 Activity and push switches) | `/outreach`, `/activity` |
+| Flood warnings from a verified organisation, with "Advice only. Follow Bomba and APM." | Live. Demo sender and demo data, marked "(demo)". Official sources: TODO verify | T9 | `/warnings` |
+| Flood check-in: "I'm safe" or "I need help" with urgency and health needs, works offline and resends; responder map for verified responders | Live, with a demo responder | T10 | `/checkin` |
+| Programs, giving items, QR receipt from pledge to drop-off to a family | Live. **Payments are simulated** and labelled; no money moves. Who is acting comes from a demo header, not yet from T1 sign-in | T14 | `/programs`, `/receipt`, `/dropoff`. Tests in `server/programs` |
+| Share card for a program, with the same figures as the app at that moment | Live | T16 | `/p/<program id>` |
+| Offline SOS by QR relay: the phone shows a QR, a passer-by uploads it, the SOS ID stops duplicates | Live. "Send by SMS" only opens the phone's messages app; the server never sends SMS | T19 | `/relay.html` |
+| Hazard reports: "Reported" until a verified NGO confirms or clears it | Live, on a made-up town grid, not real map coordinates | T23 | `/hazards` |
 | Alert text in English and Malay: template first, then a Nebius rewrite of the same entry; template kept if Nebius fails | Live | S7 | TODO verify: merged, and the logs hold one Nebius output and one fallback |
 | Speed, jolt, sharp stop, battery and signal | **Simulated.** The simulator sends them | S4 | The simulator header shows the "Simulator" label, and each reading is tagged "Simulated" |
 | Waiting time in the demo | **Simulated.** The demo clock skips ahead, labelled "Simulated time" | S1 | The badge appears when the demo clock is moved. Our ★ test run used real time |
 | People, places and phone numbers | **Made up**, marked "(demo)". No real person is contacted | all | Demo data uses names marked "(demo)" |
-| SOS photo and voice note, 999 script, recovery support, insurance helper, flood warning and check-in, responder map, allocation, programs, share card, giving, QR receipt, zakat, offline QR relay | **Clickable UI prototype** only: [SANAD UI v2](https://claude.ai/artifact/QSU4Lb9RaBRVTpBua3UGHi) | none | TODO verify: link opens when logged out |
-| Flutter app on the same endpoints, push alerts, SMS, Bluetooth or QR relay, arrival-time checks, real phone sensors | **Roadmap** ([backlog](docs/roles-and-flows.md)) | T-tickets | |
-| Payments, zakat collection, insurance claims, link to 999 | **Not built.** Out of scope | none | The SOS button says it alerts the contact and mosque team, not emergency services |
+| Request aid and NGO review (T24), aid delivered (T13), allocate (T12), safe routes (T21), zakat and sadaqah (T15) | **Built and tested on its own, not yet in the joined server.** Shown from the prototype in the demo | T24, T13, T12, T21, T15 | Each folder in `server/` has its own README and tests |
+| SOS photo and voice note, recovery support, insurance helper, and the screens for the parts in the row above | **Clickable UI prototype** only: [SANAD UI v2](https://claude.ai/artifact/QSU4Lb9RaBRVTpBua3UGHi) | none | TODO verify: link opens when logged out |
+| Flutter app on the same endpoints, a real push service, real sign-in with an SMS code, Bluetooth relay, arrival-time checks, real phone sensors | **Roadmap** ([backlog](docs/roles-and-flows.md)) | T-tickets | |
+| Real payments, zakat collection, insurance claims, an automatic call or link to 999 | **Not built.** Out of scope | none | The SOS button says it alerts the contact and mosque team, not emergency services. The 999 card only gives the person a script and a `tel:` link they tap themselves |
 
 ## The hard limit
 
@@ -60,7 +71,7 @@ Other limits:
 
 You need Node.js 22.13 or newer.
 
-**Everything together (S1 to S6).** One server runs the trips API, the worker with R1 and R2, the family inbox, the mosque view and the simulator. From the repo root:
+**Everything together.** One server runs the trips API, the worker with R1 and R2, and every Live page in the table above. From the repo root:
 
 ```
 npm run setup
@@ -68,9 +79,15 @@ npm start
 npm test
 ```
 
-- http://localhost:3000. Simulator: `/simulator/`. Family inbox: `/inbox`. Mosque team: `/coordinator`. Demo clock: `/api/demo/clock`. Set `PORT` to change the port.
-- Simulator tests: `cd server/simulator && npm test`.
-- Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 35 tests and the simulator ran 17, all passing. (On an earlier copy, one first run had one test file fail; it passed on every run after.) All three pages open. An R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
+- Pages on http://localhost:3000 (set `PORT` to change it):
+  - Crash SOS: simulator `/simulator/`, family inbox `/inbox`, mosque team `/coordinator`, volunteer `/volunteer`, help status and 999 card `/outreach?incident=<id>`, Activity `/activity?as=<person>`, offline QR relay `/relay.html`.
+  - People: reviewer `/review`, safety profile `/profile`.
+  - Floods: warnings `/warnings`, check-in `/checkin`, hazard reports `/hazards`.
+  - Giving: programs `/programs`, receipt `/receipt`, drop-off `/dropoff`, share card `/p/<program id>`.
+  - Demo clock: `/api/demo/clock`.
+- Tests that `npm test` doesn't run: `cd server/simulator && npm test`, and `node --test accounts/test/*.test.js programs/test/*.test.js` from `server/`.
+- Checked on `main` (1b028d3) on 19 Dec 2026 with Node 24: `npm test` ran 96 tests, and accounts and programs ran 21, all passing. Every page above opened. Earlier, an R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
+- On Node 24, a test file sometimes fails as a whole with `Assertion failed: (env) != nullptr`. That is better-sqlite3 crashing as the test process exits, not a failed test. Run `npm test` again.
 - If a `server/data/sanad.db` from before the join is still there, delete it.
 
 **Inbox and mosque view on their own (S5, S6).** A quick look without the rest:
@@ -91,7 +108,7 @@ npm start
 
 Work in this repo started on 19 Dec 2026, at the event. We list only what we really used. A `TODO verify` line names the proof we still need. If the proof isn't there by submission, delete that tool.
 
-- **Claude Code:** wrote the code for the trip API (S2), the web simulator (S4), the shared incident record and Contact Inbox (S5), the Coordinator view (S6), and the changes that join them to the S1 server and the S3 worker. Its branches start with `claude/`. It also drafted this README, the form answers and the video script.
+- **Claude Code:** wrote the code for the trip API (S2), the web simulator (S4), the shared incident record and Contact Inbox (S5), the Coordinator view (S6), and the changes that join them to the S1 server and the S3 worker. It also wrote the modules for volunteer tasks (T7), accounts (T1), safety profile (T2), push alerts, help status and the 999 card (T6, with T18), flood warnings (T9), flood check-in (T10), programs and QR receipts (T14), share cards (T16), offline QR relay (T19) and hazard reports (T23), with their tests. Its branches start with `claude/`. It also drafted this README, the form answers and the video script.
 - **Claude (claude.ai):** the clickable UI prototype, SANAD UI v2, is a Claude artifact. TODO verify: confirm with whoever made it.
 - **[Kiro](https://kiro.dev):** we wrote the requirements first ([final.md](final.md) Appendix A). Kiro turned them into a design, a task list and steering docs in `.kiro/`, after the first code was built, then updated them to match the finished code. Kiro did not write the app code.
 - **[Nebius Token Factory](https://nebius.com/services/token-factory):** an open model rewrites each alert in English and Malay from the alert's facts only; the template stays if it fails. TODO verify: S7 is merged, and the logs hold one real Nebius output and one template fallback. Name the model.
