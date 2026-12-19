@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Request help</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #111111; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><a href="Home.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><div style="flex: 1; font-size: 15px; font-weight: 600">{{t}}</div><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<h1 style="margin: 0; font-size: 24px">{{h}}</h1>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<button aria-pressed="true" style="height: 76px; border-radius: 999px; background: #FFFFFF; border: 2px solid #111111; box-shadow: 0 8px 24px rgba(17,17,17,0.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 13px; font-weight: 600; color: #111111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v8a3 3 0 0 0 6 0V3M8 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"></path></svg>{{c1}}</button><button aria-pressed="false" style="height: 76px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 13px; font-weight: 600; color: #111111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle></svg>{{c2}}</button><button aria-pressed="false" style="height: 76px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 13px; font-weight: 600; color: #111111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path></svg>{{c3}}</button><button aria-pressed="false" style="height: 76px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 13px; font-weight: 600; color: #111111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{c4}}</button><button aria-pressed="false" style="height: 76px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 13px; font-weight: 600; color: #111111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l2-6h14l2 6v4H3zM7 17v2M17 17v2"></path></svg>{{c5}}</button><button aria-pressed="false" style="height: 76px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 13px; font-weight: 600; color: #111111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="18" cy="12" r="1"></circle></svg>{{c6}}</button>
+</div>
+<label for="ad" style="font-size: 14px; font-weight: 700">{{d}}</label>
+<textarea id="ad" style="height: 96px; border-radius: 14px; border: 1px solid #E7E7E3; background: #FFFFFF; padding: 12px; font: inherit; font-size: 14px; line-height: 1.45; color: #111111; resize: none">{{dv}}</textarea>
+<button style="height: 46px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 600; color: #111111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>{{sp}}</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; color: #6B6B6B">{{ppl}}</div><div style="font-size: 18px; font-weight: 700">5</div></div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; color: #6B6B6B">{{loc}}</div><div style="font-size: 12px; font-weight: 600; line-height: 1.35">{{locv}}</div></div>
+</div>
+<div style="flex: 1"></div>
+<a href="AidStatus.dc.html" style="height: 58px; border-radius: 999px; background: #C8382F; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 7px 0 24px; box-sizing: border-box; box-shadow: 0 10px 24px rgba(200,56,47,0.25); flex-shrink: 0"><span>{{send}}</span><span style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+<div style="font-size: 12px; color: #6B6B6B; text-align: center">{{priv}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"t": "Request help", "h": "What do you need?", "c1": "Food", "c2": "Money", "c3": "Shelter", "c4": "Medical aid", "c5": "Transport", "c6": "Other", "d": "Tell us more", "dv": "Our house was flooded. We need food for 5 people for one week.", "sp": "Speak instead", "ppl": "People in household", "loc": "Location", "locv": "Taman Merdeka, Melaka · shown only to verified NGOs", "send": "Send request", "priv": "Your request is private. Only verified organisations can see it."}, "ms": {"t": "Minta bantuan", "h": "Apa yang anda perlukan?", "c1": "Makanan", "c2": "Wang", "c3": "Tempat tinggal", "c4": "Bantuan perubatan", "c5": "Pengangkutan", "c6": "Lain-lain", "d": "Ceritakan lagi", "dv": "Rumah kami dilanda banjir. Kami perlukan makanan untuk 5 orang selama seminggu.", "sp": "Cakap sahaja", "ppl": "Orang dalam isi rumah", "loc": "Lokasi", "locv": "Taman Merdeka, Melaka · hanya dilihat NGO yang disahkan", "send": "Hantar permohonan", "priv": "Permohonan anda sulit. Hanya organisasi disahkan boleh melihatnya."}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>

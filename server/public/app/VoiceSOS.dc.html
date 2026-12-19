@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice SOS</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #111111; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><a href="Trip.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><div style="flex: 1; font-size: 15px; font-weight: 600">{{t}}</div><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<div style="display: flex; align-items: center; gap: 4px; height: 44px"><span style="width: 5px; height: 10px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 22px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 34px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 18px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 40px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 26px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 14px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 30px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 20px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 8px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 24px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 36px; border-radius: 3px; background: #111111"></span><span style="width: 5px; height: 16px; border-radius: 3px; background: #111111"></span></div>
+<div style="font-size: 13px; font-weight: 600; color: #111111">{{lis}}</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px"><div style="font-size: 12px; font-weight: 600; color: #6B6B6B">{{said}}</div><div style="font-size: 16px; line-height: 1.45">{{tr}}</div></div>
+<div style="font-size: 14px; font-weight: 700">{{und}}</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><button style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.9); background: #FFFFFF; font: inherit; font-size: 14px; color: #111111; text-align: left"><span style="color: #6B6B6B">{{k1}}</span><span style="font-weight: 600; text-align: right">{{v1}}</span></button><button style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.9); background: #FFFFFF; font: inherit; font-size: 14px; color: #111111; text-align: left"><span style="color: #6B6B6B">{{k2}}</span><span style="font-weight: 600; text-align: right">{{v2}}</span></button><button style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.9); background: #FFFFFF; font: inherit; font-size: 14px; color: #111111; text-align: left"><span style="color: #6B6B6B">{{k3}}</span><span style="font-weight: 600; text-align: right">{{v3}}</span></button><button style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.9); background: #FFFFFF; font: inherit; font-size: 14px; color: #111111; text-align: left"><span style="color: #6B6B6B">{{k4}}</span><span style="font-weight: 600; text-align: right">{{v4}}</span></button></div>
+<div style="font-size: 12px; color: #6B6B6B">{{edit}}</div>
+<div style="flex: 1"></div>
+<a href="HelpSent.dc.html" style="height: 58px; border-radius: 999px; background: #B91C1C; color: #FFFFFF; font-size: 17px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(185,28,28,0.28)">{{send}}</a>
+<a href="#" style="height: 46px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; color: #111111; font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex-shrink: 0">{{again}}</a>
+<div style="font-size: 12px; color: #6B6B6B; text-align: center">{{n999}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"t": "Voice SOS", "lis": "Listening… tap to stop", "said": "You said", "tr": "“Accident on the AMJ, my car hit the divider. I’m okay but stuck.”", "und": "We understood — check it", "k1": "Type", "v1": "Road accident", "k2": "People", "v2": "1", "k3": "Injured", "v3": "Not stated", "k4": "Location", "v4": "Lebuh AMJ · GPS ±12 m", "edit": "Tap any item to fix it.", "send": "Send SOS", "again": "Speak again", "n999": "Need police, fire or ambulance? Call 999."}, "ms": {"t": "SOS Suara", "lis": "Sedang mendengar… tekan untuk berhenti", "said": "Anda berkata", "tr": "“Kemalangan di AMJ, kereta saya langgar pembahagi jalan. Saya okay tapi tersekat.”", "und": "Kami faham — sila semak", "k1": "Jenis", "v1": "Kemalangan jalan raya", "k2": "Orang", "v2": "1", "k3": "Cedera", "v3": "Tidak dinyatakan", "k4": "Lokasi", "v4": "Lebuh AMJ · GPS ±12 m", "edit": "Tekan mana-mana item untuk betulkan.", "send": "Hantar SOS", "again": "Cakap semula", "n999": "Perlukan polis, bomba atau ambulans? Hubungi 999."}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>
