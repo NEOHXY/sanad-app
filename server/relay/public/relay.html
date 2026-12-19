@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANAD · Offline SOS relay (demo)</title>
+<script src="/relay-assets/qrcode.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 1rem auto; padding: 0 1rem; color: #1b1b1b; }
+  section { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+  label { display: block; margin: .5rem 0 .2rem; font-weight: 600; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: .4rem; font: inherit; }
+  button, .btn { margin-top: .6rem; padding: .5rem .9rem; font: inherit; border-radius: 6px; border: 1px solid #555; background: #fff; cursor: pointer; text-decoration: none; color: inherit; display: inline-block; }
+  #qr svg, #qr img { width: 260px; height: 260px; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #f4f4f4; padding: .5rem; }
+  .note { color: #555; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Offline SOS relay <small>(demo)</small></h1>
+<p class="note">No signal? Your SOS is saved on this phone and shown as a QR code. A passer-by scans it and uploads it when they have signal. This page never calls emergency numbers.</p>
+
+<section>
+  <h2>1 · Driver: make the SOS QR</h2>
+  <label for="trip">Trip ID</label>
+  <input id="trip" placeholder="TRIP-XXXXXXXX">
+  <label for="note">Short note (optional)</label>
+  <input id="note" maxlength="120" placeholder="Hurt leg, by the road (demo)">
+  <button id="make">Make QR</button>
+  <div id="qr"></div>
+  <pre id="payload"></pre>
+  <a id="sms" class="btn" hidden>Send by SMS</a>
+  <p class="note">"Send by SMS" opens your messages app with the text filled in. You press send yourself.</p>
+</section>
+
+<section>
+  <h2>2 · Passer-by: upload a scanned SOS</h2>
+  <label for="scan">Scanned text</label>
+  <textarea id="scan" rows="4" placeholder='{"v":1,"k":"sos",...}'></textarea>
+  <label for="by">Your name</label>
+  <input id="by" value="passer-by (demo)">
+  <button id="upload">Upload</button>
+  <pre id="result"></pre>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const KEY = 'sanad.offlineSos';
+
+function newSosId() {
+  const b = new Uint8Array(5); crypto.getRandomValues(b);
+  return 'SOS-' + Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function getFix() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve([+p.coords.latitude.toFixed(5), +p.coords.longitude.toFixed(5), Math.round(p.coords.accuracy), p.timestamp]),
+      () => resolve(null), { timeout: 5000, maximumAge: 60000 });
+  });
+}
+
+function show(payload) {
+  const text = JSON.stringify(payload);
+  localStorage.setItem(KEY, text);           // saved on the phone until it is sent
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2 });
+  $('payload').textContent = text;
+  const where = payload.f ? ` Last spot: ${payload.f[0]},${payload.f[1]} (about ${payload.f[2]} m).` : '';
+  const body = `SANAD SOS (demo): I need help. Trip ${payload.t}, SOS ${payload.id}.${where}` +
+    (payload.n ? ` ${payload.n}` : '') + `\nCode: ${text}`;
+  const sms = $('sms');
+  sms.href = 'sms:?&body=' + encodeURIComponent(body);   // opens the app; the person presses send
+  sms.hidden = false;
+}
+
+$('make').onclick = async () => {
+  const t = $('trip').value.trim();
+  if (!t) { alert('Enter the trip ID'); return; }
+  const payload = { v: 1, k: 'sos', id: newSosId(), t, at: Date.now() };
+  const f = await getFix(); if (f) payload.f = f;
+  const n = $('note').value.trim(); if (n) payload.n = n;
+  show(payload);
+};
+
+$('upload').onclick = async () => {
+  try {
+    const r = await fetch('/api/relay/sos', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ payload: $('scan').value.trim(), relayed_by: $('by').value }),
+    });
+    const j = await r.json();
+    $('result').textContent = r.ok
+      ? (j.duplicate ? `Already received as ${j.incident_id}. Thank you.` : `Sent. Incident ${j.incident_id}. Thank you.`)
+      : `Not sent: ${j.error}`;
+  } catch {
+    $('result').textContent = 'No signal yet. Try again when you have signal.';
+  }
+};
+
+const saved = localStorage.getItem(KEY);
+if (saved) { try { const p = JSON.parse(saved); $('trip').value = p.t; show(p); } catch { /* ignore */ } }
+</script>
+</body>
+</html>
