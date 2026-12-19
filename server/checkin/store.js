@@ -234,6 +234,13 @@ function responderMap(db, user, { warningId } = {}) {
   };
 }
 
+/** Each person's latest answer, as full rows (internal: callers decide what to show). */
+function latestAnswers(db) {
+  return db.prepare(`SELECT c.* FROM checkins c JOIN (
+      SELECT person, MAX(answered_at) AS t FROM checkins GROUP BY person) l ON l.person = c.person AND l.t = c.answered_at`)
+    .all().map((r) => ({ ...ownView(r), name: r.name }));
+}
+
 /** Public totals per warning: no names, places or health. */
 function totals(db, warningId) {
   const rows = db.prepare(`SELECT c.status, c.offers_json, c.warning_ids FROM checkins c JOIN (
@@ -249,5 +256,5 @@ function totals(db, warningId) {
 
 module.exports = {
   STATUSES, URGENCY, WATER, HEALTH, OFFERS, WITH, NO_ANSWER, CheckinError,
-  ensureSchema, personOf, checkIn, createFamily, joinFamily, familyBoard, isVerifiedResponder, responderMap, totals,
+  ensureSchema, personOf, checkIn, latestAnswers, createFamily, joinFamily, familyBoard, isVerifiedResponder, responderMap, totals,
 };
