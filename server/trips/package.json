@@ -1,0 +1,17 @@
+{
+  "name": "sanad-trips",
+  "private": true,
+  "description": "S2 trip, heartbeat and impact API for Crash SOS",
+  "main": "router.js",
+  "scripts": {
+    "postinstall": "npm install --prefix ../incidents --no-audit --no-fund",
+    "start": "node dev-server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
