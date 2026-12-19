@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resolve incident</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #111111; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><a href="Coordinator.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><div style="flex: 1; font-size: 15px; font-weight: 600">{{t}}</div><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<div style="font-size: 14px; font-weight: 700">{{out}}</div>
+<div style="display: flex; flex-direction: column; gap: 8px"><label style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600"><input type="radio" name="out"  style="width: 20px; height: 20px; margin: 0; accent-color: #111111">{{o1}}</label><label style="background: #FFFFFF; border: 2px solid #111111; box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600"><input type="radio" name="out" checked style="width: 20px; height: 20px; margin: 0; accent-color: #111111">{{o2}}</label><label style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600"><input type="radio" name="out"  style="width: 20px; height: 20px; margin: 0; accent-color: #111111">{{o3}}</label></div>
+<div style="font-size: 14px; font-weight: 700">{{who}}</div>
+<div style="display: flex; gap: 8px"><button aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; border: 1px solid #E7E7E3; background: #FFFFFF; color: #111111">{{w1}}</button><button aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; border: 1px solid #E7E7E3; background: #FFFFFF; color: #111111">{{w2}}</button><button aria-pressed="true" style="height: 40px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; background: #111111; color: #FFFFFF; border: none">{{w3}}</button></div>
+<label style="font-size: 14px; font-weight: 700" for="nt">{{note}}</label>
+<div style="position: relative"><textarea id="nt" style="width: 100%; box-sizing: border-box; height: 104px; border-radius: 14px; border: 1px solid #E7E7E3; background: #FFFFFF; padding: 12px 56px 12px 12px; font: inherit; font-size: 14px; line-height: 1.45; color: #111111; resize: none">{{nv}}</textarea><button aria-label="Voice note" style="position: absolute; right: 8px; bottom: 8px; width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button></div>
+<div style="flex: 1"></div>
+<a href="CrashCare.dc.html" style="height: 58px; border-radius: 999px; background: #C8382F; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 7px 0 24px; box-sizing: border-box; box-shadow: 0 10px 24px rgba(200,56,47,0.25); flex-shrink: 0"><span>{{close}}</span><span style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+<div style="font-size: 12px; color: #6B6B6B; text-align: center">{{info}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"t": "Close incident #INC-0419", "out": "What was the outcome?", "o1": "Driver safe — no help needed", "o2": "Help given by volunteer", "o3": "Referred to 999 or hospital", "note": "Note", "nv": "Ustaz Hafiz met Aina at the Ayer Keroh exit. Car damaged, she is unhurt.", "who": "Who confirmed she is safe?", "w1": "Aina", "w2": "Mum", "w3": "Volunteer", "close": "Close incident", "info": "Mum sees this outcome in her inbox."}, "ms": {"t": "Tutup insiden #INC-0419", "out": "Apakah hasilnya?", "o1": "Pemandu selamat — tiada bantuan diperlukan", "o2": "Bantuan diberi oleh sukarelawan", "o3": "Dirujuk ke 999 atau hospital", "note": "Nota", "nv": "Ustaz Hafiz bertemu Aina di susur keluar Ayer Keroh. Kereta rosak, dia tidak cedera.", "who": "Siapa sahkan dia selamat?", "w1": "Aina", "w2": "Ibu", "w3": "Sukarelawan", "close": "Tutup insiden", "info": "Ibu akan nampak hasil ini dalam peti masuknya."}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>

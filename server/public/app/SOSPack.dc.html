@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOS sent with evidence</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 960px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #1A1A1E; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><a href="Impact.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><div style="flex: 1; font-size: 15px; font-weight: 600">{{t}}</div><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 24px; background: #C8382F; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><div><h1 style="margin: 0; font-size: 22px; line-height: 1.2">{{h}}</h1><div style="font-size: 13px; color: #57585D; margin-top: 2px">{{sub}}</div></div></div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 20px; overflow: hidden"><svg width="100%" height="150" viewBox="0 0 350 200" preserveAspectRatio="xMidYMid slice" style="display: block" aria-hidden="true"><rect width="350" height="200" fill="#EDEDEB"></rect>
+<path d="M0 0 H110 C104 22 92 40 70 48 C46 56 22 52 0 62 Z" fill="#DCE6D6"></path>
+<path d="M262 18 C280 6 318 8 334 20 C350 32 344 54 324 60 C300 66 276 60 266 48 C256 38 252 26 262 18 Z" fill="#D3E3EE"></path>
+<g fill="#E1E1DE"><rect x="44" y="160" width="40" height="34" rx="3"></rect><rect x="104" y="146" width="44" height="22" rx="3"></rect><rect x="104" y="178" width="44" height="22" rx="3"></rect><rect x="160" y="124" width="36" height="44" rx="3"></rect><rect x="160" y="176" width="36" height="24" rx="3"></rect><rect x="156" y="70" width="38" height="30" rx="3"></rect><rect x="156" y="20" width="36" height="38" rx="3"></rect><rect x="250" y="104" width="38" height="44" rx="3"></rect><rect x="300" y="100" width="50" height="48" rx="3"></rect><rect x="250" y="158" width="40" height="42" rx="3"></rect><rect x="302" y="158" width="48" height="42" rx="3"></rect><rect x="114" y="10" width="30" height="36" rx="3"></rect><rect x="60" y="70" width="80" height="40" rx="3"></rect></g>
+<g stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"><path d="M40 154 L28 200"></path><path d="M100 136 L96 200"></path><path d="M150 0 L150 114"></path><path d="M150 115 L156 200"></path><path d="M240 98 L246 200"></path><path d="M294 93 L298 200"></path><path d="M246 153 H350"></path><path d="M96 172 H198"></path><path d="M150 64 H198"></path><path d="M54 62 L52 120 L100 136"></path></g>
+<g stroke="#FFFFFF" stroke-width="10" fill="none"><path id="rbsp" d="M0 160 C60 150 120 120 202 104"></path><path id="rksp" d="M203 100 C250 96 300 92 350 90"></path></g>
+<path id="rasp" d="M214 200 C204 120 200 60 196 0" stroke="#FFFFFF" stroke-width="14" fill="none"></path>
+<g font-family="Arial, Helvetica, sans-serif" font-size="7.5" font-weight="600" fill="#8A8A86">
+<text dy="-8"><textPath href="#rbsp" startOffset="10%">Jln Bukit Beruang</textPath></text>
+<text dy="-8"><textPath href="#rksp" startOffset="40%">Lebuh Ayer Keroh</textPath></text>
+<text dy="-10"><textPath href="#rasp" startOffset="12%">Lebuh AMJ</textPath></text>
+<text x="10" y="22">Taman Botanikal</text><text x="276" y="38" fill="#7C95A6">Tasik Ayer Keroh</text></g>
+<g fill="#8A8A86" font-family="Arial, Helvetica, sans-serif" font-size="7"><rect x="290" y="187" width="48" height="1.6"></rect><text x="304" y="181">100 m</text></g><circle cx="200" cy="66" r="17" fill="#B91C1C" fill-opacity="0.10" stroke="#B91C1C" stroke-width="1" stroke-dasharray="3 3"></circle><circle cx="200" cy="66" r="16" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2.5"></circle><circle cx="200" cy="66" r="13" fill="#FFD7D7"></circle><text x="200" y="69.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="800" fill="#111111">A</text><rect x="162.8" y="85" width="74.4" height="15" rx="7.5" fill="#FFFFFF" stroke="#E7E7E3"></rect><text x="200" y="95.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#111111">Aina · 10:12</text><circle cx="96" cy="150" r="14" fill="#FFFFFF" stroke="#22C55E" stroke-width="2.5"></circle><circle cx="96" cy="150" r="11" fill="#E7F8EC"></circle><text x="96" y="153.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="800" fill="#111111">H</text><rect x="61.400000000000006" y="167" width="69.2" height="15" rx="7.5" fill="#FFFFFF" stroke="#E7E7E3"></rect><text x="96" y="177.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#111111">Ustaz Hafiz</text><circle cx="300" cy="128" r="14" fill="#FFFFFF" stroke="#22C55E" stroke-width="2.5"></circle><circle cx="300" cy="128" r="11" fill="#E7F8EC"></circle><text x="300" y="131.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="800" fill="#111111">S</text><rect x="273.2" y="145" width="53.6" height="15" rx="7.5" fill="#FFFFFF" stroke="#E7E7E3"></rect><text x="300" y="155.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="8.5" font-weight="700" fill="#111111">Siti Nur</text></svg><div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; color: #57585D">{{ll}}</div><div style="font-size: 15px; font-weight: 700">{{loc}}</div><div style="font-size: 12px; color: #57585D">{{locs}}</div></div></div>
+<div style="font-size: 14px; font-weight: 700; margin-top: 2px">{{add}}</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font: inherit; color: #1A1A1E; text-align: left"><span style="width: 40px; height: 40px; border-radius: 12px; background: #F8E5E1; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8382F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></span><span style="font-size: 14px; font-weight: 700">{{ph}}</span><span style="font-size: 12px; color: #57585D">{{phs}}</span></button>
+<button style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font: inherit; color: #1A1A1E; text-align: left"><span style="height: 40px; display: flex; align-items: center; gap: 3px"><span style="width: 3px; height: 8px; border-radius: 2px; background: #C8382F"></span><span style="width: 3px; height: 16px; border-radius: 2px; background: #C8382F"></span><span style="width: 3px; height: 22px; border-radius: 2px; background: #C8382F"></span><span style="width: 3px; height: 12px; border-radius: 2px; background: #C8382F"></span><span style="width: 3px; height: 26px; border-radius: 2px; background: #C8382F"></span><span style="width: 3px; height: 18px; border-radius: 2px; background: #C8382F"></span><span style="width: 3px; height: 10px; border-radius: 2px; background: #C8382F"></span><span style="width: 3px; height: 20px; border-radius: 2px; background: #C8382F"></span><span style="width: 3px; height: 14px; border-radius: 2px; background: #C8382F"></span><span style="width: 3px; height: 6px; border-radius: 2px; background: #C8382F"></span></span><span style="font-size: 14px; font-weight: 700">{{vo}}</span><span style="font-size: 12px; color: #57585D">{{vos}}</span></button>
+</div>
+<div style="background: #FFFFFF; border: 2px dashed #E2B7B2; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px"><div style="font-size: 12px; font-weight: 700; color: #C8382F">{{sc}}</div><div style="font-size: 15px; line-height: 1.5">{{scr}}</div></div>
+<div style="flex: 1"></div>
+<a href="#" style="height: 58px; border-radius: 999px; background: #C8382F; color: #FFFFFF; font-size: 17px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"></path></svg>{{call}}</a>
+<div style="font-size: 12px; color: #57585D; text-align: center">{{note}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"t": "SOS sent", "h": "Help is being alerted", "sub": "Mum and the Masjid Al-Hidayah team got your SOS at 10:12.", "ll": "Last location · saved to cloud", "loc": "Lebuh AMJ northbound, near Ayer Keroh exit", "locs": "±12 m · 10:12", "add": "Add to your SOS (optional)", "ph": "Add photo", "phs": "Scene or injuries", "vo": "Voice note", "vos": "0:12 recorded", "sc": "Read this to the 999 operator", "scr": "“Road accident on Lebuh AMJ northbound, near the Ayer Keroh exit. One driver, awake, stuck in the car. My name is Aina.”", "call": "Call 999", "note": "SANAD never calls 999 for you — you stay in control."}, "ms": {"t": "SOS dihantar", "h": "Bantuan sedang dimaklumkan", "sub": "Ibu dan pasukan Masjid Al-Hidayah menerima SOS anda pada 10:12.", "ll": "Lokasi terakhir · disimpan di awan", "loc": "Lebuh AMJ arah utara, berhampiran susur keluar Ayer Keroh", "locs": "±12 m · 10:12", "add": "Tambah pada SOS anda (pilihan)", "ph": "Tambah gambar", "phs": "Tempat kejadian atau kecederaan", "vo": "Nota suara", "vos": "0:12 dirakam", "sc": "Baca ini kepada operator 999", "scr": "“Kemalangan jalan raya di Lebuh AMJ arah utara, berhampiran susur keluar Ayer Keroh. Seorang pemandu, sedar, tersekat dalam kereta. Nama saya Aina.”", "call": "Hubungi 999", "note": "SANAD tidak menghubungi 999 bagi pihak anda — anda yang mengawal."}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>

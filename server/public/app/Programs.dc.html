@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Programs feed</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #1A1A1E; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 32px; height: 32px; border-radius: 8px; background: #C8382F; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.8 12 21 12 21z" fill="#FFFFFF"></path><path d="M12 10.5l3 3-3 3-3-3z" fill="#C8382F"></path></svg></span><span style="font-size: 20px; font-weight: 700">Sanad</span></span><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<h1 style="margin: 4px 0 0; font-size: 24px">{{h}}</h1>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><button aria-pressed="true" style="height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; background: #1A1A1E; color: #FFFFFF; border: 2px solid #FFFFFF">{{a}}</button><button aria-pressed="false" style="height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; border: 1px solid #E7E7E3; background: #FFFFFF; color: #1A1A1E">{{f}}</button><button aria-pressed="false" style="height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; border: 1px solid #E7E7E3; background: #FFFFFF; color: #1A1A1E">{{v}}</button><button aria-pressed="false" style="height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; border: 1px solid #E7E7E3; background: #FFFFFF; color: #1A1A1E">{{c}}</button></div>
+<a href="ShareCard.dc.html" style="background: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 22px rgba(0,0,0,0.06); text-decoration: none; color: #1A1A1E; display: block; flex-shrink: 0"><span style="position: relative; display: block; height: 130px; background: url(img/flood.jpg) center / cover"><span style="position: absolute; left: 10px; top: 10px"><span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: #C8382F"><span style="width: 7px; height: 7px; border-radius: 4px; background: #C8382F"></span>{{fr}}</span></span><span style="position: absolute; right: 10px; top: 10px"><span style="height: 28px; padding: 0 12px; border-radius: 999px; background: #2A2A2E; color: #FFFFFF; display: inline-flex; align-items: center; font-size: 11px; font-weight: 800">DEMO</span></span></span><span style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px"><span style="font-size: 17px; font-weight: 700; line-height: 1.25">{{t1}}</span><span style="font-size: 13px; font-weight: 700; color: #C8382F">{{m1}}</span><div style="height: 7px; border-radius: 4px; background: #F8E5E1; overflow: hidden"><div style="width: 65%; height: 100%; background: #C8382F"></div></div><span style="font-size: 12px; color: #57585D">{{o1}}</span></span></a>
+<a href="VolJoin.dc.html" style="background: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 22px rgba(0,0,0,0.06); text-decoration: none; color: #1A1A1E; display: block; flex-shrink: 0"><span style="position: relative; display: block; height: 130px; background: url(img/beach.jpg) center / cover"><span style="position: absolute; left: 10px; top: 10px"><span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: #116E64"><span style="width: 7px; height: 7px; border-radius: 4px; background: #116E64"></span>{{vo}}</span></span><span style="position: absolute; right: 10px; top: 10px"><span style="height: 28px; padding: 0 12px; border-radius: 999px; background: #2A2A2E; color: #FFFFFF; display: inline-flex; align-items: center; font-size: 11px; font-weight: 800">DEMO</span></span></span><span style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px"><span style="font-size: 17px; font-weight: 700; line-height: 1.25">{{t2}}</span><span style="font-size: 13px; font-weight: 700; color: #116E64">{{m2}}</span><span style="font-size: 12px; color: #57585D">{{o2}}</span></span></a>
+<a href="#" style="background: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 22px rgba(0,0,0,0.06); text-decoration: none; color: #1A1A1E; display: block; flex-shrink: 0"><span style="position: relative; display: block; height: 130px; background: url(img/iftar.jpg) center / cover"><span style="position: absolute; left: 10px; top: 10px"><span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: #853D6F"><span style="width: 7px; height: 7px; border-radius: 4px; background: #853D6F"></span>{{ch}}</span></span><span style="position: absolute; right: 10px; top: 10px"><span style="height: 28px; padding: 0 12px; border-radius: 999px; background: #2A2A2E; color: #FFFFFF; display: inline-flex; align-items: center; font-size: 11px; font-weight: 800">DEMO</span></span></span><span style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px"><span style="font-size: 17px; font-weight: 700; line-height: 1.25">{{t3}}</span><span style="font-size: 13px; font-weight: 700; color: #853D6F">{{m3}}</span><span style="font-size: 12px; color: #57585D">{{o3}}</span></span></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"t": "Give", "h": "Programs near you", "a": "All", "f": "Fundraising", "v": "Volunteering", "c": "Charity", "fr": "FUNDRAISING", "vo": "VOLUNTEERING", "ch": "CHARITY PROGRAM", "t1": "Flood relief for families in Kelantan", "m1": "RM 32,500 of RM 50,000 · 65%", "t2": "Beach clean-up at Pantai Batu Buruk", "m2": "24 volunteers needed · 9 Jan 2027", "t3": "Community iftar under the stars", "m3": "Dataran Rimbun, Shah Alam · 20 Feb 2027", "o1": "Kasih Relief (demo)", "o2": "Rimbun Volunteers (demo)", "o3": "Rimbun Community (demo)"}, "ms": {"t": "Beri", "h": "Program berdekatan", "a": "Semua", "f": "Kutipan dana", "v": "Sukarelawan", "c": "Amal", "fr": "KUTIPAN DANA", "vo": "SUKARELAWAN", "ch": "PROGRAM AMAL", "t1": "Bantuan banjir untuk keluarga di Kelantan", "m1": "RM 32,500 daripada RM 50,000 · 65%", "t2": "Gotong-royong pantai di Pantai Batu Buruk", "m2": "24 sukarelawan diperlukan · 9 Jan 2027", "t3": "Iftar komuniti di bawah bintang", "m3": "Dataran Rimbun, Shah Alam · 20 Feb 2027", "o1": "Kasih Relief (demo)", "o2": "Rimbun Volunteers (demo)", "o3": "Rimbun Community (demo)"}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>

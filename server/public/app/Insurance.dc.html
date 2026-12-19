@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Insurance claim helper</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 1060px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #1A1A1E; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><a href="CrashCare.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><div style="flex: 1; font-size: 15px; font-weight: 600">{{t}}</div><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<h1 style="margin: 6px 0 0; font-size: 24px">{{h}}</h1>
+<div style="font-size: 14px; line-height: 1.45; color: #57585D; margin-top: -4px">{{sub}}</div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px"><div style="font-size: 13px; font-weight: 700; color: #C8382F">{{must}}</div><div style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 24px; height: 24px; border-radius: 12px; background: #111111; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><div><div style="font-size: 14px; font-weight: 700">{{c1}}</div><div style="font-size: 12px; color: #57585D">{{c1s}}</div></div></div><div style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid #D4D4CF; box-sizing: border-box; flex-shrink: 0"></span><div><div style="font-size: 14px; font-weight: 700">{{c2}}</div><div style="font-size: 12px; color: #57585D">{{c2s}}</div></div></div><div style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 24px; height: 24px; border-radius: 12px; background: #111111; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><div><div style="font-size: 14px; font-weight: 700">{{c3}}</div><div style="font-size: 12px; color: #57585D">{{c3s}}</div></div></div><div style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid #D4D4CF; box-sizing: border-box; flex-shrink: 0"></span><div><div style="font-size: 14px; font-weight: 700">{{c4}}</div><div style="font-size: 12px; color: #57585D">{{c4s}}</div></div></div><div style="display: flex; gap: 10px; align-items: flex-start"><span style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid #D4D4CF; box-sizing: border-box; flex-shrink: 0"></span><div><div style="font-size: 14px; font-weight: 700">{{c5}}</div><div style="font-size: 12px; color: #57585D">{{c5s}}</div></div></div></div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 0px"><div style="font-size: 13px; font-weight: 700">{{pol}}</div><div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid #EEEEF0"><div style="font-size: 14px; font-weight: 700">{{p1}}</div><div style="font-size: 12px; color: #57585D">{{p1s}}</div></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid #EEEEF0"><div style="font-size: 14px; font-weight: 700">{{p2}}</div><div style="font-size: 12px; color: #57585D">{{p2s}}</div></div><div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid #EEEEF0"><div style="font-size: 14px; font-weight: 700">{{p3}}</div><div style="font-size: 12px; color: #57585D">{{p3s}}</div></div><div style="font-size: 12px; font-weight: 700; color: #57585D; padding-top: 6px">{{hot}}</div></div>
+<div style="flex: 1"></div>
+<a href="#" style="height: 58px; border-radius: 999px; background: #C8382F; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 7px 0 24px; box-sizing: border-box; box-shadow: 0 10px 24px rgba(200,56,47,0.25); flex-shrink: 0"><span>{{copy}}</span><span style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+<div style="font-size: 12px; color: #57585D; text-align: center">{{info}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"t": "Insurance helper", "h": "Before you call your insurer", "sub": "People in shock forget details, and claims get smaller. Check these first.", "must": "Details your insurer will ask for", "c1": "Date, time and exact place", "c1s": "Filled from your SOS", "c2": "Police report number", "c2s": "Make the report within 24 hours", "c3": "Photos of the scene and damage", "c3s": "2 photos from your SOS", "c4": "Other vehicle’s plate and insurer", "c4s": "Ask at the scene if safe", "c5": "Medical reports and receipts", "c5s": "Keep every receipt", "pol": "What your policies may cover", "p1": "Motor insurance / takaful", "p1s": "Own damage, third party, towing", "p2": "Medical card", "p2s": "Hospital bills, follow-up visits", "p3": "Home (fire) policy", "p3s": "Flood only if flood cover was added", "hot": "Insurer hotline: [on your policy card]", "copy": "Copy my incident summary", "info": "Information only — not legal or claims advice. Confirm with your insurer."}, "ms": {"t": "Pembantu insurans", "h": "Sebelum anda hubungi insurans", "sub": "Orang yang terkejut terlupa butiran, dan tuntutan jadi kecil. Semak ini dahulu.", "must": "Butiran yang akan ditanya oleh insurans", "c1": "Tarikh, masa dan lokasi tepat", "c1s": "Diisi daripada SOS anda", "c2": "Nombor laporan polis", "c2s": "Buat laporan dalam 24 jam", "c3": "Gambar tempat kejadian dan kerosakan", "c3s": "2 gambar daripada SOS anda", "c4": "Nombor plat dan insurans kenderaan lain", "c4s": "Tanya di tempat kejadian jika selamat", "c5": "Laporan dan resit perubatan", "c5s": "Simpan semua resit", "pol": "Apa yang polisi anda mungkin lindungi", "p1": "Insurans / takaful motor", "p1s": "Kerosakan sendiri, pihak ketiga, tunda", "p2": "Kad perubatan", "p2s": "Bil hospital, rawatan susulan", "p3": "Polisi rumah (kebakaran)", "p3s": "Banjir hanya jika perlindungan banjir ditambah", "hot": "Talian insurans: [pada kad polisi anda]", "copy": "Salin ringkasan insiden saya", "info": "Maklumat sahaja — bukan nasihat undang-undang atau tuntutan. Sahkan dengan insurans anda."}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>

@@ -4,3 +4,4 @@ server/data/*.db-*
 .env
 server/.env
 .DS_Store
+server/data/evidence/

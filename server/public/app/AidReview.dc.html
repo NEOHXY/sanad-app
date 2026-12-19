@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Review aid request</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 960px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #111111; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><a href="NgoHome.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><div style="flex: 1; font-size: 15px; font-weight: 600">{{t}}</div><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<div><div style="font-size: 20px; font-weight: 700">{{id}}</div><div style="font-size: 13px; color: #555555">{{who}}</div></div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 0px"><div style="font-size: 15px; line-height: 1.45">{{req}}</div></div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px"><div style="font-size: 13px; font-weight: 700">{{docs}}</div><div style="display: flex; align-items: center; gap: 10px"><span style="width: 24px; height: 24px; border-radius: 12px; background: #111111; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><span style="flex: 1; font-size: 14px; font-weight: 600">{{d1}}</span><span style="font-size: 12px; font-weight: 600; color: #111111">{{d1s}}</span></div><div style="display: flex; align-items: center; gap: 10px"><span style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid #EA580C; background: #FFF1E4; box-sizing: border-box; flex-shrink: 0"></span><span style="flex: 1; font-size: 14px; font-weight: 600">{{d2}}</span><span style="font-size: 12px; font-weight: 600; color: #C2410C">{{d2s}}</span></div></div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 700">{{chk}}</div><div style="display: flex; gap: 10px; align-items: center; font-size: 13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{c1}}</div><div style="display: flex; gap: 10px; align-items: center; font-size: 13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{c2}}</div></div>
+<label style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 14px; padding: 12px; display: flex; gap: 12px; align-items: center"><input type="checkbox" style="width: 22px; height: 22px; margin: 0; accent-color: #111111"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{med}}</span><span style="font-size: 12px; color: #6B6B6B">{{meds}}</span></span></label>
+<div style="font-size: 12px; line-height: 1.45; color: #6B6B6B">{{ins}}</div>
+<div style="flex: 1"></div>
+<a href="NgoHome.dc.html" style="height: 58px; border-radius: 999px; background: #C8382F; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 7px 0 24px; box-sizing: border-box; box-shadow: 0 10px 24px rgba(200,56,47,0.25); flex-shrink: 0"><span>{{ap}}</span><span style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><a href="AidStatus.dc.html" style="height: 48px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; color: #9A3412; font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex-shrink: 0">{{more}}</a><a href="#" style="height: 48px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; color: #B91C1C; font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex-shrink: 0">{{rej}}</a></div>
+<div style="font-size: 12px; color: #6B6B6B; text-align: center">{{ai}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"t": "Review request", "id": "Food aid · #AID-2207", "who": "Puan Rohani · household of 5 · Taman Merdeka", "req": "“Our house was flooded. We need food for 5 people for one week.”", "docs": "Documents", "d1": "IC photo", "d1s": "Uploaded 18 Dec", "d2": "Utility bill", "d2s": "Missing", "chk": "Checks (you decide)", "c1": "Inside verified flood area", "c2": "No aid received in last 90 days", "med": "Also needs medical help?", "meds": "Refer to partner clinic (demo)", "ins": "Has Takaful? Guide them to their provider — Sanad does not decide claims.", "ap": "Approve", "more": "Ask for more info", "rej": "Reject with reason", "ai": "AI never decides eligibility."}, "ms": {"t": "Semak permohonan", "id": "Bantuan makanan · #AID-2207", "who": "Puan Rohani · isi rumah 5 orang · Taman Merdeka", "req": "“Rumah kami dilanda banjir. Kami perlukan makanan untuk 5 orang selama seminggu.”", "docs": "Dokumen", "d1": "Gambar IC", "d1s": "Dimuat naik 18 Dis", "d2": "Bil utiliti", "d2s": "Tiada", "chk": "Semakan (anda putuskan)", "c1": "Dalam kawasan banjir disahkan", "c2": "Tiada bantuan dalam 90 hari lepas", "med": "Perlukan bantuan perubatan juga?", "meds": "Rujuk ke klinik rakan (demo)", "ins": "Ada Takaful? Bimbing mereka ke penyedia mereka — Sanad tidak memutuskan tuntutan.", "ap": "Luluskan", "more": "Minta maklumat tambahan", "rej": "Tolak dengan sebab", "ai": "AI tidak pernah memutuskan kelayakan."}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aid request status</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #111111; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><a href="AidRequestCrash.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><div style="flex: 1; font-size: 15px; font-weight: 600">{{t}}</div><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 20px; font-weight: 700">{{id}}</div><div style="font-size: 13px; font-weight: 600; color: #111111">{{st}}</div></div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 24px; height: 24px; border-radius: 12px; background: #111111; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 14px; font-weight: 600">{{s1}}</div><div style="font-size: 12px; color: #6B6B6B">{{s1s}}</div></div></div><div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 24px; height: 24px; border-radius: 12px; background: #111111; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span><div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 14px; font-weight: 600">{{s2}}</div><div style="font-size: 12px; color: #6B6B6B">{{s2s}}</div></div></div><div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid #EA580C; background: #FFF1E4; box-sizing: border-box; flex-shrink: 0"></span><div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 14px; font-weight: 600">{{s3}}</div><div style="font-size: 12px; color: #6B6B6B">{{s3s}}</div></div></div><div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid #D4D4CF; box-sizing: border-box; flex-shrink: 0"></span><div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 14px; font-weight: 600">{{s4}}</div></div></div><div style="display: flex; gap: 12px; align-items: flex-start"><span style="width: 24px; height: 24px; border-radius: 12px; border: 2px solid #D4D4CF; box-sizing: border-box; flex-shrink: 0"></span><div style="display: flex; flex-direction: column; gap: 2px"><div style="font-size: 14px; font-weight: 600">{{s5}}</div><div style="font-size: 12px; color: #6B6B6B">{{s5s}}</div></div></div></div>
+<div style="flex: 1"></div>
+<a href="#" style="height: 58px; border-radius: 999px; background: #EA580C; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{up}}</a>
+<a href="#" style="height: 50px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; color: #111111; font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex-shrink: 0">{{msg}}</a>
+<div style="font-size: 12px; color: #6B6B6B; text-align: center">{{note}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"t": "My requests", "id": "Medical aid · #AID-2219", "st": "Step 3 of 5", "s1": "Submitted", "s1s": "18 Dec, 09:20", "s2": "Under review", "s2s": "Pertubuhan Ihsan Melaka", "s3": "More information needed", "s3s": "Please add a photo of your IC or utility bill", "s4": "Approved", "s4s": "", "s5": "Delivered", "s5s": "You’ll confirm with a QR code", "up": "Add photo", "msg": "Message the NGO", "note": "Never share passwords or bank PINs with anyone."}, "ms": {"t": "Permohonan saya", "id": "Bantuan makanan · #AID-2207", "st": "Langkah 3 daripada 5", "s1": "Dihantar", "s1s": "18 Dis, 09:20", "s2": "Sedang disemak", "s2s": "Pertubuhan Ihsan Melaka", "s3": "Maklumat tambahan diperlukan", "s3s": "Sila tambah gambar IC atau bil utiliti", "s4": "Diluluskan", "s4s": "", "s5": "Diterima", "s5s": "Anda sahkan dengan kod QR", "up": "Tambah gambar", "msg": "Mesej NGO", "note": "Jangan kongsi kata laluan atau PIN bank dengan sesiapa."}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>

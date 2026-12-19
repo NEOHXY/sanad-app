@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coordinator incident list</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #111111; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><a href="NgoHome.dc.html" style="font-size: 12px; font-weight: 600; color: #1E40AF; text-decoration: none">← {{org}}</a><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<h1 style="margin: 0; font-size: 26px">{{h}}</h1>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button style="height: 38px; padding: 0 14px; border-radius: 999px; border: none; font: inherit; font-size: 13px; font-weight: 600; background: #111111; color: #FFFFFF">{{f1}}</button><button style="height: 38px; padding: 0 14px; border-radius: 999px; border: none; font: inherit; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #333333">{{f2}}</button><button style="height: 38px; padding: 0 14px; border-radius: 999px; border: none; font: inherit; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #333333">{{f3}}</button></div>
+<a href="Verify.dc.html" style="background: #FFFFFF; border: 1px solid rgba(251,146,60,0.7); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #111111">
+<span style="display: flex; gap: 8px; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #9A3412; background: #FFF1E4; border-radius: 999px; padding: 4px 10px">{{urg}}</span><span style="font-size: 12px; color: #6B6B6B">{{age}}</span></span>
+<span style="font-size: 17px; font-weight: 700">{{i1}}</span>
+<span style="font-size: 13px; color: #6B6B6B">{{i1s}}</span>
+</a>
+<div style="display: flex; flex-direction: column; gap: 10px; opacity: 0.75"><div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><div style="font-size: 15px; font-weight: 600">{{r1}}</div><div style="font-size: 13px; color: #6B6B6B">{{r1s}}</div></div><div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><div style="font-size: 15px; font-weight: 600">{{r2}}</div><div style="font-size: 13px; color: #6B6B6B">{{r2s}}</div></div></div>
+<div style="flex: 1"></div>
+<div style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 0px"><div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600"><span style="width: 10px; height: 10px; border-radius: 5px; background: #111111"></span>{{vol}}</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"org": "Masjid Al-Hidayah · Volunteer Team", "h": "Incidents", "f1": "Open · 1", "f2": "Assigned · 0", "f3": "Resolved · 3", "i1": "Aina needs a check", "i1s": "Auto alert · unconfirmed · 10:13 · Lebuh AMJ · Mum also alerted", "urg": "Urgent", "age": "Waiting 2 min", "r1": "Pak Ali — welfare check", "r1s": "Resolved · Yesterday", "r2": "Flood supplies — Taman Merdeka", "r2s": "Resolved · 2 days ago", "vol": "3 volunteers available now"}, "ms": {"org": "Masjid Al-Hidayah · Pasukan Sukarelawan", "h": "Insiden", "f1": "Terbuka · 1", "f2": "Ditugaskan · 0", "f3": "Selesai · 3", "i1": "Aina perlu disemak", "i1s": "Amaran automatik · belum disahkan · 10:13 · Lebuh AMJ · Ibu juga dimaklumkan", "urg": "Segera", "age": "Menunggu 2 min", "r1": "Pak Ali — semakan kebajikan", "r1s": "Selesai · Semalam", "r2": "Bekalan banjir — Taman Merdeka", "r2s": "Selesai · 2 hari lalu", "vol": "3 sukarelawan tersedia sekarang"}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>
