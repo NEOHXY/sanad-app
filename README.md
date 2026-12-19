@@ -23,7 +23,7 @@ Today the phone is a web simulator, and all people and places are made up.
 
 ## What is live, simulated and roadmap
 
-> **Draft.** A part is **Live** only if it is mounted in `server/src/app.js` and its tests pass. Checked on `main` (1b028d3) on 19 Dec 2026 with Node 24: `npm test` ran 96 tests, and the accounts and programs tests (run on their own) ran 21, all passing; every page below opened on one server. A row that says `TODO verify` still needs its proof. If a part stops passing, move it to Roadmap.
+> **Draft.** A part is **Live** only if it is mounted in `server/src/app.js` and its tests pass. Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 139 tests (including accounts, programs and the simulator), all passing; every page below opened on one server. A row that says `TODO verify` still needs its proof. If a part stops passing, move it to Roadmap.
 
 | Part | Status | Ticket | Check |
 |---|---|---|---|
@@ -39,6 +39,7 @@ Today the phone is a web simulator, and all people and places are made up.
 | Push alerts to the family and mosque team, driver help status, a script to read to the 999 operator, family call log | Live. **Push is simulated:** no push service is chosen, so a demo sender records what each phone would get and nothing leaves the machine. Sanad never calls 999: the card has a `tel:` link the person taps | T6 (with T18 Activity and push switches) | `/outreach`, `/activity` |
 | Flood warnings from a verified organisation, with "Advice only. Follow Bomba and APM." | Live. Demo sender and demo data, marked "(demo)". Official sources: TODO verify | T9 | `/warnings` |
 | Flood check-in: "I'm safe" or "I need help" with urgency and health needs, works offline and resends; responder map for verified responders | Live, with a demo responder | T10 | `/checkin` |
+| Responder map: a verified responder sees and handles check-ins; the public, a plain account or another phone never gets a name, exact place or health | Live, with a demo responder | T11 | `/responder` |
 | Programs, giving items, QR receipt from pledge to drop-off to a family | Live. **Payments are simulated** and labelled; no money moves. Who is acting comes from a demo header, not yet from T1 sign-in | T14 | `/programs`, `/receipt`, `/dropoff`. Tests in `server/programs` |
 | Share card for a program, with the same figures as the app at that moment | Live | T16 | `/p/<program id>` |
 | Offline SOS by QR relay: the phone shows a QR, a passer-by uploads it, the SOS ID stops duplicates | Live. "Send by SMS" only opens the phone's messages app; the server never sends SMS | T19 | `/relay.html` |
@@ -85,9 +86,8 @@ npm test
   - Floods: warnings `/warnings`, check-in `/checkin`, hazard reports `/hazards`.
   - Giving: programs `/programs`, receipt `/receipt`, drop-off `/dropoff`, share card `/p/<program id>`.
   - Demo clock: `/api/demo/clock`.
-- Tests that `npm test` doesn't run: `cd server/simulator && npm test`, and `node --test accounts/test/*.test.js programs/test/*.test.js` from `server/`.
-- Checked on `main` (1b028d3) on 19 Dec 2026 with Node 24: `npm test` ran 96 tests, and accounts and programs ran 21, all passing. Every page above opened. Earlier, an R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
-- On Node 24, a test file sometimes fails as a whole with `Assertion failed: (env) != nullptr`. That is better-sqlite3 crashing as the test process exits, not a failed test. Run `npm test` again.
+- Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 139 tests, all passing. Every page above opened. Earlier, an R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
+- If a test file fails as a whole with `Assertion failed: (env) != nullptr`, run `npm run setup` again: better-sqlite3 11 crashed at exit on Node 24, and `main` now uses 12.
 - If a `server/data/sanad.db` from before the join is still there, delete it.
 
 **Inbox and mosque view on their own (S5, S6).** A quick look without the rest:
