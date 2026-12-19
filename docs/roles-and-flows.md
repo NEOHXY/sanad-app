@@ -140,15 +140,110 @@ Split this into three tickets:
 - **What:** one page per crisis type: which records to keep (photos, receipts) and where to ask for help.
 - **Done when:** the page makes no claims and gives no advice, and every scheme named on it has been checked (TODO verify).
 
-### Suggested split for three people
+### From the reference projects
 
-| Lane | Tickets | Load |
-|---|---|---|
-| A · Public side | T1, T2, T8, T9 | 2 M + 2 S |
-| B · NGO and giving | T3, T4, T5, T7, T10 | 3 M + 2 S |
-| C · Data and AI | T0, T6, then T11 and T12 | 2 M, plus the stretch items |
+These tickets fill the gaps the reference projects showed. None of them is in the 3-minute demo. Start them only once every P0 works.
 
-Build order for the demo: T0 → T1 → T2 → T3 → T4 → T5, T6 and T7 → the P1 tickets → the P2 tickets.
+**Offline and family safety**
+
+### T13 · Phone-to-phone relay (SafeLink) · P1 · M
+- **What:** a phone with no signal passes its saved reports to another phone by QR code. Whichever phone gets signal first sends them.
+- **Done when:** a report saved on phone A and scanned by phone B reaches the NGO once B has signal. It shows only once, even if both phones send it.
+- **Depends on:** T0, T1.
+- **Note:** carry as little as possible: no phone numbers, no medical info. Never show "help is coming" just because a report was passed on. Bluetooth or Wi-Fi Direct relay needs real phones; leave that for later.
+
+### T14 · Local risk check (SafeLink) · P1 · S
+- **What:** simple rules on the phone, with no AI and no signal needed, rate each report Critical, Urgent or Normal. They use the need, the number of people, who is at risk, and words like "trapped" in all three languages. The app shows why, for example "Critical: elderly, water rising".
+- **Done when:** the same report gets the same rating offline and online. The person can change the rating, and a low rating never blocks sending.
+- **Depends on:** T1. T6 can refine the rating when online.
+
+### T15 · SMS fallback (iCalamity) · P1 · S
+- **What:** when there's no data but SMS works, offer "Send by SMS". It's a short message with the report code, the need, the number of people and the place, to the NGO's hotline or a trusted contact.
+- **Done when:** the SMS app opens with the message filled in, and the user presses send. Activity marks it "SMS started", because the app can't confirm the SMS went through.
+- **Depends on:** T1, T9.
+- **Note:** don't assume 999 accepts SMS. The app never sends an SMS by itself.
+
+### T16 · Family check-in (iCalamity) · P1 · M
+- **What:** a family circle built on trusted contacts. Anyone can ask "Are you safe?", and each person answers in one tap: "I'm safe" or "I need help". A family board shows each person's last answer and when they gave it.
+- **Done when:** an answer on one phone shows on the family board on another. Someone who hasn't answered shows "No answer yet", never "Safe".
+- **Depends on:** T0, T9.
+
+### T17 · Last known location (iCalamity) · P1 · S
+- **What:** with the user's OK, check-ins and reports keep the last place shared, with how old and how exact it is, for example "12 min ago, about 30 m".
+- **Done when:** family and the NGO handling the case see the last place and its age. With no GPS fix it says "Place unknown". Nobody else sees it.
+- **Depends on:** T16. T11c uses it too.
+
+**Warnings**
+
+### T18 · Early warnings (ISDApp) · P1 · M
+- **What:** a verified NGO or a demo authority posts a warning: the area, the level, what to do, and until when. People in that area see a banner on Home.
+- **Done when:** a warning shows only inside its area and only until it ends. It carries "Signed by {sender}" from T10.
+- **Depends on:** T5, T10.
+- **Note:** in the demo the sender is marked "(demo)". Real official warnings need a source we're allowed to use (TODO verify).
+
+### T19 · Weather alerts (ISDApp) · P2 · M
+- **What:** official weather warnings for the user's area, each with its source and time.
+- **Done when:** every alert names its source and time. With no feed, the screen says so instead of guessing.
+- **Note:** first find out which official feed exists and its terms of use (TODO verify). Never make up a forecast.
+
+### T20 · Proactive notifications (ISDApp) · P1 · M
+- **What:** push notifications for a warning in your area, a status change on your report, and a new volunteer call that fits your skills. The last one also closes the skill-matching gap.
+- **Done when:** each kind can be turned off in Me, and the same event never notifies twice.
+- **Depends on:** T0, T2, T18.
+
+**Maps and evacuation**
+
+### T21 · Risk map (A-Prometheus) · P2 · M
+- **What:** a map with areas marked by risk, such as flooded or landslide-prone, drawn by a verified NGO or a demo authority. Reports show as pins rounded to about 200 m.
+- **Done when:** each area shows who drew it and when, and exact homes never show.
+- **Depends on:** T5, T22.
+- **Note:** real hazard data needs a source we're allowed to use (TODO verify).
+
+### T22 · Hazard reports (A-Prometheus) · P1 · S
+- **What:** a quick report type for hazards: road flooded, bridge closed, landslide, fallen power line. Each shows as "Reported" until a verified NGO confirms it.
+- **Done when:** a confirmed hazard shows who confirmed it and when. An old hazard fades after a set time unless someone confirms it again.
+- **Depends on:** T1, T5.
+
+### T23 · Evacuation centres (A-Prometheus) · P1 · M
+- **What:** relief and evacuation centres posted by NGOs. Each is Open, Full or Closed, lists what it has (water, food, medical) and shows how far it is. Home shows the nearest open centre.
+- **Done when:** a Full or Closed centre never shows as the nearest open one, and each status shows when it was last updated.
+- **Depends on:** T0, T3.
+- **Note:** real centre lists need an official source (TODO verify). Demo centres are marked "(demo)".
+
+### T24 · Safe routes (A-Prometheus) · P2 · L
+- **What:** a suggested route to the nearest open centre that avoids confirmed hazards.
+- **Done when:** the route never crosses a confirmed hazard, and the screen says "Advice only. Follow the authorities."
+- **Depends on:** T22, T23.
+- **Note:** needs road data, a routing service and signal. Leave it on the roadmap if time runs out.
+
+**Fair sharing of aid**
+
+### T25 · Resource allocation (Padayon) · P1 · M
+- **What:** NGO mode shows needs (from reports and program goals) beside the goods received, and lets the NGO split goods across places. When one NGO takes a need, the others see "Taken by {NGO}", so two groups don't send the same thing.
+- **Done when:** a need taken by one NGO shows as taken to every other NGO within a few seconds.
+- **Depends on:** T3, T4.
+
+### T26 · Fair distribution (Padayon) · P2 · M
+- **What:** a view of which areas have had help and which haven't, and for how long, with risk groups first. Each hand-out gets a receipt code, so the same household isn't counted twice.
+- **Done when:** an area with open reports and no help for a set time is flagged. The public view shows counts per area, never names.
+- **Depends on:** T25.
+
+### Who does what
+
+These are proposed owners; swap freely when you make the tickets. Each person owns one area, so tickets that depend on each other mostly stay with one person.
+
+| Person | Area | P0 | P1 | P2 |
+|---|---|---|---|---|
+| Neoh | Public side and offline | T1, T2, T7 | T8, T9, T13, T15, T16, T22 | — |
+| Celine | NGO, giving and places | T3, T4, T5 | T17, T23, T25 | T21, T24, T26 |
+| Kai Li | Data, AI, trust and warnings | T0, T6 | T10, T14, T18, T20 | T11, T12, T19 |
+
+**Where people hand over to each other:**
+- Kai Li's T0 comes first, because everyone else's P0 tickets depend on it.
+- Neoh's T9 (trusted contacts) is needed by Kai Li's T11, Neoh's T15 and T16, and Celine's T17.
+- Kai Li's T10 (signatures) is needed by T18 (warnings).
+
+**Build order for the demo:** T0 → T1 → T2 → T3 → T4 → T5, T6 and T7. Then the P1 tickets, then the P2 tickets.
 
 ## Not now (roadmap)
 
@@ -156,10 +251,13 @@ Build order for the demo: T0 → T1 → T2 → T3 → T4 → T5, T6 and T7 → t
 - Real document review by an authority.
 - More roles inside an NGO.
 - Real crash detection on real drives (T11 stays simulated).
+- Phone-to-phone relay over Bluetooth or Wi-Fi Direct (T13 uses QR codes only).
 
 ## Open questions
 
 - Which shared backend to use for T0, and so for the Nebius call in T6. TODO decide.
+- Which official sources we may use for warnings, weather, hazard areas and evacuation centres (T18, T19, T21, T23). TODO verify what each one publishes and its terms of use.
+- Which push notification service to use for T20. TODO decide.
 - Which Nebius model reads Malay and Arabic well enough. TODO verify.
 - Malaysian rules for charity fundraising and public collections, and which registration numbers to show. TODO verify.
 - Who reviews NGOs outside the demo?
