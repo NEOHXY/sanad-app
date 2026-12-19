@@ -1,12 +1,17 @@
 'use strict';
+const fs = require('node:fs');
 const path = require('node:path');
 const express = require('express');
 const { listTables } = require('./db');
+const tripsRouter = require('../trips/router');
+const inboxRouter = require('../incidents/router');
+const coordinatorRouter = require('../incidents/coordinator');
 
-// Builds the Express app. Later tickets add their routers here:
-//   S2 → trips, heartbeats, impact, cancel, help, end   (Neoh)
-//   S5 → contact inbox                                  (Celine)
-//   S6 → coordinator                                    (Celine)
+// Builds the Express app with every router on one database:
+//   S2 → /api/trips: trips, heartbeats, impact, cancel, help, end   (Neoh)
+//   S5 → /inbox, /api/inbox: contact inbox                          (Celine)
+//   S6 → /coordinator, /api/coordinator: mosque team                (Celine)
+//   S4 → /simulator/: web driver simulator, if server/simulator/public exists
 function createApp({ db, clock, config, nebiusConfigured = false }) {
   const app = express();
   app.disable('x-powered-by');
@@ -38,6 +43,24 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   });
 
   app.post('/api/demo/clock/reset', (_req, res) => res.json(clock.reset()));
+
+  // Every module reads time from the demo clock, so advancing it moves all timers.
+  const now = () => clock.now();
+  const simulated = () => clock.state().simulated;
+  app.use(tripsRouter({
+    db, now, simulated,
+    config: {
+      heartbeat_interval_s: config.HEARTBEAT_INTERVAL_S,
+      cancel_window_s: config.CANCEL_WINDOW_S,
+      impact_g_threshold: config.IMPACT_G_THRESHOLD,
+      impact_min_speed_kmh: config.IMPACT_MIN_SPEED_KMH,
+    },
+  }));
+  app.use(inboxRouter({ db, now, simulated }));
+  app.use(coordinatorRouter({ db, now, simulated }));
+
+  const simulatorDir = path.join(__dirname, '..', 'simulator', 'public');
+  if (fs.existsSync(simulatorDir)) app.use('/simulator', express.static(simulatorDir));
 
   app.use(express.static(path.join(__dirname, '..', 'public')));
 

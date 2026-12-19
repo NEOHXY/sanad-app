@@ -1,0 +1,17 @@
+{
+  "name": "sanad-incidents",
+  "private": true,
+  "description": "S5 Contact Inbox and S6 Coordinator View for Crash SOS",
+  "main": "router.js",
+  "scripts": {
+    "start": "node dev-server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "leaflet": "^1.9.4"
+  }
+}
