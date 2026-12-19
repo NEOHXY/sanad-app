@@ -1,0 +1,12 @@
+{
+  "name": "sanad-default",
+  "description": "Default agent for the SANAD repo. Runs the server tests after editing any file under server/.",
+  "hooks": {
+    "postToolUse": [
+      {
+        "matcher": "write",
+        "command": "npm --prefix server test"
+      }
+    ]
+  }
+}
