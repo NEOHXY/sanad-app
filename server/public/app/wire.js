@@ -89,8 +89,9 @@
       if (h) { h.textContent = 'Not delivered'; h.style.color = '#B91C1C'; }
       if (sub) sub.textContent = 'Your SOS did not reach SANAD. Call 999 if you are in danger.';
       setAll('10:12', '—');
-      var ic = h && h.parentElement && h.parentElement.previousElementSibling;
-      if (ic && ic.querySelector('svg')) ic.innerHTML = '<b style="color:#fff;font-size:28px;font-family:Arial">!</b>';
+      var anc = h; while (anc && anc.parentElement && !anc.querySelector('svg')) anc = anc.parentElement;
+      var ic = anc && anc.querySelector('svg') && anc.querySelector('svg').parentElement;
+      if (ic && ic.offsetWidth < 80) ic.innerHTML = '<b style="color:#fff;font-size:28px;font-family:Arial">!</b>';
     });
     var ph = byText('Add photo') || byText('Tambah gambar');
     if (ph) {
