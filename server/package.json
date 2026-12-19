@@ -6,11 +6,11 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "test": "node --test test/*.test.js trips/test/*.test.js incidents/test/*.test.js outreach/test/*.test.js profile/test/*.test.js warnings/test/*.test.js checkin/test/*.test.js"
+    "test": "node --test test/*.test.js trips/test/*.test.js incidents/test/*.test.js outreach/test/*.test.js profile/test/*.test.js warnings/test/*.test.js checkin/test/*.test.js hazards/test/*.test.js"
   },
   "engines": { "node": ">=22.13" },
   "dependencies": {
-    "better-sqlite3": "^11.7.0",
+    "better-sqlite3": "^12.11.1",
     "express": "^4.21.2",
     "leaflet": "^1.9.4"
   }

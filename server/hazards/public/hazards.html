@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANAD · Hazard reports (demo)</title>
+<link rel="stylesheet" href="/hazards-assets/leaflet/leaflet.css">
+<script src="/hazards-assets/leaflet/leaflet.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #1d2630; }
+  header { display: flex; gap: 12px; align-items: center; padding: 10px 16px; background: #0f4c5c; color: #fff; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header button { background: #fff2; color: #fff; border: 1px solid #fff6; border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+  main { display: grid; grid-template-columns: 1fr 340px; min-height: calc(100vh - 52px); }
+  #map { min-height: 420px; background: #eef2f3; }
+  aside { padding: 12px 16px; overflow: auto; border-left: 1px solid #dde3e6; }
+  .note { font-size: 13px; color: #55626d; }
+  .card { border: 1px solid #dde3e6; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+  .reported { color: #9a6700; font-weight: 600; }
+  .confirmed { color: #b42318; font-weight: 600; }
+  label { display: block; margin: 6px 0 2px; font-size: 13px; }
+  input, select, button.act { font: inherit; padding: 5px 7px; border-radius: 6px; border: 1px solid #b9c3c9; }
+  button.act { background: #0f4c5c; color: #fff; border: none; cursor: pointer; margin-top: 6px; }
+  #msg { min-height: 1.2em; font-size: 13px; color: #b42318; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="title"></h1>
+  <span id="who" class="note" style="color:#fff"></span>
+  <span><button onclick="setLang('en')">EN</button> <button onclick="setLang('bm')">BM</button></span>
+</header>
+<main>
+  <div id="map"></div>
+  <aside>
+    <p class="note" data-t="intro"></p>
+    <div id="signin" class="card">
+      <strong data-t="signin"></strong>
+      <label data-t="name"></label><input id="name" value="Resident (demo)">
+      <label data-t="phone"></label><input id="phone" value="012-000 0101">
+      <button class="act" onclick="signIn()" data-t="signinBtn"></button>
+    </div>
+    <div id="reportBox" class="card" hidden>
+      <strong data-t="report"></strong>
+      <p class="note" data-t="tapMap"></p>
+      <label data-t="type"></label><select id="type"></select>
+      <label data-t="note"></label><input id="note" maxlength="140">
+      <div class="note" id="place">–</div>
+      <button class="act" onclick="report()" data-t="send"></button>
+      <label data-t="actAs"></label><select id="org"></select>
+    </div>
+    <div id="msg"></div>
+    <div id="list"></div>
+  </aside>
+</main>
+<script>
+const T = {
+  en: { title: 'Hazard reports (demo)', intro: 'Road flooded, bridge closed, landslide. A report shows "Reported" until a verified NGO confirms it. Only confirmed hazards change safe routes. Fictional town (demo).',
+    signin: 'Sign in to report', name: 'Name', phone: 'Phone', signinBtn: 'Sign in (demo)', report: 'Report a hazard', tapMap: 'Tap the map to pick the place.',
+    type: 'Type', note: 'Note (optional)', send: 'Send report', actAs: 'Confirm as (verified NGO only)', none: '— none —', confirm: 'Confirm', clear: 'Mark cleared',
+    reports: n => n + (n === 1 ? ' report' : ' reports'), near: 'Another hazard is near', merged: 'Already reported here: your report was added to it.', sent: 'Reported.',
+    noAccounts: 'Sign-in is not on this server yet (T1 accounts).', empty: 'No open hazards.' },
+  bm: { title: 'Laporan bahaya (demo)', intro: 'Jalan banjir, jambatan ditutup, tanah runtuh. Laporan menunjukkan "Dilaporkan" sehingga NGO yang disahkan mengesahkannya. Hanya bahaya yang disahkan mengubah laluan selamat. Bandar rekaan (demo).',
+    signin: 'Log masuk untuk melapor', name: 'Nama', phone: 'Telefon', signinBtn: 'Log masuk (demo)', report: 'Laporkan bahaya', tapMap: 'Ketik peta untuk memilih tempat.',
+    type: 'Jenis', note: 'Catatan (pilihan)', send: 'Hantar laporan', actAs: 'Sahkan sebagai (NGO disahkan sahaja)', none: '— tiada —', confirm: 'Sahkan', clear: 'Tanda selesai',
+    reports: n => n + ' laporan', near: 'Ada bahaya lain berdekatan', merged: 'Sudah dilaporkan di sini: laporan anda ditambah.', sent: 'Dilaporkan.',
+    noAccounts: 'Log masuk belum ada di pelayan ini (akaun T1).', empty: 'Tiada bahaya terbuka.' },
+};
+let lang = localStorage.getItem('sanad.lang') || 'en';
+let token = localStorage.getItem('sanad.token') || '';
+let data = null, pick = null, pickMarker = null, layer = null;
+const t = k => T[lang][k];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ll = (x, y) => [-y, x]; // town metres -> Leaflet simple CRS
+
+const map = L.map('map', { crs: L.CRS.Simple, minZoom: -2, maxZoom: 2 });
+map.on('click', e => {
+  pick = { x: Math.round(e.latlng.lng), y: Math.round(-e.latlng.lat) };
+  if (pickMarker) pickMarker.remove();
+  pickMarker = L.marker(e.latlng).addTo(map);
+  document.getElementById('place').textContent = `x ${pick.x} m, y ${pick.y} m`;
+});
+
+async function api(method, url, body) {
+  const res = await fetch(url, { method, headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(json.error || res.status), { status: res.status });
+  return json;
+}
+const say = m => { document.getElementById('msg').textContent = m || ''; };
+
+function setLang(l) { lang = l; localStorage.setItem('sanad.lang', l); document.documentElement.lang = l === 'bm' ? 'ms' : 'en'; render(); }
+
+async function signIn() {
+  try {
+    const out = await api('POST', '/api/auth/signin', { name: document.getElementById('name').value, phone: document.getElementById('phone').value });
+    token = out.token; localStorage.setItem('sanad.token', token); say(''); await loadMe();
+  } catch (e) { say(e.status === 404 ? t('noAccounts') : e.message); }
+}
+
+async function loadMe() {
+  const org = document.getElementById('org');
+  if (!token) return;
+  try {
+    const me = await api('GET', '/api/me');
+    document.getElementById('who').textContent = me.user.name;
+    document.getElementById('signin').hidden = true;
+    document.getElementById('reportBox').hidden = false;
+    org.innerHTML = `<option value="">${esc(t('none'))}</option>` + me.orgs.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${o.tag === 'verified_ngo' ? ' ✓' : ''}</option>`).join('');
+  } catch { token = ''; localStorage.removeItem('sanad.token'); }
+}
+
+async function report() {
+  if (!pick) return say(t('tapMap'));
+  try {
+    const out = await api('POST', '/api/hazards', { type: document.getElementById('type').value, x: pick.x, y: pick.y, note: document.getElementById('note').value });
+    say(out.merged ? t('merged') : t('sent')); document.getElementById('note').value = ''; await load();
+  } catch (e) { say(e.message); }
+}
+
+async function act(id, what) {
+  try { await api('POST', `/api/hazards/${encodeURIComponent(id)}/${what}`, { org_id: document.getElementById('org').value }); say(''); await load(); }
+  catch (e) { say(e.message); }
+}
+
+async function load() { data = await api('GET', '/api/hazards'); render(); }
+
+function render() {
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  if (!data) return;
+  const sel = document.getElementById('type'), cur = sel.value;
+  sel.innerHTML = Object.entries(data.types).map(([k, v]) => `<option value="${k}">${esc(v[lang])}</option>`).join('');
+  if (cur) sel.value = cur;
+  const town = data.town;
+  if (!layer) {
+    map.fitBounds([ll(-50, -50), ll(town.width + 50, town.height + 50)]);
+    for (const [a, b] of town.edges) {
+      const p = town.nodes.find(n => n.id === a), q = town.nodes.find(n => n.id === b);
+      L.polyline([ll(p.x, p.y), ll(q.x, q.y)], { color: '#9aa7b0', weight: 6 }).addTo(map);
+    }
+    for (const ar of town.areas) L.tooltip({ permanent: true, direction: 'center', className: 'note' }).setLatLng(ll(ar.x, ar.y)).setContent(esc(ar.name) + ' (demo)').addTo(map);
+  } else layer.remove();
+  layer = L.layerGroup().addTo(map);
+  const ok = !!token;
+  document.getElementById('list').innerHTML = data.hazards.length ? data.hazards.map(h => `
+    <div class="card"><div class="${h.status}">${esc(h.label[lang])}</div>
+      <div class="note">${esc(h.note || '')} · ${esc(t('reports')(h.reports))} · ${esc(h.reported_by)}${h.near.length ? ' · ⚠ ' + esc(t('near')) : ''}</div>
+      ${ok ? `<button class="act" onclick="act('${esc(h.id)}','confirm')" ${h.status === 'confirmed' ? 'hidden' : ''}>${esc(t('confirm'))}</button>
+              <button class="act" onclick="act('${esc(h.id)}','clear')">${esc(t('clear'))}</button>` : ''}
+    </div>`).join('') : `<p class="note">${esc(t('empty'))}</p>`;
+  for (const h of data.hazards) {
+    const color = h.status === 'confirmed' ? '#b42318' : '#d4a017';
+    const shape = h.shape === 'circle'
+      ? L.circle(ll(h.x, h.y), { radius: h.r, color, dashArray: h.status === 'confirmed' ? null : '6 6' })
+      : (() => { const p = town.nodes.find(n => n.id === h.a), q = town.nodes.find(n => n.id === h.b); return L.polyline([ll(p.x, p.y), ll(q.x, q.y)], { color, weight: 8 }); })();
+    shape.bindTooltip(esc(h.label[lang])).addTo(layer);
+  }
+}
+
+render(); load().catch(e => say(e.message)); loadMe();
+</script>
+</body>
+</html>
