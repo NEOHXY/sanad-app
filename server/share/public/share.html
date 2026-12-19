@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} · Sanad</title>
+<meta name="description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sanad">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{link}}">
+<meta property="og:image" content="{{image}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/share-assets/share.css">
+</head>
+<body>
+<header>
+  <b>SANAD</b>
+  <span class="lang"><button data-lang="en">EN</button><button data-lang="bm">BM</button></span>
+</header>
+<main>
+  <img class="card" src="{{image}}" alt="{{title}}">
+  <a class="open" href="{{program_url}}">{{open}}</a>
+  <div class="actions">
+    <button id="share" data-en="Share" data-bm="Kongsi"></button>
+    <button id="copy" data-en="Copy link" data-bm="Salin pautan"></button>
+    <a id="save" download data-en="Save image" data-bm="Simpan imej"></a>
+  </div>
+  <div class="actions apps">
+    <a id="wa" target="_blank" rel="noopener">WhatsApp</a>
+    <a id="tg" target="_blank" rel="noopener">Telegram</a>
+    <a id="fb" target="_blank" rel="noopener">Facebook</a>
+    <a id="th" target="_blank" rel="noopener">Threads</a>
+  </div>
+  <p class="note" id="msg"></p>
+</main>
+<script>window.SANAD_CARD = {{card_json}};</script>
+<script src="/share-assets/share.js"></script>
+</body>
+</html>

@@ -7,6 +7,7 @@ const tripsRouter = require('../trips/router');
 const inboxRouter = require('../incidents/router');
 const coordinatorRouter = require('../incidents/coordinator');
 const volunteerRouter = require('../incidents/volunteer');
+const shareRouter = require('../share/router');
 
 // Builds the Express app with every router on one database:
 //   S2 → /api/trips: trips, heartbeats, impact, cancel, help, end   (Neoh)
@@ -61,6 +62,7 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   app.use(inboxRouter({ db, now, simulated }));
   app.use(coordinatorRouter({ db, now, simulated }));
   app.use(volunteerRouter({ db, now, simulated }));
+  app.use(shareRouter({ db, now }));
 
   const simulatorDir = path.join(__dirname, '..', 'simulator', 'public');
   if (fs.existsSync(simulatorDir)) app.use('/simulator', express.static(simulatorDir));
