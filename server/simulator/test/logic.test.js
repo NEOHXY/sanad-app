@@ -41,7 +41,8 @@ test('heartbeat carries every contract field; missing readings are null', () => 
     peak_g: 1.234, battery_pct: 80, signal: 'good' }, T0);
   assert.deepEqual(Object.keys(hb).sort(), ['accuracy_m', 'battery_pct', 'captured_at', 'heading', 'lat', 'lng',
     'peak_g', 'seq', 'signal', 'speed_kmh'].sort());
-  assert.equal(hb.captured_at, '2026-12-19T05:00:00.000Z');
+  assert.equal(hb.captured_at, T0);
+  assert.ok(Number.isInteger(hb.captured_at));
   assert.equal(hb.peak_g, 1.23);
   const empty = L.buildHeartbeat({ seq: 4, signal: 'unknown', battery_pct: NaN }, T0);
   for (const k of ['lat', 'lng', 'accuracy_m', 'speed_kmh', 'heading', 'peak_g', 'battery_pct', 'signal']) {
@@ -66,11 +67,11 @@ test('impact triggers only when peak_g > 4.0 AND speed > 20 (both strict)', () =
 
 test('impact, cancel, help and end payloads match the contract', () => {
   const imp = L.buildImpact({ peak_g: 6.5, speed_kmh: 65, lat: 2.27, lng: 102.24, accuracy_m: 10 }, T0, 'imp_1');
-  assert.deepEqual(imp, { event_id: 'imp_1', captured_at: '2026-12-19T05:00:00.000Z', peak_g: 6.5, speed_kmh: 65,
+  assert.deepEqual(imp, { event_id: 'imp_1', captured_at: T0, peak_g: 6.5, speed_kmh: 65,
     lat: 2.27, lng: 102.24, accuracy_m: 10 });
   const noFix = L.buildImpact({ peak_g: 6.5, speed_kmh: 65 }, T0);
   assert.ok(!('lat' in noFix) && noFix.event_id);
-  assert.deepEqual(L.buildCancel(T0, 'c1'), { request_id: 'c1', captured_at: '2026-12-19T05:00:00.000Z' });
+  assert.deepEqual(L.buildCancel(T0, 'c1'), { request_id: 'c1', captured_at: T0 });
   assert.deepEqual(L.buildHelp('manual_sos', '', 'h1'), { request_id: 'h1', source: 'manual_sos' });
   assert.equal(L.buildHelp('get_help_now', ' hurt ').description, 'hurt');
   assert.throws(() => L.buildHelp('call_999'));

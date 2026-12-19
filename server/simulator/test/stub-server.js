@@ -1,5 +1,7 @@
 // In-memory stub of the S2 trips contract, for simulator tests and local runs ONLY.
 // It is not the real server: no worker, no R1/R2, no database. The S2 API replaces it.
+// Matches S2 (server/trips): epoch-ms times, { error: code } bodies, cancel and help in every
+// trip state, heartbeat and impact 409 after End, help joins the open incident.
 //   cd server/simulator && npm run stub     -> http://localhost:3007/simulator
 // Stub-only controls (the simulator never calls them):
 //   POST /__stub/offline {"on":true}  drop every /api request (simulates no network)
@@ -19,7 +21,17 @@ function createStub({ now = () => Date.now(), quiet = false } = {}) {
   const seen = new Map(); // idempotency key -> [status, body]
   const log = [];
   let offline = false;
-  const isoNow = () => new Date(now()).toISOString();
+  const isoNow = () => Math.round(now()); // epoch ms, as S2
+
+  // As S2: a missing reading is null; a wrong type is a 400 bad_<field>.
+  function badField(body, nums, ints = []) {
+    for (const k of nums) {
+      const v = body[k];
+      if (v === undefined || v === null) continue;
+      if (typeof v !== 'number' || !Number.isFinite(v) || (ints.includes(k) && !Number.isInteger(v))) return 'bad_' + k;
+    }
+    return null;
+  }
 
   function send(res, status, body) {
     res.writeHead(status, {
@@ -42,7 +54,8 @@ function createStub({ now = () => Date.now(), quiet = false } = {}) {
     // parts: ['trips'] or ['trips', id, action?]
     if (parts[0] !== 'trips') return [404, { error: 'not_found' }];
     if (parts.length === 1 && method === 'POST') {
-      if (!body.request_id || !body.driver_name || !body.contact_name) return [400, { error: 'missing_fields' }];
+      for (const k of ['request_id', 'driver_name', 'contact_name']) if (!body[k]) return [400, { error: 'missing_' + k }];
+      if (typeof body.consent_mosque !== 'boolean') return [400, { error: 'missing_consent_mosque' }];
       return once('trip:' + body.request_id, () => {
         const trip_id = 'trip_' + crypto.randomUUID().slice(0, 8);
         const receipt_at = isoNow();
@@ -61,12 +74,17 @@ function createStub({ now = () => Date.now(), quiet = false } = {}) {
     }
     if (method === 'GET' && action === 'last-fix') {
       if (!trip.last_fix) return [404, { error: 'no_fix' }];
-      return [200, { ...trip.last_fix, age_s: Math.round((now() - Date.parse(trip.last_fix.received_at)) / 1000) }];
+      return [200, { ...trip.last_fix, age_s: Math.round((now() - trip.last_fix.captured_at) / 1000) }];
     }
     if (method !== 'POST') return [405, { error: 'method' }];
 
     if (action === 'heartbeats') {
       if (trip.status === 'ended') return [409, { error: 'trip_ended' }];
+      if (!Number.isInteger(body.seq)) return [400, { error: body.seq == null ? 'missing_seq' : 'bad_seq' }];
+      const bad = badField(body, ['captured_at', 'lat', 'lng', 'accuracy_m', 'speed_kmh', 'heading', 'peak_g', 'battery_pct'], ['captured_at']);
+      if (bad) return [400, { error: bad }];
+      if (body.signal != null && !['good', 'weak', 'none'].includes(body.signal)) return [400, { error: 'bad_signal' }];
+      if (body.abrupt_slowdown != null && typeof body.abrupt_slowdown !== 'boolean') return [400, { error: 'bad_abrupt_slowdown' }];
       const received_at = isoNow();
       const live = typeof body.seq === 'number' && body.seq > trip.last_seq;
       trip.heartbeats.push({ ...body, received_at, live });
@@ -80,26 +98,36 @@ function createStub({ now = () => Date.now(), quiet = false } = {}) {
     }
     if (action === 'impact') {
       if (!body.event_id) return [400, { error: 'missing_event_id' }];
+      if (seen.has('imp:' + body.event_id)) return seen.get('imp:' + body.event_id);
+      if (trip.status === 'ended') return [409, { error: 'trip_ended' }];
+      const bad = badField(body, ['captured_at', 'peak_g', 'speed_kmh', 'lat', 'lng', 'accuracy_m'], ['captured_at']);
+      if (bad) return [400, { error: bad }];
       return once('imp:' + body.event_id, () => {
         const received_at = isoNow();
-        const cancel_deadline = new Date(now() + CONFIG.cancel_window_s * 1000).toISOString();
+        const cancel_deadline = received_at + CONFIG.cancel_window_s * 1000;
         trip.impacts.push({ ...body, received_at, cancel_deadline });
         return [202, { event_id: body.event_id, received_at, cancel_deadline }];
       });
     }
     if (action === 'cancel') {
       if (!body.request_id) return [400, { error: 'missing_request_id' }];
+      const bad = badField(body, ['captured_at'], ['captured_at']);
+      if (bad) return [400, { error: bad }];
       return once('cxl:' + body.request_id, () => {
         const received_at = isoNow();
         const last = trip.impacts[trip.impacts.length - 1];
-        const late = !!(last && Date.parse(received_at) > Date.parse(last.cancel_deadline));
-        const resolved_evidence = trip.impacts.length + trip.heartbeats.filter((h) => h.abrupt_slowdown).length;
+        const late = !!(last && received_at > last.cancel_deadline);
+        const resolved_evidence = {
+          impact_events: trip.impacts.length,
+          heartbeats: trip.heartbeats.filter((h) => h.abrupt_slowdown || h.peak_g > CONFIG.impact_g_threshold).length,
+        };
         trip.cancels.push({ ...body, received_at, late });
         return [200, { acknowledged: true, received_at, late, resolved_evidence }];
       });
     }
     if (action === 'help') {
-      if (!body.request_id || !['get_help_now', 'manual_sos'].includes(body.source)) return [400, { error: 'bad_help' }];
+      if (!body.request_id) return [400, { error: 'missing_request_id' }];
+      if (!['get_help_now', 'manual_sos'].includes(body.source)) return [400, { error: 'bad_source' }];
       return once('help:' + body.request_id, () => {
         const incident_id = trip.open_incident_id || 'inc_' + crypto.randomUUID().slice(0, 8);
         trip.open_incident_id = incident_id;

@@ -54,7 +54,8 @@
     return out;
   }
 
-  function iso(now) { return new Date(now).toISOString(); }
+  // Times go over the wire as integer epoch milliseconds, as S2 stores them.
+  function stamp(now) { return Math.round(now); }
 
   function round(n, dp) { const f = Math.pow(10, dp); return Math.round(n * f) / f; }
 
@@ -113,7 +114,7 @@
     const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
     const body = {
       seq: s.seq,
-      captured_at: iso(now),
+      captured_at: stamp(now),
       lat: num(s.lat),
       lng: num(s.lng),
       accuracy_m: num(s.accuracy_m),
@@ -137,7 +138,7 @@
   function buildImpact(s, now, eventId) {
     const body = {
       event_id: eventId || newId('imp'),
-      captured_at: iso(now),
+      captured_at: stamp(now),
       peak_g: round(s.peak_g, 2),
       speed_kmh: s.speed_kmh,
     };
@@ -148,7 +149,7 @@
   }
 
   function buildCancel(now, requestId) {
-    return { request_id: requestId || newId('cxl'), captured_at: iso(now) };
+    return { request_id: requestId || newId('cxl'), captured_at: stamp(now) };
   }
 
   function buildHelp(source, description, requestId) {

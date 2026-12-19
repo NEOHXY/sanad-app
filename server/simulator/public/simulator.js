@@ -26,7 +26,7 @@
       below_speed: 'Impact at {s} km/h: not above {n} km/h, so no prompt. Reported in the next heartbeat.',
       slowed: 'Abrupt slowdown flagged in the heartbeat.', end_failed: 'End Trip not delivered. Still monitoring.',
       prompt_title: 'Possible impact', prompt_q: 'Are you OK?', im_safe: "I'm safe", get_help: 'Get help now', done: 'Close',
-      impact_sending: 'Sending impact to server…', impact_sent: 'Impact received by server', impact_failed: 'Impact not delivered · retrying',
+      impact_sending: 'Sending impact to server…', impact_sent: 'Impact received by server', impact_failed: 'Impact not delivered · retrying', impact_rejected: 'Impact rejected by server',
       impact_local: 'Impact not sent: trip is local only',
       cancel_pending: 'Cancellation pending', cancel_ack: 'Server confirmed. No alert.',
       cancel_late: 'Server confirmed. Your contact gets a correction.',
@@ -52,7 +52,7 @@
       below_speed: 'Hentaman pada {s} km/j: tidak melebihi {n} km/j, jadi tiada gesaan. Dilaporkan dalam denyut seterusnya.',
       slowed: 'Brek mengejut ditanda dalam denyut.', end_failed: 'Tamat Perjalanan tidak dihantar. Masih dipantau.',
       prompt_title: 'Kemungkinan hentaman', prompt_q: 'Anda selamat?', im_safe: 'Saya selamat', get_help: 'Dapatkan bantuan', done: 'Tutup',
-      impact_sending: 'Menghantar hentaman ke pelayan…', impact_sent: 'Hentaman diterima pelayan', impact_failed: 'Hentaman tidak dihantar · mencuba semula',
+      impact_sending: 'Menghantar hentaman ke pelayan…', impact_sent: 'Hentaman diterima pelayan', impact_failed: 'Hentaman tidak dihantar · mencuba semula', impact_rejected: 'Hentaman ditolak pelayan',
       impact_local: 'Hentaman tidak dihantar: perjalanan tempatan sahaja',
       cancel_pending: 'Pembatalan belum disahkan', cancel_ack: 'Pelayan mengesahkan. Tiada amaran.',
       cancel_late: 'Pelayan mengesahkan. Kenalan anda menerima pembetulan.',
@@ -82,7 +82,7 @@
   // ---------- network ----------
   async function api(method, path, body, { force = false } = {}) {
     if (S.closed && !force) return { ok: false, status: 0, skipped: true };
-    const entry = { at: new Date().toISOString(), method, path: path.replace(/trip_[\w-]+/, ':id'), code: '…' };
+    const entry = { at: new Date().toISOString(), method, path: path.replace(/^\/api\/trips\/[^/]+/, '/api/trips/:id'), code: '…' };
     S.log.unshift(entry);
     S.log.length = Math.min(S.log.length, 40);
     renderLog();
@@ -195,8 +195,10 @@
     if (S.prompt !== pr || S.closed) return;
     const r = await api('POST', `/api/trips/${S.trip_id}/impact`, pr.impact);
     if (S.prompt !== pr || r.skipped) return;
-    pr.upload = r.ok ? 'ok' : 'fail';
-    if (!r.ok) later(() => uploadImpact(pr), RETRY_MS); // same event_id: safe to retry
+    if (r.status === 409) return markEnded(null);
+    const transient = r.status === 0 || r.status >= 500;
+    pr.upload = r.ok ? 'ok' : transient ? 'fail' : 'rejected';
+    if (transient) later(() => uploadImpact(pr), RETRY_MS); // same event_id: safe to retry
     renderPrompt();
   }
 
@@ -248,8 +250,9 @@
   async function sos() {
     S.sos = { req: (S.sos && S.sos.state === 'fail') ? S.sos.req : L.buildHelp('manual_sos'), state: 'sending' };
     renderSos();
-    if (!S.trip_id || S.ended) { S.sos.state = 'no_trip'; renderSos(); return; }
-    // The driver pressed SOS, so it goes out even after "close app" (heartbeats stay stopped).
+    if (!S.trip_id) { S.sos.state = 'no_trip'; renderSos(); return; }
+    // The driver pressed SOS, so it goes out after "close app" or End too (S2 takes help in every
+    // trip state). Heartbeats stay stopped.
     const r = await api('POST', `/api/trips/${S.trip_id}/help`, S.sos.req, { force: true });
     S.sos.state = r.ok ? 'ok' : 'fail';
     renderSos();
@@ -406,7 +409,7 @@
     const ps = $('promptState');
     ps.textContent = txt;
     ps.className = 'pstate ' + cls;
-    $('uploadState').textContent = t({ sending: 'impact_sending', ok: 'impact_sent', fail: 'impact_failed', local: 'impact_local' }[pr.upload]);
+    $('uploadState').textContent = t({ sending: 'impact_sending', ok: 'impact_sent', fail: 'impact_failed', rejected: 'impact_rejected', local: 'impact_local' }[pr.upload]);
     $('helpRetryBtn').hidden = !(pr.reply === 'help' && pr.help.state === 'fail');
     $('promptDone').hidden = !(left === 0 || pr.reply);
   }

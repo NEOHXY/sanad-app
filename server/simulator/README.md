@@ -19,3 +19,5 @@ npm test
 ```
 
 "Start trip, no server": open `http://localhost:3007/simulator/?api=http://127.0.0.1:9`.
+
+Against the real S2 server: `SIM_API=http://localhost:3006 node --test test/stub.test.js` runs the same contract checks, and `/simulator/?api=http://localhost:3006` drives it from the page.
