@@ -75,6 +75,8 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
     const id = /^[A-Za-z0-9-]{1,40}$/.test(String(b.incident_id || '')) ? b.incident_id : 'no-incident';
     if (!kind) return res.status(400).json({ error: 'bad_kind' });
     fs.mkdirSync(evidenceDir, { recursive: true });
+    // The demo can be opened from a public link, so strangers must not be able to fill the disk.
+    if (fs.readdirSync(evidenceDir).length >= 200) return res.status(507).json({ error: 'evidence_full' });
     const file = `${id}-${kind}-${Date.now()}.json`;
     fs.writeFileSync(path.join(evidenceDir, file), JSON.stringify({ kind, incident_id: id, data: b.data, saved_at: now() }));
     res.status(201).json({ saved: file });

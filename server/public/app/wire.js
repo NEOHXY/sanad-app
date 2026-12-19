@@ -242,7 +242,7 @@
     var leaves = Array.prototype.filter.call(document.querySelectorAll('body *'), function (d) { return !d.children.length; });
     var qty = leaves.filter(function (d) { return /^(\d+ bags?|RM \d+)$/.test(d.textContent.trim()); })[0];
     var info = leaves.filter(function (d) { return /still needed/.test(d.textContent); })[0];
-    var ends = Array.prototype.filter.call(document.querySelectorAll('span'), function (e) { return /^(1 bag|40 bags|RM \d+)$/.test(e.textContent.trim()); });
+    var ends = leaves.filter(function (e) { return e !== qty && /^(1 bag|40 bags|RM \d+)$/.test(e.textContent.trim()); });
     var svg = Array.prototype.filter.call(document.querySelectorAll('svg'), function (v) { return v.getAttribute('viewBox') === '0 0 350 120'; })[0];
     var paths = svg ? svg.querySelectorAll('path') : [], knob = svg ? svg.querySelector('circle') : null;
     var FULL = 'M8 116 C60 52 140 28 232 30 C288 32 318 72 344 108';
