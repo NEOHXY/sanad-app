@@ -13,7 +13,7 @@ A small Express router with SQLite storage in `server/aid-delivered`. A case mov
 | `store.js` | All rules and SQL. Creates tables, changes cases, builds the waiting view. |
 | `router.js` | Express routes and the two pages. `aidRouter({ db, now, simulated, noHelpS, demoRoutes })`. |
 | `dev-server.js` | Stand-alone runner on port 3013 with in-memory SQLite (`AID_DB` for a file). Turns demo routes on. |
-| `public/ngo.html` | NGO and helper page (`/aid`). Polls every 2 seconds. |
+| `public/ngo.html` | NGO and helper page (`/aid/cases`). Polls every 2 seconds. |
 | `public/person.html` | Person's page (`/aid/case/:id`). Polls every 2 seconds. |
 | `public/aid.js`, `aid.css` | EN / BM text, helpers, styles. (`aid.css` not read for this spec: TODO verify.) |
 | `test/aid.test.js` | 7 tests with `node --test`. |
