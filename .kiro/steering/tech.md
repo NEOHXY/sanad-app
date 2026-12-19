@@ -41,7 +41,7 @@
 - Endpoint: `https://api.tokenfactory.nebius.com/v1/` (OpenAI-compatible).
 - Called from the server only. The key never goes to the client, into a log line, or into a response body.
 - Store the key in `server/.env` (git-ignored). The example is `server/.env.example`.
-- Env var name: `NEBIUS_API_KEY`. Model name: `NEBIUS_MODEL`. Base URL: `NEBIUS_BASE_URL`.
+- Env var name: `NEBIUS_API_KEY`. Model name: `NEBIUS_MODEL` (default `Qwen/Qwen3-30B-A3B-Instruct-2507`, set in `server/src/nebius.js`). Base URL: `NEBIUS_BASE_URL`.
 - Enforce a `NOTIFY_AI_TIMEOUT_S` timeout (default 5 s). On failure, keep the template and log the failure. Never delay an alert for an AI call.
 
 ### Secrets

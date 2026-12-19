@@ -23,7 +23,7 @@ Today the phone is a web simulator, and all people and places are made up.
 
 ## What is live, simulated and roadmap
 
-> **Draft.** A part is **Live** only if it is mounted in `server/src/app.js` and its tests pass. Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 139 tests (including accounts, programs and the simulator), all passing; every page below opened on one server. A row that says `TODO verify` still needs its proof. If a part stops passing, move it to Roadmap.
+> **Draft.** A part is **Live** only if it is mounted in `server/src/app.js` and its tests pass. Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 140 tests (including accounts, programs and the simulator), all passing; every page below opened on one server. A row that says `TODO verify` still needs its proof. If a part stops passing, move it to Roadmap.
 
 | Part | Status | Ticket | Check |
 |---|---|---|---|
@@ -86,7 +86,7 @@ npm test
   - Floods: warnings `/warnings`, check-in `/checkin`, hazard reports `/hazards`.
   - Giving: programs `/programs`, receipt `/receipt`, drop-off `/dropoff`, share card `/p/<program id>`.
   - Demo clock: `/api/demo/clock`.
-- Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 139 tests, all passing. Every page above opened. Earlier, an R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
+- Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 140 tests, all passing. Every page above opened. Earlier, an R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
 - If a test file fails as a whole with `Assertion failed: (env) != nullptr`, run `npm run setup` again: better-sqlite3 11 crashed at exit on Node 24, and `main` now uses 12.
 - If a `server/data/sanad.db` from before the join is still there, delete it.
 

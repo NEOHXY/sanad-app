@@ -5,7 +5,7 @@
 
 Tick `[x]` = done and on main. `[ ]` = not yet built.
 
-Open on `main` (checked 19 Dec 2026): 13.6 and 13.7 have no test of their own (battery context is only checked in passing), 14.8 (some pages still lack the "Simulated time" badge) and 23.3 to 23.5 (the video, Nebius logs and the form need a person).
+Open on `main` (checked 19 Dec 2026): 13.6 and 13.7 have no test of their own (battery context is only checked in passing), 14.8 (some pages still lack the "Simulated time" badge) and 23.3 to 23.5 (the video and the form need a person; `.kiro/` is committed and the Nebius logs, one real rewrite and one fallback, are in `docs/evidence/s7`, so 23.4 only waits for the video and Mobbin).
 
 ---
 
