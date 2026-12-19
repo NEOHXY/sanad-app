@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "post-edit-server-test",
+      "description": "Run the server tests after the Kiro agent writes a file. A failing test shows as a warning; the write is not rolled back.",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "action": { "type": "command", "command": "npm --prefix server test" },
+      "timeout": 120
+    }
+  ]
+}
