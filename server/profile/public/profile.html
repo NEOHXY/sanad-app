@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safety profile (demo)</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; background: #fafafa; color: #222; }
+  header { padding: 14px 18px; border-bottom: 1px solid #e5e5e5; background: #fff; display: flex; justify-content: space-between; align-items: center; }
+  .demo { color: #a15c00; font-size: 13px; margin-left: 6px; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .muted { color: #777; font-size: 13px; }
+  input, select, button { font: inherit; }
+  input, select { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #ddd; border-radius: 8px; margin: 4px 0 8px; }
+  input[type=checkbox] { width: auto; margin-right: 8px; }
+  button { padding: 8px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+  button.primary { background: #1f6f5c; color: #fff; border-color: #1f6f5c; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #eee; }
+  .tag.ok { background: #dff3ea; color: #1f6f5c; }
+  code { background: #f2f2f2; padding: 1px 5px; border-radius: 4px; }
+  h3 { margin: 0 0 6px; font-size: 16px; }
+</style>
+</head>
+<body>
+<header><span><b data-i="title">Safety profile</b><span class="demo">(demo)</span></span><button id="lang">BM</button></header>
+<main>
+  <div id="signin" class="card">
+    <div class="muted" data-i="signinNote">Demo sign-in with name and phone. Use made-up details only.</div>
+    <input id="name" placeholder="Name" value="Siti (demo)">
+    <input id="phone" placeholder="Phone" value="0120000101">
+    <button class="primary" id="go" data-i="signin">Sign in</button>
+  </div>
+  <div id="app" hidden>
+    <div class="card" id="contacts"></div>
+    <div class="card">
+      <h3 data-i="medical">Medical ID</h3>
+      <div class="muted" data-i="medicalNote">Only a verified responder on your case sees this, and only if you allow it below.</div>
+      <label data-i="blood">Blood type</label>
+      <select id="blood_type"></select>
+      <label data-i="allergies">Allergies</label><input id="allergies">
+      <label data-i="conditions">Conditions (e.g. asthma)</label><input id="conditions">
+      <label data-i="medicines">Medicines</label><input id="medicines">
+      <button class="primary" id="saveMed" data-i="save">Save</button>
+    </div>
+    <div class="card">
+      <h3 data-i="consent">Consent</h3>
+      <label><input type="checkbox" id="share_with_mosque_team"><span data-i="c1">Share with the mosque team</span></label><br>
+      <label><input type="checkbox" id="share_place_in_checkin"><span data-i="c2">Share my place in a check-in</span></label><br>
+      <label><input type="checkbox" id="attach_health_needs"><span data-i="c3">Attach my health needs for responders</span></label>
+    </div>
+    <div class="card">
+      <h3 data-i="answer">Answer an invite</h3>
+      <div class="muted" data-i="answerNote">Someone named you as their contact? Paste the code.</div>
+      <input id="code" placeholder="Code">
+      <button class="primary" id="accept" data-i="accept">Accept</button> <button id="decline" data-i="decline">Decline</button>
+    </div>
+  </div>
+</main>
+<script>
+const T = {
+  en: { title: 'Safety profile', signinNote: 'Demo sign-in with name and phone. Use made-up details only.', signin: 'Sign in',
+    contacts: 'Trusted contacts', contactsNote: 'A contact gets alerts only after they accept.', default: 'Default contact', backup: 'Backup contact',
+    medical: 'Medical ID', medicalNote: 'Only a verified responder on your case sees this, and only if you allow it below.',
+    blood: 'Blood type', allergies: 'Allergies', conditions: 'Conditions (e.g. asthma)', medicines: 'Medicines', save: 'Save',
+    consent: 'Consent', c1: 'Share with the mosque team', c2: 'Share my place in a check-in', c3: 'Attach my health needs for responders',
+    answer: 'Answer an invite', answerNote: 'Someone named you as their contact? Paste the code.', accept: 'Accept', decline: 'Decline',
+    invited: 'Waiting for them to accept', accepted: 'Accepted · gets alerts', declined: 'Declined', none: 'Not set', send: 'Send invite', remove: 'Remove',
+    code: 'Give them this code', saved: 'Saved' },
+  ms: { title: 'Profil keselamatan', signinNote: 'Log masuk demo dengan nama dan telefon. Guna butiran rekaan sahaja.', signin: 'Log masuk',
+    contacts: 'Kenalan dipercayai', contactsNote: 'Kenalan hanya terima amaran selepas mereka setuju.', default: 'Kenalan utama', backup: 'Kenalan simpanan',
+    medical: 'ID perubatan', medicalNote: 'Hanya responden disahkan bagi kes anda melihat ini, dan hanya jika anda benarkan di bawah.',
+    blood: 'Jenis darah', allergies: 'Alahan', conditions: 'Keadaan (cth. asma)', medicines: 'Ubat', save: 'Simpan',
+    consent: 'Persetujuan', c1: 'Kongsi dengan pasukan masjid', c2: 'Kongsi lokasi saya semasa daftar masuk', c3: 'Lampirkan keperluan kesihatan untuk responden',
+    answer: 'Jawab jemputan', answerNote: 'Seseorang menamakan anda sebagai kenalan? Tampal kodnya.', accept: 'Setuju', decline: 'Tolak',
+    invited: 'Menunggu persetujuan', accepted: 'Setuju · terima amaran', declined: 'Ditolak', none: 'Belum ditetapkan', send: 'Hantar jemputan', remove: 'Buang',
+    code: 'Beri mereka kod ini', saved: 'Disimpan' },
+};
+let lang = localStorage.getItem('lang') === 'ms' ? 'ms' : 'en';
+const t = k => T[lang][k] || k;
+let token = sessionStorage.getItem('profileToken');
+let profile = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+function applyLang() {
+  document.documentElement.lang = lang === 'ms' ? 'ms' : 'en';
+  $('lang').textContent = lang === 'en' ? 'BM' : 'EN';
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  if (profile) render();
+}
+$('lang').onclick = () => { lang = lang === 'en' ? 'ms' : 'en'; localStorage.setItem('lang', lang); applyLang(); };
+
+['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'unknown'].forEach(b => {
+  const o = document.createElement('option'); o.value = b; o.textContent = b || '—'; $('blood_type').appendChild(o);
+});
+
+function contactBlock(slot) {
+  const c = profile.contacts[slot];
+  const status = c ? `<span class="tag ${c.status === 'accepted' ? 'ok' : ''}">${esc(t(c.status))}</span>` : `<span class="tag">${esc(t('none'))}</span>`;
+  const code = c && c.invite_code ? `<div class="muted">${esc(t('code'))}: <code>${esc(c.invite_code)}</code></div>` : '';
+  return `<p><b>${esc(t(slot))}</b> ${status}<br>${c ? esc(c.name) + ' · ' + esc(c.phone) : ''}</p>${code}
+    <input id="${slot}_name" placeholder="Name" value="${esc(c ? c.name : '')}">
+    <input id="${slot}_phone" placeholder="Phone" value="${esc(c ? c.phone : '')}">
+    <button class="primary" data-send="${slot}">${esc(t('send'))}</button> ${c ? `<button data-remove="${slot}">${esc(t('remove'))}</button>` : ''}`;
+}
+function render() {
+  $('contacts').innerHTML = `<h3>${esc(t('contacts'))}</h3><div class="muted">${esc(t('contactsNote'))}</div>` + contactBlock('default') + '<hr>' + contactBlock('backup');
+  document.querySelectorAll('[data-send]').forEach(b => b.onclick = () => act(() => api('PUT', '/api/profile/me/contacts/' + b.dataset.send,
+    { name: $(b.dataset.send + '_name').value, phone: $(b.dataset.send + '_phone').value })));
+  document.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => act(() => api('DELETE', '/api/profile/me/contacts/' + b.dataset.remove)));
+  for (const k of ['blood_type', 'allergies', 'conditions', 'medicines']) $(k).value = profile.medical[k] || '';
+  for (const k of ['share_with_mosque_team', 'share_place_in_checkin', 'attach_health_needs']) $(k).checked = !!profile.consent[k];
+}
+async function act(fn) {
+  try { const p = await fn(); if (p && p.contacts) { profile = p; render(); } } catch (e) { alert(e.message); }
+}
+$('saveMed').onclick = () => act(() => api('PUT', '/api/profile/me/medical',
+  { blood_type: $('blood_type').value, allergies: $('allergies').value, conditions: $('conditions').value, medicines: $('medicines').value }));
+for (const k of ['share_with_mosque_team', 'share_place_in_checkin', 'attach_health_needs']) {
+  $(k).onchange = () => act(() => api('PUT', '/api/profile/me/consent', { [k]: $(k).checked }));
+}
+$('accept').onclick = () => act(async () => { const r = await api('POST', `/api/profile/invites/${encodeURIComponent($('code').value.trim())}/accept`); alert(t('accepted') + ': ' + r.owner.name); });
+$('decline').onclick = () => act(async () => { await api('POST', `/api/profile/invites/${encodeURIComponent($('code').value.trim())}/decline`); alert(t('declined')); });
+
+$('go').onclick = async () => {
+  const r = await fetch('/api/auth/signin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('name').value, phone: $('phone').value }) });
+  const j = await r.json();
+  if (!r.ok) return alert(j.error || 'Sign-in is not available on this server yet');
+  token = j.token; sessionStorage.setItem('profileToken', token);
+  load();
+};
+async function load() {
+  if (!token) return;
+  try { profile = await api('GET', '/api/profile/me'); }
+  catch (e) { sessionStorage.removeItem('profileToken'); token = null; return; }
+  $('signin').hidden = true; $('app').hidden = false; render();
+}
+applyLang();
+load();
+</script>
+</body>
+</html>
