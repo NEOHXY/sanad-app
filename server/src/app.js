@@ -7,6 +7,8 @@ const tripsRouter = require('../trips/router');
 const inboxRouter = require('../incidents/router');
 const coordinatorRouter = require('../incidents/coordinator');
 const volunteerRouter = require('../incidents/volunteer');
+const outreachRouter = require('../outreach/router');
+const profileRouter = require('../profile/router');
 const relayRouter = require('../relay/router');
 
 // Builds the Express app with every router on one database:
@@ -62,6 +64,8 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   app.use(inboxRouter({ db, now, simulated }));
   app.use(coordinatorRouter({ db, now, simulated }));
   app.use(volunteerRouter({ db, now, simulated }));
+  app.use(outreachRouter({ db, now }));   // T6: push outside the app, 999 card (also mounts T18 push routes)
+  app.use(profileRouter({ db, now }));
   app.use(relayRouter({ db, now }));
 
   const simulatorDir = path.join(__dirname, '..', 'simulator', 'public');

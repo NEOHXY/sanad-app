@@ -6,7 +6,7 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "test": "node --test test/*.test.js trips/test/*.test.js incidents/test/*.test.js"
+    "test": "node --test test/*.test.js trips/test/*.test.js incidents/test/*.test.js outreach/test/*.test.js profile/test/*.test.js"
   },
   "engines": { "node": ">=22.13" },
   "dependencies": {
