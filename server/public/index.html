@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANAD server · demo controls</title>
+<script src="/clock-badge.js" defer></script>
+<style>
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#EEEEF0;color:#1A1A1E}
+main{max-width:640px;margin:0 auto;padding:24px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:12px 0}
+button{height:44px;padding:0 18px;border-radius:999px;border:0;background:#C8382F;color:#fff;font:700 14px Arial;cursor:pointer;margin:4px}
+button.secondary{background:#fff;color:#1A1A1E;border:1px solid #DDD}
+code{background:#F4F4F6;padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>SANAD server</h1>
+<div class="card">
+<h2>Simulated time</h2>
+<p id="clock">Loading…</p>
+<button data-s="30">+30 s</button><button data-s="60">+60 s</button><button data-s="300">+5 min</button>
+<button class="secondary" id="reset">Reset</button>
+</div>
+<div class="card">
+<h2>Status</h2>
+<p id="status">Loading…</p>
+<p>Views (added by later tickets): driver simulator (S4), contact inbox (S5), coordinator (S6).</p>
+</div>
+</main>
+<script>
+function show(s){document.getElementById('clock').textContent=s.label+': '+new Date(s.nowMs).toLocaleString('en-GB',{timeZone:'Asia/Kuala_Lumpur'})+' MYT · offset '+s.offsetSeconds+' s';}
+function load(){fetch('/api/health').then(r=>r.json()).then(h=>{show(h.clock);document.getElementById('status').textContent='Tables: '+h.tables.join(', ')+' · Nebius key: '+(h.nebiusConfigured?'set':'not set');});}
+document.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>fetch('/api/demo/clock/advance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seconds:Number(b.dataset.s)})}).then(r=>r.json()).then(show));
+document.getElementById('reset').onclick=()=>fetch('/api/demo/clock/reset',{method:'POST'}).then(r=>r.json()).then(show);
+load();setInterval(load,5000);
+</script>
+</body>
+</html>
