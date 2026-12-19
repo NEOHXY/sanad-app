@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanad · Drop-off desk</title>
+<link rel="stylesheet" href="/programs-assets/programs.css">
+</head>
+<body>
+<header>
+  <h1 data-t="dropoff">Drop-off desk</h1>
+  <span class="lang"><button data-lang="en">EN</button><button data-lang="bm">BM</button></span>
+</header>
+<main>
+  <div class="card">
+    <div class="note"><span data-t="acting_as"></span> (demo, until sign-in is built)</div>
+    <select id="actor">
+      <option value="">—</option>
+      <option value="kasih-member">Kasih Relief (demo) · member</option>
+      <option value="kasih-admin">Kasih Relief (demo) · admin</option>
+      <option value="surau-admin">Surau Taman Rimbun (demo) · admin</option>
+      <option value="rimbun-admin">Taman Rimbun residents (demo) · admin</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="row"><button class="pill primary" id="scanBtn" data-t="scan"></button></div>
+    <video id="cam" playsinline hidden></video>
+    <div class="note" data-t="paste"></div>
+    <div class="row"><input type="text" id="code" placeholder="SANAD1:SND-…"><button class="pill" id="check" data-t="check"></button></div>
+    <div class="err" id="err"></div>
+  </div>
+  <div class="card" id="out" hidden></div>
+</main>
+<script src="/programs-assets/common.js"></script>
+<script>
+const { t, err, rm, when, esc, api } = SANAD;
+const sel = document.getElementById('actor');
+sel.value = localStorage.getItem('sanad.demoActor') || '';
+sel.onchange = () => localStorage.setItem('sanad.demoActor', sel.value);
+let last = null, lastMsg = '';
+
+async function scan(code) {
+  document.getElementById('err').textContent = '';
+  try {
+    const r = await api('/api/dropoff/scan', { method: 'POST', body: { code: code.trim() } });
+    last = r.receipt; lastMsg = r.already ? t('already') : t('ok_received');
+    show();
+  } catch (x) { document.getElementById('err').textContent = err(x.message); }
+}
+
+function show() {
+  const o = document.getElementById('out');
+  if (!last) return;
+  o.hidden = false;
+  const what = last.item ? `${last.item.qty} × ${esc(last.item.unit)} · ${esc(last.item.label[SANAD.lang()])}` : rm(last.amount_sen);
+  o.innerHTML = `<p class="ok">${esc(lastMsg)}</p><div class="pid">${esc(last.id)}</div>
+    <h2>${esc(last.program.title)}</h2><p><b>${what}</b></p>
+    <ul class="steps">
+      <li class="done">${t('st_pledged')}<time>${when(last.steps.pledged)}</time></li>
+      <li class="${last.steps.received ? 'done' : ''}">${t('st_received')}<time>${when(last.steps.received)}</time></li>
+      <li class="${last.steps.given ? 'done' : ''}">${t('st_given')}<time>${when(last.steps.given)}</time></li>
+    </ul>
+    ${last.status === 'received' ? `<input type="text" id="gnote" placeholder="${t('note')}"><button class="pill teal" id="give">${t('mark_given')}</button>` : ''}
+    <div class="err" id="gerr"></div>`;
+  const b = document.getElementById('give');
+  if (b) b.onclick = async () => {
+    try {
+      const r = await api(`/api/dropoff/pledges/${encodeURIComponent(last.id)}/given`, { method: 'POST', body: { note: document.getElementById('gnote').value } });
+      last = r.receipt; lastMsg = t('st_given'); show();
+    } catch (x) { document.getElementById('gerr').textContent = err(x.message); }
+  };
+}
+
+document.getElementById('check').onclick = () => scan(document.getElementById('code').value);
+
+// Camera scan where the browser has BarcodeDetector (Chrome on Android). Otherwise paste the code.
+document.getElementById('scanBtn').onclick = async () => {
+  if (!('BarcodeDetector' in window)) { document.getElementById('err').textContent = t('paste'); return; }
+  const v = document.getElementById('cam');
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  v.srcObject = stream; v.hidden = false; await v.play();
+  const det = new BarcodeDetector({ formats: ['qr_code'] });
+  const tick = async () => {
+    const codes = await det.detect(v).catch(() => []);
+    if (codes.length) { stream.getTracks().forEach(tr => tr.stop()); v.hidden = true; scan(codes[0].rawValue); return; }
+    requestAnimationFrame(tick);
+  };
+  tick();
+};
+SANAD.onLang(show);
+</script>
+</body>
+</html>

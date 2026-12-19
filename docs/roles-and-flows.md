@@ -75,7 +75,7 @@ We have credits for all three, and the video must show how each is used. Claim o
 - **Kiro:**
   - One ticket is one Kiro spec: requirements, then design, then tasks.
   - Today's spec is final.md Appendix A, at `.kiro/specs/crash-sos/requirements.md`. Kiro generates `design.md` and `tasks.md` before coding.
-  - Add a hook that runs the tests after Kiro's agent edits code. Commit `.kiro/`.
+  - Generate the steering docs, and add a hook that runs the tests after Kiro's agent edits code (S1). Commit `.kiro/`.
 - **Nebius:**
   - Token Factory, OpenAI-compatible, at `https://api.tokenfactory.nebius.com/v1/`.
   - Today: S7 rewrites alerts in English and Malay from the facts, with the template as fallback. Later: T3.
@@ -98,8 +98,10 @@ Everything for today comes from final.md Appendix A (the Kiro spec). Build it fr
   - The config table from the spec, with its defaults.
   - A demo clock endpoint, labelled "Simulated time" in every view.
   - The Nebius key read from an environment variable that's git-ignored.
-- **Done when:** the server starts, the tables exist, the demo clock moves, and `.kiro/specs/crash-sos/` is on GitHub.
-- **Spec:** configuration, Req 4.3.
+  - Kiro steering: run "Generate Steering Docs" and commit `.kiro/steering/` (product, tech, structure).
+  - Kiro hook: add a hook in `.kiro/hooks/` that runs the server tests after Kiro's agent edits code.
+- **Done when:** the server starts, the tables exist, the demo clock moves, and the spec, the steering docs and the test hook in `.kiro/` are on GitHub.
+- **Spec:** configuration, Req 4.3. Plan: "Tools we must use".
 
 ### S2 · Trips, heartbeats and the impact event (API) · Today · Neoh
 - **What:** the endpoints the driver client calls.
@@ -180,8 +182,12 @@ Everything for today comes from final.md Appendix A (the Kiro spec). Build it fr
   - README: what ran live, what's simulated, what's roadmap, and the hard limit (no alert if the phone dies before any abnormal reading reaches the server).
   - Run the starred demo tests and record them.
   - A 2 to 3 minute video that names the tools and says what's live and what's prototype.
+  - Sponsor evidence. Claim only what we really used:
+    - **Kiro:** `.kiro/` (spec, design, tasks, steering, hook) committed, and Kiro shown in the video.
+    - **Nebius:** one real model output and one template fallback in the logs; the key stays on the server.
+    - **Mobbin:** whoever is free first saves 2 or 3 reference flows for the screens built today (countdown prompt, family inbox, coordinator view) to the team collection, and pastes the links into #4, #5 and #6. Name them on the sponsor slide. If nobody used Mobbin, don't claim it.
   - Fill in the form and submit by 3:00 pm (hard deadline 3:30 pm).
-- **Done when:** the form is submitted and the video opens in a private window.
+- **Done when:** the sponsor evidence above is in the repo or the video, and the form is submitted and the video opens in a private window.
 
 ## Backlog after the hackathon (one item = one issue ticket)
 

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANAD · Family inbox</title>
+<link rel="stylesheet" href="/incidents-assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="/incidents-assets/common.css">
+<script src="/incidents-assets/leaflet/leaflet.js"></script>
+<script src="/incidents-assets/common.js"></script>
+</head>
+<body>
+<header>
+  <h1>SANAD · Family inbox</h1>
+  <span class="sim" style="display:none">Simulated time</span>
+  <span class="lang"><button data-l="en" onclick="SANAD.setLang('en')">EN</button><button data-l="bm" onclick="SANAD.setLang('bm')">BM</button></span>
+</header>
+<main id="root"></main>
+<script>
+const { t, esc } = SANAD;
+const ACTOR = new URLSearchParams(location.search).get('as') || 'Mum (demo)';
+const STEPS = ['acknowledged', 'checking', 'mosque_updated'];
+const STEP_LABEL = { acknowledged: 'ack', checking: 'checking', mosque_updated: 'mosque' };
+let errors = {};
+
+function statusTags(inc) {
+  const tags = [`<span class="tag ${inc.kind}">${t(inc.kind)}</span>`];
+  if (inc.coordinator.status === 'resolved') tags.push(`<span class="tag grey">${t('st_resolved')}</span>`);
+  if (inc.contact.status === 'safe') tags.push(`<span class="tag safe">${t('safe')}</span>`);
+  if (inc.contact.status === 'assistance_required') tags.push(`<span class="tag manual">${t('assist')}</span>`);
+  if (inc.backup.notified_at) tags.push(`<span class="tag grey">${t('backup_sent')}</span>`);
+  return tags.join('');
+}
+
+function actions(inc) {
+  if (inc.coordinator.status === 'resolved') return '';
+  const cur = inc.contact.status;
+  const idx = cur ? ['acknowledged', 'checking', 'mosque_updated', 'safe', 'assistance_required'].indexOf(cur) : -1;
+  const final = cur === 'safe' || cur === 'assistance_required';
+  const bars = STEPS.map((s, i) => `<span class="${idx >= i ? 'done' : ''}"></span>`).join('') + `<span class="${final ? 'done' : ''}"></span>`;
+  const next = STEPS[idx + 1];
+  return `
+    <div class="steps">${bars}</div>
+    <div class="row">
+      ${next && !final ? `<button class="pill primary" onclick="act('${inc.id}','${next}')">${t(STEP_LABEL[next])}</button>` : ''}
+      ${!final ? `<button class="pill teal" ${idx < 0 ? 'disabled' : ''} onclick="act('${inc.id}','safe')">${t('safe')}</button>
+      <button class="pill" ${idx < 0 ? 'disabled' : ''} onclick="act('${inc.id}','assistance_required')">${t('assist')}</button>` : ''}
+    </div>
+    <div class="err">${esc(errors[inc.id] || '')}</div>`;
+}
+
+// UI 1.11, 1.12: the family sees the volunteer's progress, and how the case was closed.
+function outcome(inc) {
+  const c = inc.coordinator;
+  const rows = [];
+  if (c.volunteer) rows.push(`<dt>${t('volunteer')}</dt><dd>${esc(c.volunteer)}${c.task && c.status !== 'resolved' ? ' · ' + t('t_' + c.task.status) : ''}</dd>`);
+  if (c.status === 'resolved') {
+    if (c.outcome) rows.push(`<dt>${t('outcome')}</dt><dd><b>${t('o_' + c.outcome)}</b></dd>`);
+    if (inc.safety_confirmed_by) rows.push(`<dt>${t('confirmed_by')}</dt><dd>${esc(inc.safety_confirmed_by)}</dd>`);
+    rows.push(`<dt>${t('closed_by_mosque')}</dt><dd>${esc(c.note || '')}</dd>`);
+  }
+  return rows.length ? `<dl class="facts">${rows.join('')}</dl>` : '';
+}
+
+function card(inc) {
+  const text = SANAD.getLang() === 'bm' ? inc.text.bm : inc.text.en;
+  return `<section class="card">
+    ${statusTags(inc)}
+    <h2>${esc(inc.facts.driver_name)}</h2>
+    <p class="msg">${esc(text)}</p>
+    <dl class="facts">
+      <dt>${t('reason')}</dt><dd>${inc.reasons.map(esc).join('<br>')}</dd>
+      <dt>${t('last_update')}</dt><dd>${esc(inc.facts.last_update_myt || '—')}</dd>
+    </dl>
+    ${outcome(inc)}
+    ${inc.correction_sent_at ? `<p class="tag safe">${t('correction')}</p>` : ''}
+    ${inc.trip_ended_at ? `<p class="note">${t('trip_ended')}</p>` : ''}
+    ${SANAD.locationBlock(inc)}
+    ${actions(inc)}
+    <details><summary class="note">${t('timeline')} · ${t(inc.text.source)}</summary>${SANAD.timeline(inc.timeline)}</details>
+    <p class="note">${esc(inc.id)}</p>
+  </section>`;
+}
+
+function render(data) {
+  SANAD.header('inbox', data.simulated);
+  const root = document.getElementById('root');
+  root.innerHTML = data.incidents.length ? data.incidents.map(card).join('') : `<div class="empty">${t('empty_inbox')}</div>`;
+  data.incidents.forEach(SANAD.afterRender);
+}
+
+async function act(id, status) {
+  errors[id] = '';
+  try { await SANAD.api(`/api/inbox/incidents/${encodeURIComponent(id)}/status`, { status, actor: ACTOR }); }
+  catch (e) { errors[id] = e.message; }
+  poller.refresh();
+}
+
+const poller = SANAD.poll('/api/inbox/incidents', render);
+</script>
+</body>
+</html>

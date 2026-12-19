@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanad · Programs</title>
+<link rel="stylesheet" href="/programs-assets/programs.css">
+</head>
+<body>
+<header>
+  <h1 data-t="programs">Programs</h1>
+  <span class="live" id="live"></span>
+  <span class="lang"><button data-lang="en">EN</button><button data-lang="bm">BM</button></span>
+</header>
+<main>
+  <div class="tabs">
+    <button class="fundraising" data-kind="fundraising" data-t="fundraising"></button>
+    <button class="volunteering" data-kind="volunteering" data-t="volunteering"></button>
+    <button class="charity" data-kind="charity" data-t="charity"></button>
+  </div>
+  <div id="list"></div>
+</main>
+<script src="/programs-assets/common.js"></script>
+<script>
+const ICON = { rice: '🍚', oil: '🫗', blanket: '🛏️', hygiene_kit: '🧼', water: '💧', cash: '💵' };
+const { t, err, rm, when, esc, api } = SANAD;
+let kind = 'fundraising', programs = new Map(), open = null, pick = {};
+const joinedKey = 'sanad.joined';
+const deviceId = localStorage.getItem('sanad.device') || (localStorage.setItem('sanad.device', crypto.randomUUID()), localStorage.getItem('sanad.device'));
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { kind = b.dataset.kind; open = null; render(); });
+
+async function load() {
+  const { programs: list } = await api('/api/programs');
+  programs = new Map(list.map(p => [p.id, p]));
+  render();
+}
+
+function orgLine(o) {
+  return `<div class="org">${esc(o.name)} ${o.verified ? `<span class="badge v">✓ ${t('verified')}</span>` : o.type !== 'ngo' ? `<span class="badge c">${t('community')}</span>` : ''}</div>`;
+}
+
+function bar(ratio) { return `<div class="bar"><span style="width:${Math.round((ratio || 0) * 100)}%"></span></div>`; }
+
+function card(p) {
+  const T = p.totals;
+  let body = '';
+  if (p.kind === 'fundraising' && T.goal_sen) {
+    body += bar(T.money_progress) + `<div class="nums"><span><b>${rm(T.raised_sen)}</b> ${t('raised')}</span><span>${t('goal')} ${rm(T.goal_sen)}</span></div>`;
+  }
+  if (T.items.length) {
+    body += T.items.map(i => `<div class="meta">${ICON[i.key] || ''} ${esc(i.label[SANAD.lang()])}: <b>${i.pledged}</b> / ${i.needed} ${esc(i.unit)} · ${i.still_needed} ${t('still_needed')}</div>` + bar(i.pledged / i.needed)).join('');
+  }
+  if (p.kind === 'volunteering') {
+    body += bar(T.volunteers_progress) + `<div class="nums"><span><b>${T.volunteers_joined}</b> / ${T.volunteers_needed} ${t('people')}</span></div>`;
+  }
+  const facts = [
+    p.place && `${t('place')}: ${esc(p.place)}`,
+    p.starts_at && `${t('when')}: ${when(p.starts_at)}`,
+    p.theme && `${t('theme')}: ${esc(p.theme)}`,
+    p.purpose && `${t('for_what')}: ${esc(p.purpose)}`,
+  ].filter(Boolean).map(f => `<div class="meta">${f}</div>`).join('');
+
+  let action = '';
+  if (p.kind === 'volunteering') {
+    const joined = JSON.parse(localStorage.getItem(joinedKey) || '[]').includes(p.id);
+    action = joined ? `<p class="ok">${t('joined')}</p>` : `<button class="pill teal" onclick="join('${p.id}')">${t('join')}</button>`;
+  } else if (T.items.length || p.accepts_cash) {
+    action = open === p.id ? giveForm(p) : `<button class="pill primary" onclick="openGive('${p.id}')">${t('give')} →</button>`;
+  }
+  return `<div class="card ${p.kind}" id="c-${p.id}">
+    ${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="">` : ''}
+    ${orgLine(p.organiser)}<h2>${esc(p.title)}</h2>
+    ${p.summary ? `<div class="meta">${esc(p.summary)}</div>` : ''}${facts}${body}
+    <div class="row">${action}</div><div class="err" id="e-${p.id}"></div></div>`;
+}
+
+function giveForm(p) {
+  const items = p.totals.items;
+  const sel = pick.key || (items.find(i => i.still_needed > 0) || {}).key || (p.accepts_cash ? 'cash' : null);
+  pick.key = sel;
+  const circles = items.map(i => `<button class="${sel === i.key ? 'on' : ''}" ${i.still_needed ? '' : 'disabled'} onclick="choose('${i.key}')">
+      <i>${ICON[i.key] || '•'}</i>${esc(i.label[SANAD.lang()])}<small>${i.still_needed} ${t('still_needed')}</small></button>`).join('')
+    + (p.accepts_cash ? `<button class="${sel === 'cash' ? 'on' : ''}" onclick="choose('cash')"><i>${ICON.cash}</i>${t('cash')}</button>` : '');
+  let input = '';
+  if (sel === 'cash') {
+    input = `<input type="number" id="amt" min="1" step="0.01" placeholder="${t('amount')}" value="${pick.amt || ''}" oninput="pick.amt=this.value">
+      <div class="sim">${t('simulated')}</div>`;
+  } else if (sel) {
+    const it = items.find(i => i.key === sel);
+    const q = Math.min(pick.qty || 1, it.still_needed);
+    input = `<div class="nums"><span><b id="qv">${q}</b> ${esc(it.unit)}</span><span>${it.still_needed} ${t('still_needed')}</span></div>
+      <input type="range" id="qty" min="1" max="${it.still_needed}" value="${q}" oninput="pick.qty=+this.value;document.getElementById('qv').textContent=this.value">`;
+  } else return `<p class="note">${t('all_full')}</p>`;
+  return `<div style="width:100%"><div class="circles">${circles}</div><p class="note">${t('cash_hint')}</p>${input}
+    <input type="text" id="gname" placeholder="${t('your_name')}" value="${esc(pick.name || '')}" oninput="pick.name=this.value">
+    <button class="pill primary" onclick="give('${p.id}')">${t('pledge')} →</button></div>`;
+}
+
+function render() {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
+  const list = [...programs.values()].filter(p => p.kind === kind);
+  document.getElementById('list').innerHTML = list.length ? list.map(card).join('')
+    : `<div class="empty">${t('empty')}<br><br><button class="pill" onclick="seed()">${t('seed')}</button></div>`;
+}
+
+function openGive(id) { open = id; pick = {}; render(); }
+function choose(k) { pick.key = k; pick.qty = 1; render(); }
+async function seed() { await api('/api/demo/programs/seed', { method: 'POST', body: {} }); load(); }
+
+async function give(id) {
+  const e = document.getElementById('e-' + id);
+  const body = pick.key === 'cash'
+    ? { kind: 'cash', amount_rm: pick.amt, giver_name: pick.name }
+    : { kind: 'item', item_key: pick.key, qty: pick.qty || 1, giver_name: pick.name };
+  try {
+    const r = await api(`/api/programs/${id}/pledges`, { method: 'POST', body });
+    const mine = JSON.parse(localStorage.getItem('sanad.receipts') || '[]');
+    mine.unshift({ id: r.receipt.id, t: r.token });
+    localStorage.setItem('sanad.receipts', JSON.stringify(mine.slice(0, 50)));
+    location.href = r.receipt_url;
+  } catch (x) { e.textContent = err(x.message) + (x.body && x.body.still_needed != null ? ` (${x.body.still_needed})` : ''); }
+}
+
+async function join(id) {
+  try {
+    await api(`/api/programs/${id}/join`, { method: 'POST', body: { device_id: deviceId } });
+    const j = JSON.parse(localStorage.getItem(joinedKey) || '[]'); j.push(id); localStorage.setItem(joinedKey, JSON.stringify(j));
+    render();
+  } catch (x) { document.getElementById('e-' + id).textContent = err(x.message); }
+}
+
+// Live: every pledge, scan or sign-up on any phone updates this list.
+function stream() {
+  const es = new EventSource('/api/programs/stream');
+  es.onopen = () => { document.getElementById('live').textContent = '● ' + t('live'); };
+  es.onerror = () => { document.getElementById('live').textContent = ''; };
+  es.addEventListener('program', ev => {
+    const p = JSON.parse(ev.data);
+    programs.set(p.id, p);
+    // Keep the open give form as it is, but refresh its numbers.
+    render();
+  });
+}
+
+SANAD.onLang(render);
+load().then(stream);
+</script>
+</body>
+</html>

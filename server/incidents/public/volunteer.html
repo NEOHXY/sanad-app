@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANAD · Volunteer</title>
+<link rel="stylesheet" href="/incidents-assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="/incidents-assets/common.css">
+<script src="/incidents-assets/leaflet/leaflet.js"></script>
+<script src="/incidents-assets/common.js"></script>
+<style>
+  .safety{background:var(--red-l);color:var(--red);border-radius:14px;padding:12px 14px;font-weight:bold;margin:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .safety a{background:var(--red);color:#fff;border-radius:999px;padding:8px 14px;text-decoration:none;white-space:nowrap}
+  .steps span.done{background:var(--teal)}
+  .steps span{background:var(--mint)}
+  select{font:inherit;padding:10px 14px;border-radius:999px;border:1px solid #ccc;background:#fff}
+  h3{font-size:15px;margin:16px 0 6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>SANAD · Volunteer</h1>
+  <span class="sim" style="display:none">Simulated time</span>
+  <span class="lang"><button data-l="en" onclick="SANAD.setLang('en')">EN</button><button data-l="bm" onclick="SANAD.setLang('bm')">BM</button></span>
+</header>
+<main id="root"></main>
+<script>
+const { t, esc } = SANAD;
+// Until T1 adds sign-in, ?as= picks the demo volunteer.
+const ME = new URLSearchParams(location.search).get('as') || 'v-imran';
+const STEPS = ['assigned', 'on_way', 'arrived', 'reported'];
+const NEXT = { assigned: 'on_way', on_way: 'arrived', arrived: 'reported' };
+let errors = {};
+
+function progress(task) {
+  const idx = STEPS.indexOf(task.status);
+  return `<div class="steps">${STEPS.slice(1).map((s, i) => `<span class="${idx > i ? 'done' : ''}"></span>`).join('')}</div>`;
+}
+
+function stepActions(i) {
+  const task = i.task;
+  if (i.status === 'resolved') return `<p class="tag safe">${t('task_closed')}</p>`;
+  const next = NEXT[task.status];
+  if (!next) return '';
+  if (next === 'reported') {
+    return `<h3>${t('found')}</h3>
+      <div class="row"><select id="found-${esc(i.id)}"><option value="">—</option>
+        ${['safe', 'needs_help', 'not_found'].map(f => `<option value="${f}">${t('f_' + f)}</option>`).join('')}</select></div>
+      <textarea id="note-${esc(i.id)}" placeholder="${t('note')}"></textarea>
+      <div class="row"><button class="pill teal" onclick="report('${esc(i.id)}')">${t('report')}</button></div>`;
+  }
+  return `<div class="row"><button class="pill teal" onclick="step('${esc(i.id)}','${next}')">${t(next)}</button></div>`;
+}
+
+function card(i) {
+  const f = i.last_fix;
+  const task = i.task;
+  return `<section class="card">
+    <span class="tag ${i.kind}">${t(i.kind)}</span>
+    <span class="tag ${i.status === 'resolved' ? 'grey' : 'safe'}">${i.status === 'resolved' ? t('st_resolved') : t('t_' + task.status)}</span>
+    ${task.dangerous ? `<span class="tag manual">${t('dangerous')}</span>` : ''}
+    <h2>${t('task')}</h2>
+    <div class="safety"><span>${t('safety_first')}</span><a href="tel:999">${t('call999')}</a></div>
+    <dl class="facts"><dt>${t('reason')}</dt><dd>${i.reasons.map(esc).join('<br>')}</dd></dl>
+    ${SANAD.locationBlock(i, { directions: false })}
+    ${f && i.status !== 'resolved' ? `<div class="row"><button class="pill primary" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}','_blank')">${t('navigate')}</button></div>` : ''}
+    ${progress(task)}
+    ${stepActions(i)}
+    ${task.report ? `<p class="note">${t('t_reported')}: ${t('f_' + task.report.found)} · ${esc(task.report.note)}</p>` : ''}
+    <div class="err">${esc(errors[i.id] || '')}</div>
+    <details><summary class="note">${t('timeline')}</summary>${SANAD.timeline(i.timeline)}</details>
+    <p class="note">${esc(i.id)}</p>
+  </section>`;
+}
+
+function render(data) {
+  SANAD.header('volunteer', data.simulated);
+  const v = data.volunteer;
+  const who = `<p class="note">${t('you_are')} ${esc(v.name)} · ${v.skills.map(s => t('sk_' + s)).join(', ')} · ${t(v.rescue_trained ? 'trained' : 'untrained')}</p>`;
+  const root = document.getElementById('root');
+  root.innerHTML = who + (data.incidents.length ? data.incidents.map(card).join('') : `<div class="empty">${t('empty_tasks')}</div>`);
+  data.incidents.forEach(SANAD.afterRender);
+}
+
+async function step(id, s, extra = {}) {
+  errors[id] = '';
+  try { await SANAD.api(`/api/volunteer/tasks/${encodeURIComponent(id)}/step`, { step: s, volunteer_id: ME, ...extra }); }
+  catch (e) { errors[id] = e.message; }
+  poller.refresh();
+}
+function report(id) {
+  step(id, 'reported', { found: document.getElementById('found-' + id).value, note: document.getElementById('note-' + id).value });
+}
+
+const poller = SANAD.poll('/api/volunteer/tasks?as=' + encodeURIComponent(ME), render);
+</script>
+</body>
+</html>

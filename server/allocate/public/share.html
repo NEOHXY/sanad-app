@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanad · Share</title><link rel="stylesheet" href="/allocate-assets/common.css"></head>
+<body>
+<header><h1>Sanad</h1><span class="tag demo" id="demo"></span><div class="lang" id="lang"></div></header>
+<main><section class="card" id="card"></section><p class="note">Stub for T16: the card reads the numbers from the server when it opens.</p></main>
+<script src="/allocate-assets/common.js"></script>
+<script>
+const { t, item, esc, api } = SANAD;
+let p = null;
+function draw() {
+  document.getElementById('demo').textContent = t('demo');
+  if (!p) return;
+  const pct = Math.min(100, Math.round(100 * p.given_qty / p.goal_qty));
+  document.getElementById('card').innerHTML = `<h2>${esc(item(p.item))}${p.area ? ' · ' + esc(p.area) : ''}</h2>
+    <div class="note">${t('by')} ${esc(p.org)}</div><div class="bar"><span style="width:${pct}%"></span></div>
+    <div><b>${p.still_needed}</b> ${t('still')} (${p.given_qty} ${t('of')} ${p.goal_qty})</div>
+    <div class="row"><a class="pill" href="/give">${t('give')}</a></div>`;
+}
+(async () => {
+  SANAD.mountLang(document.getElementById('lang')); SANAD.onLang(draw);
+  const id = location.pathname.split('/').pop();
+  try { p = (await api('/api/give/programs/' + encodeURIComponent(id))).program; } catch (e) { document.getElementById('card').textContent = e.message; }
+  draw();
+})();
+</script></body></html>

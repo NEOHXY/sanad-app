@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanad · Receipt</title>
+<link rel="stylesheet" href="/programs-assets/programs.css">
+</head>
+<body>
+<header>
+  <h1 data-t="receipt">Receipt</h1>
+  <span class="lang"><button data-lang="en">EN</button><button data-lang="bm">BM</button></span>
+</header>
+<main>
+  <div class="card" id="r"></div>
+  <p><a href="/programs" data-t="programs">Programs</a></p>
+</main>
+<script src="/programs-assets/common.js"></script>
+<script>
+const { t, err, rm, when, esc, api } = SANAD;
+const q = new URLSearchParams(location.search);
+const id = q.get('id'), tok = q.get('t');
+let rec = null;
+
+function render() {
+  const el = document.getElementById('r');
+  if (!rec) return;
+  if (rec.error) { el.innerHTML = `<p class="err">${err(rec.error)}</p>`; return; }
+  const what = rec.item ? `${rec.item.qty} × ${esc(rec.item.unit)} · ${esc(rec.item.label[SANAD.lang()])}` : rm(rec.amount_sen);
+  const s = rec.steps;
+  const step = (k, at, by) => `<li class="${at ? 'done' : ''}">${t('st_' + k)}${by ? ` · ${esc(by)}` : ''}<time>${when(at)}</time></li>`;
+  el.innerHTML = `
+    <div class="sim">${t('sim_receipt')}</div>
+    <h2>${esc(rec.program.title)}</h2>
+    <div class="org">${esc(rec.program.organiser)}</div>
+    <p><b>${what}</b></p>
+    ${rec.status === 'pledged' ? `<img class="qr" src="/api/receipts/${encodeURIComponent(rec.id)}/qr.svg?t=${encodeURIComponent(tok)}" alt="QR"><p class="note" style="text-align:center">${t('show_qr')}</p>` : ''}
+    <div class="note" style="text-align:center">${t('pledge_id')}</div>
+    <div class="pid">${esc(rec.id)}</div>
+    <ul class="steps">${step('pledged', s.pledged)}${step('received', s.received, s.received_by)}${step('given', s.given, s.given_note)}</ul>
+    ${rec.kind === 'cash' ? `<p class="note">${t('simulated')}</p>` : ''}`;
+}
+
+async function load() {
+  try { rec = (await api(`/api/receipts/${encodeURIComponent(id)}?t=${encodeURIComponent(tok)}`)).receipt; }
+  catch (x) { rec = { error: x.message }; }
+  render();
+}
+SANAD.onLang(render);
+load();
+// The status moves when the organisation scans it. Refresh while the page is open.
+setInterval(() => { if (rec && !rec.error && rec.status !== 'given') load(); }, 4000);
+</script>
+</body>
+</html>

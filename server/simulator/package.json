@@ -1,0 +1,12 @@
+{
+  "name": "sanad-simulator",
+  "private": true,
+  "description": "S4 web driver simulator for Crash SOS (static page) and an in-memory stub of the trips API for tests",
+  "scripts": {
+    "stub": "node test/stub-server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

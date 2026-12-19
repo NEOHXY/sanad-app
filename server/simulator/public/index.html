@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANAD · Driver Simulator</title>
+<link rel="stylesheet" href="simulator.css">
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">SANAD · Driver</h1>
+  <span class="simlabel" data-i18n="simulator">Simulator</span>
+  <span class="lang"><button type="button" data-l="en">EN</button><button type="button" data-l="bm">BM</button></span>
+</header>
+
+<main>
+  <section id="status" class="card status">
+    <div class="status-row"><span class="dot"></span><strong id="statusText"></strong></div>
+    <p id="statusNote" class="note"></p>
+    <div class="row">
+      <button type="button" id="retryBtn" class="pill" data-i18n="retry" hidden>Retry</button>
+      <button type="button" id="newTripBtn" class="pill" data-i18n="new_trip" hidden>New trip</button>
+    </div>
+  </section>
+
+  <section id="startCard" class="card">
+    <h2 data-i18n="start_title">Start a monitored trip</h2>
+    <label class="field"><span data-i18n="driver">Driver</span><input id="fDriver" type="text"></label>
+    <label class="field"><span data-i18n="contact">Trusted contact</span><input id="fContact" type="text"></label>
+    <label class="field"><span data-i18n="backup">Backup contact</span><input id="fBackup" type="text"></label>
+    <label class="check"><input id="fConsent" type="checkbox" checked><span data-i18n="consent">Share with the mosque team in an emergency</span></label>
+    <p class="note" data-i18n="fictional">Fictional demo names</p>
+    <button type="button" id="startBtn" class="pill primary wide"><span data-i18n="start">Start trip</span><i class="arrow">→</i></button>
+  </section>
+
+  <section id="tripCard" class="card" hidden>
+    <div class="ctl">
+      <div class="ctl-head"><span data-i18n="speed">Speed</span><b><span id="speedVal"></span> km/h</b><em class="simtag" data-i18n="simulated">Simulated</em></div>
+      <input id="speed" type="range" min="0" max="120" step="1">
+    </div>
+    <div class="ctl">
+      <div class="ctl-head"><span data-i18n="battery">Battery</span><b><span id="batteryVal"></span>%</b><em class="simtag" data-i18n="simulated">Simulated</em></div>
+      <input id="battery" type="range" min="1" max="100" step="1">
+    </div>
+    <div class="ctl">
+      <div class="ctl-head"><span data-i18n="signal">Signal</span><em class="simtag" data-i18n="simulated">Simulated</em></div>
+      <div class="seg" id="signal">
+        <button type="button" data-v="good" data-i18n="sig_good">Good</button>
+        <button type="button" data-v="weak" data-i18n="sig_weak">Weak</button>
+        <button type="button" data-v="none" data-i18n="sig_none">None</button>
+        <button type="button" data-v="" data-i18n="sig_null">Unavailable</button>
+      </div>
+    </div>
+    <dl class="facts">
+      <dt data-i18n="location">Location</dt><dd><span id="locVal"></span> <em class="simtag" data-i18n="simulated_route">Simulated · demo route</em></dd>
+      <dt data-i18n="heading">Heading</dt><dd><span id="headVal"></span>° <em class="simtag" data-i18n="simulated">Simulated</em></dd>
+      <dt data-i18n="peak">Peak g</dt><dd><span id="gVal"></span> <em class="simtag" data-i18n="simulated">Simulated</em></dd>
+      <dt data-i18n="heartbeat">Heartbeat</dt><dd id="hbVal"></dd>
+    </dl>
+    <div class="actions">
+      <button type="button" id="impactBtn" class="pill" data-i18n="impact">Simulate impact</button>
+      <button type="button" id="slowBtn" class="pill" data-i18n="slowdown">Abrupt slowdown</button>
+      <button type="button" id="closeBtn" class="pill" data-i18n="close_app">Stop sending (close app)</button>
+      <button type="button" id="endBtn" class="pill" data-i18n="end">End Trip</button>
+    </div>
+    <p id="tripMsg" class="msg" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h3 data-i18n="requests">Requests</h3>
+    <p class="note mono" id="apiBase"></p>
+    <ol id="log" class="log"></ol>
+  </section>
+</main>
+
+<div id="prompt" class="overlay" hidden>
+  <div class="sheet" role="alertdialog" aria-labelledby="promptTitle">
+    <h2 id="promptTitle" data-i18n="prompt_title">Possible impact</h2>
+    <div id="count" class="count">30</div>
+    <p id="promptQ" class="q" data-i18n="prompt_q">Are you OK?</p>
+    <div id="promptBtns" class="row center">
+      <button type="button" id="safeBtn" class="pill teal big" data-i18n="im_safe">I'm safe</button>
+      <button type="button" id="helpBtn" class="pill outline big" data-i18n="get_help">Get help now</button>
+    </div>
+    <p id="promptState" class="pstate" aria-live="assertive"></p>
+    <p id="uploadState" class="note"></p>
+    <div class="row center">
+      <button type="button" id="helpRetryBtn" class="pill" data-i18n="retry" hidden>Retry</button>
+      <button type="button" id="promptDone" class="pill" data-i18n="done" hidden>Close</button>
+    </div>
+  </div>
+</div>
+
+<footer class="sosbar">
+  <button type="button" id="sosBtn" class="sos">SOS</button>
+  <div>
+    <p id="sosStatus" class="sosstatus" aria-live="assertive"></p>
+    <p class="note" data-i18n="sos_note">Demo · alerts your contact and mosque team, not emergency services</p>
+  </div>
+</footer>
+
+<script src="logic.js"></script>
+<script src="simulator.js"></script>
+</body>
+</html>

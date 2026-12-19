@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanad · Give</title><link rel="stylesheet" href="/allocate-assets/common.css"></head>
+<body>
+<header><h1 id="title"></h1><span class="tag demo" id="demo"></span><div class="lang" id="lang"></div></header>
+<main><section class="card"><h2 id="h"></h2><div id="list"></div></section></main>
+<script src="/allocate-assets/common.js"></script>
+<script>
+const { t, item, esc, api } = SANAD;
+const $ = id => document.getElementById(id);
+let programs = [];
+function draw() {
+  $('title').textContent = t('give'); $('demo').textContent = t('demo'); $('h').textContent = t('programs');
+  $('list').innerHTML = programs.length ? programs.map(p => {
+    const pct = Math.min(100, Math.round(100 * p.given_qty / p.goal_qty));
+    return `<div class="line"><b>${esc(item(p.item))}</b>${p.area ? ' · ' + esc(p.area) : ''}
+      <div class="note">${t('by')} ${esc(p.org)}</div>
+      <div class="bar"><span style="width:${pct}%"></span></div>
+      <div>${p.still_needed} ${t('still')} (${p.given_qty} ${t('of')} ${p.goal_qty})</div>
+      <div class="row"><a href="${esc(p.share_url)}">${t('share')}</a></div></div>`;
+  }).join('') : `<div class="empty">${t('no_programs')}</div>`;
+}
+async function load() { programs = (await api('/api/give/programs')).programs; draw(); }
+SANAD.mountLang($('lang')); SANAD.onLang(draw); load(); setInterval(load, 5000);
+</script></body></html>

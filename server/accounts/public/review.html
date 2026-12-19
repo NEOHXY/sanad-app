@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review organisations (demo)</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; background: #fafafa; color: #222; }
+  header { padding: 14px 18px; border-bottom: 1px solid #e5e5e5; background: #fff; }
+  header b { font-weight: 600; }
+  .demo { color: #a15c00; font-size: 13px; margin-left: 6px; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .muted { color: #777; font-size: 13px; }
+  input, textarea, button { font: inherit; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #ddd; border-radius: 8px; margin: 4px 0 8px; }
+  button { padding: 8px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+  button.primary { background: #1f6f5c; color: #fff; border-color: #1f6f5c; }
+  .row { display: flex; gap: 8px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #eee; }
+</style>
+</head>
+<body>
+<header><b>Review organisations</b><span class="demo">(demo)</span></header>
+<main>
+  <div id="signin" class="card">
+    <div class="muted">Demo reviewer. No real checks happen here.</div>
+    <input id="name" placeholder="Name" value="Reviewer (demo)">
+    <input id="phone" placeholder="Phone" value="0120000009">
+    <button class="primary" id="go">Sign in as reviewer</button>
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+let token = sessionStorage.getItem('reviewToken');
+const $ = id => document.getElementById(id);
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const STATUS = { under_review: 'Under review', needs_info: 'Needs more info' };
+
+$('go').onclick = async () => {
+  const r = await fetch('/api/auth/signin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: $('name').value, phone: $('phone').value }) });
+  const j = await r.json();
+  if (!r.ok) return alert(j.error);
+  token = j.token; sessionStorage.setItem('reviewToken', token);
+  await api('POST', '/api/demo/reviewer');
+  load();
+};
+
+async function load() {
+  if (!token) return;
+  $('signin').hidden = true;
+  let orgs;
+  try { orgs = (await api('GET', '/api/review/orgs')).orgs; }
+  catch (e) { sessionStorage.removeItem('reviewToken'); token = null; $('signin').hidden = false; return; }
+  $('list').innerHTML = orgs.length ? '' : '<div class="card muted">Nothing to review.</div>';
+  for (const o of orgs) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `<div class="row" style="justify-content:space-between"><b>${esc(o.name)}</b><span class="tag">${STATUS[o.status]}</span></div>
+      <div class="muted">${o.kind === 'ngo' ? 'NGO' : 'Mosque or surau'} · applied by ${esc(o.applied_by)}</div>
+      <div>Registration no.: <b>${esc(o.reg_no)}</b></div>
+      ${o.details ? `<div>${esc(o.details)}</div>` : ''}
+      ${o.review_note ? `<div class="muted">Last note: ${esc(o.review_note)}</div>` : ''}
+      ${o.status === 'under_review' ? `<textarea placeholder="What is missing? (for Needs more info)"></textarea>
+      <div class="row"><button class="primary" data-d="verified">Verify</button><button data-d="needs_info">Needs more info</button></div>` : ''}`;
+    el.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      try { await api('POST', '/api/review/orgs/' + o.id, { decision: b.dataset.d, note: el.querySelector('textarea').value }); load(); }
+      catch (e) { alert(e.message); }
+    });
+    $('list').appendChild(el);
+  }
+}
+load();
+setInterval(load, 5000);
+</script>
+</body>
+</html>

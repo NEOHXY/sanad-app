@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lembaga Zakat Negeri Contoh (demo)</title>
+<link rel="stylesheet" href="/zakat-assets/zakat.css">
+</head>
+<body>
+<header><h1>Lembaga Zakat Negeri Contoh (demo)</h1></header>
+<main>
+  <p class="banner">Demo stand-in for a state zakat body's own site. Nothing is paid here.<br>Halaman ganti demo untuk laman rasmi badan zakat negeri. Tiada bayaran di sini.</p>
+  <section class="card">
+    <h2 id="what"></h2>
+    <p>In the real app, this button opens the state zakat body's own site. Payment, asnaf applications and the nisab all come from that body, never from Sanad.</p>
+    <p>Dalam aplikasi sebenar, butang ini membuka laman rasmi badan zakat negeri. Bayaran, permohonan asnaf dan nisab semuanya daripada badan itu, bukan Sanad.</p>
+    <a class="pill" href="/zakat">Back to Sanad / Kembali ke Sanad</a>
+  </section>
+</main>
+<script>
+  const page = location.pathname.split('/')[4] || 'home';
+  document.getElementById('what').textContent = { pay: 'Pay Zakat · Bayar Zakat', asnaf: 'Apply as asnaf · Mohon sebagai asnaf', calculator: 'Calculator · Kalkulator' }[page] || 'Home · Laman utama';
+</script>
+</body>
+</html>
