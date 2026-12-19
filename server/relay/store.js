@@ -43,6 +43,13 @@ function parsePayload(raw, now) {
   return { sosId: p.id, tripId: p.t, at: p.at, fix, note };
 }
 
+// "12:58:00 MYT", with the date added when the SOS was made on an earlier MYT day.
+function mytTime(at, now) {
+  const day = (ms) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short', year: 'numeric' })
+    .format(new Date(ms));
+  return day(at) === day(now) ? fmtMyt(at) : `${day(at)}, ${fmtMyt(at)}`;
+}
+
 function cleanName(s) {
   const n = typeof s === 'string' ? s.trim().slice(0, 60) : '';
   return n || 'passer-by (demo)';
@@ -65,7 +72,7 @@ function relaySos(db, body, now) {
   if (duplicate) {
     incidents.addTimeline(db, r.incident_id, now, relayedBy, 'relay', 'relay_duplicate_ignored', p.sosId);
   } else {
-    const sentAt = fmtMyt(p.at);
+    const sentAt = mytTime(p.at, now);
     incidents.addTimeline(db, r.incident_id, now, relayedBy, 'relay', 'sos_arrived_by_relay',
       `SOS ${p.sosId} made offline at ${sentAt}, uploaded by ${relayedBy}` + (p.note ? `. Note: ${p.note}` : ''));
     if (p.fix) useFixIfNewer(db, r.incident_id, p.tripId, p.fix, now);

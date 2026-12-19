@@ -67,6 +67,14 @@ test('relay shows in the timeline, with who uploaded it, and the offline fix', a
   assert.equal(facts.last_fix.lat, 2.2741);
 });
 
+test('an SOS made on an earlier day shows its date in MYT', async (t) => {
+  const h = await start(); t.after(h.close);
+  const a = await h.post('/api/relay/sos', { payload: payload(h.tripId, { at: T0 - 20 * 3600_000, f: null }) });
+  const inc = (await h.get('/api/inbox/incidents')).body.incidents.find((i) => i.id === a.body.incident_id);
+  const relay = inc.timeline.find((e) => e.action === 'sos_arrived_by_relay');
+  assert.match(relay.detail, /made offline at 18 Dec 2026, 17:00:00 MYT/);
+});
+
 test('relay joins the trip\'s open incident made by "Get help now"', async (t) => {
   const h = await start(); t.after(h.close);
   const help = await h.post(`/api/trips/${h.tripId}/help`, { request_id: 'h1', source: 'get_help_now' });
