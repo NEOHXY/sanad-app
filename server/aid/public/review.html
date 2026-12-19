@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aid requests · SANAD</title>
+<link rel="stylesheet" href="/aid-assets/aid.css">
+</head>
+<body>
+<header></header>
+<main>
+  <div class="warn" id="never"></div>
+  <p class="note" id="human"></p>
+  <div class="list" id="list"></div>
+  <div id="detail"></div>
+</main>
+<script src="/aid-assets/aid.js"></script>
+<script>
+const { t, esc, myt, api, steps, timeline } = AID;
+let selected = null;
+let lastJson = '';
+
+async function loadList(force) {
+  const list = document.getElementById('list');
+  let data;
+  try { data = await api('GET', '/api/aid/review'); }
+  catch (x) {
+    list.innerHTML = `<div class="empty">${esc(x.status === 401 ? t('sign_in') : t('not_reviewer'))}</div>`;
+    document.getElementById('detail').innerHTML = ''; selected = null; lastJson = ''; return;
+  }
+  const json = JSON.stringify(data.requests);
+  if (!force && json === lastJson) return;
+  lastJson = json;
+  if (selected && !data.requests.some(r => r.id === selected)) selected = null;
+  list.innerHTML = data.requests.length ? data.requests.map(r =>
+    `<button data-id="${esc(r.id)}" class="${r.id === selected ? 'sel' : ''}"><span class="tag st-${esc(r.status)}">${esc(t('st_' + r.status))}</span>
+      <b>${esc(t('cat_' + r.category))}</b> · ${esc(r.requester_name)} · ${r.household_size} ${esc(t('household_n').toLowerCase())}
+      <span class="note"> · ${esc(myt(r.created_at))}</span></button>`).join('') : `<div class="empty">${esc(t('none_review'))}</div>`;
+  list.querySelectorAll('button').forEach(b => b.onclick = () => { selected = b.dataset.id; loadList(true); });
+  const cur = data.requests.find(r => r.id === selected);
+  // Keep half-typed notes: only redraw the open request if it changed and nothing is being typed.
+  const d = document.getElementById('detail');
+  if (!cur) { d.innerHTML = ''; return; }
+  if (!force && d.dataset.v === cur.updated_at + cur.id && d.contains(document.activeElement)) return;
+  drawDetail(cur);
+}
+
+function drawDetail(r) {
+  const d = document.getElementById('detail');
+  d.dataset.v = r.updated_at + r.id;
+  const inReview = r.status === 'in_review';
+  const checks = ['identity', 'in_area', 'need_matches', 'not_duplicate'];
+  d.innerHTML = `<div class="card">
+    <div><span class="tag st-${esc(r.status)}">${esc(t('st_' + r.status))}</span><span class="tag">${esc(t('cat_' + r.category))}</span><span class="note">${esc(r.id)}</span></div>
+    ${steps(r.status)}
+    <dl class="facts"><dt>${esc(t('from'))}</dt><dd>${esc(r.requester_name)}</dd>
+      <dt>${esc(t('household_n'))}</dt><dd>${r.household_size}</dd>
+      ${r.area ? `<dt>${esc(t('area'))}</dt><dd>${esc(r.area)}</dd>` : ''}
+      <dt>${esc(t('documents'))}</dt><dd>${r.documents.length ? r.documents.map(x => esc(x.label)).join(', ') : '—'}</dd></dl>
+    <p>${esc(r.description)} ${r.description_source === 'voice' ? `<span class="note">(${esc(t('voice_src'))})</span>` : ''}</p>
+    ${r.status === 'more_info' ? `<div class="box ask"><b>${esc(t('ask_more'))}:</b> ${esc(r.info_request)}</div>` : ''}
+    ${r.decision_note && ['approved', 'rejected', 'delivered'].includes(r.status) ? `<div class="box ${r.status === 'rejected' ? 'bad' : 'good'}"><b>${esc(t('decision'))}:</b> ${esc(r.decision_note)}</div>` : ''}
+    ${r.status === 'submitted' ? `<div class="row"><button class="pill primary" data-act="start">${esc(t('start'))} →</button></div>` : ''}
+    ${inReview || r.medical_referral || r.takaful_guidance ? `
+      <h3>${esc(t('checks'))}</h3>
+      ${checks.map(c => `<label class="check"><input type="checkbox" data-c="${c}" ${r.checks[c] ? 'checked' : ''} ${inReview ? '' : 'disabled'}> ${esc(t('c_' + c))}</label>`).join('')}
+      <label class="f">${esc(t('med'))}</label><input type="text" id="med" placeholder="${esc(t('med_hint'))}" value="${esc(r.medical_referral || '')}" ${inReview ? '' : 'disabled'}>
+      <label class="f">${esc(t('takaful'))}</label><input type="text" id="tak" placeholder="${esc(t('takaful_hint'))}" value="${esc(r.takaful_guidance || '')}" ${inReview ? '' : 'disabled'}>
+      ${inReview ? `<div class="row"><button class="pill" data-act="save">${esc(t('save'))}</button></div>` : ''}` : ''}
+    ${inReview ? `
+      <h3>${esc(t('ask_more'))}</h3><input type="text" id="ask" placeholder="${esc(t('ask_hint'))}">
+      <div class="row"><button class="pill" data-act="more-info">${esc(t('ask_more'))}</button></div>
+      <h3>${esc(t('approve'))} / ${esc(t('reject'))}</h3><input type="text" id="decide" placeholder="${esc(t('approve_hint'))} · ${esc(t('reject_hint'))}">
+      <div class="row"><button class="pill teal" data-act="approve">${esc(t('approve'))}</button><button class="pill" data-act="reject">${esc(t('reject'))}</button></div>` : ''}
+    ${r.status === 'approved' ? `<div class="row"><button class="pill teal" data-act="delivered">${esc(t('delivered'))}</button></div>` : ''}
+    <div class="err" id="err"></div>
+    ${timeline(r.timeline)}
+  </div>`;
+  d.querySelectorAll('[data-act]').forEach(b => b.onclick = () => act(r.id, b.dataset.act));
+}
+
+async function act(id, what) {
+  const d = document.getElementById('detail');
+  const v = sel => (d.querySelector(sel) || {}).value || '';
+  const body = {};
+  if (what === 'save' || what === 'approve') {
+    // Approving saves the ticks first, so what is on screen is what gets checked.
+    body.checks = {}; d.querySelectorAll('[data-c]').forEach(c => body.checks[c.dataset.c] = c.checked);
+    body.medical_referral = v('#med'); body.takaful_guidance = v('#tak');
+  }
+  try {
+    if (what === 'approve') await api('POST', `/api/aid/review/${id}/save`, body);
+    if (what === 'more-info') body.message = v('#ask');
+    if (what === 'approve') body.note = v('#decide');
+    if (what === 'reject') body.reason = v('#decide');
+    await api('POST', `/api/aid/review/${id}/${what === 'approve' ? 'approve' : what}`, what === 'approve' ? { note: body.note } : body);
+    await loadList(true);
+  } catch (x) { const e = document.getElementById('err'); if (e) e.textContent = x.message; }
+}
+
+function drawAll() {
+  document.getElementById('never').textContent = '⚠ ' + t('never');
+  document.getElementById('human').textContent = t('human');
+  loadList(true);
+}
+AID.onLang(drawAll);
+AID.header('title_review', 'u-siti').then(drawAll);
+setInterval(() => loadList(false), 3000);
+</script>
+</body>
+</html>
