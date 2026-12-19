@@ -51,3 +51,23 @@ app.use(incidents({ db, now: () => clock.now(), simulated: () => clock.isSimulat
 `Incident` = `{ id, trip_id, kind, label: 'auto_unconfirmed'|'driver_requested', reasons, facts: { driver_name, reasons, last_update_myt, last_fix, map_link }, last_fix: { lat, lng, accuracy_m, captured_at, address, age_s } | null, text: { en, bm, source }, contact: { name, status, ack_at }, backup: { name, notified_at }, coordinator: { status, verify, volunteer, note }, safety_confirmed_by, correction_sent_at, trip_ended_at, created_at, updated_at, timeline: [], deliveries: [] }`.
 
 S6 adds its own coordinator routes on the same tables, and strips anything beyond id, reasons, location, timeline and status from its reads (Req 10.3).
+
+## Coordinator View (S6)
+
+`coordinator.js` adds the mosque team page and its routes on the same tables (Req 8.2a, 10, 13.3). Mount it next to the inbox router:
+
+```js
+app.use(require('./incidents/coordinator')({ db, now: () => clock.now(), simulated: () => clock.isSimulated() }));
+```
+
+- `GET /coordinator`: the page. `?as=Name` sets who is acting (default `Ustaz Kamal (demo)`).
+- `GET /api/coordinator/incidents` → `{ now, simulated, incidents: [CoordinatorIncident] }`
+- `GET /api/coordinator/incidents/:id` → `{ incident, hints }`. `hints` reads the record for the four checks; a person still ticks them.
+- `POST /api/coordinator/incidents/:id/acknowledge` `{ actor }`: `new` → `acknowledged`.
+- `POST .../verify` `{ actor, checks: { family_tried, location_recent, not_duplicate, no_im_safe } }`: all four must be ticked.
+- `POST .../assign` `{ actor, volunteer }`: after verify. Can be sent again to change the volunteer.
+- `POST .../resolve` `{ actor, note, outcome? }`: `outcome` is `safe`, `helped` or `false_alarm`. Any time before the case is closed.
+
+Every action writes `coord_status` (and `verify`, `volunteer`, `resolution_note`) on the shared row and one `incident_timeline` line with role `coordinator`. 409 once the case is closed.
+
+`CoordinatorIncident` is a whitelist (Req 10.3): `{ id, kind, label, reasons, status, contact_status, verify, volunteer, note, last_fix, correction_sent_at, trip_ended_at, created_at, updated_at, timeline }`. No driver or contact names, alert text, facts or anything medical.
