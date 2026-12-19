@@ -28,7 +28,7 @@ SANAD is a community crisis app for Malaysia: if a driver's phone goes silent af
 
 SANAD connects Rakyat (the public) with mosques, NGOs and community volunteers before, during and after a crisis. Today we built one part of it for real: Crash SOS.
 
-**Working build: Crash SOS.** [TODO verify: S2, S3 and S4 merged and ★1 to ★4 passed. Anything that didn't pass moves to the prototype paragraph.] A driver starts a monitored trip. The phone sends heartbeats to an independent server. The server checks every trip every 10 seconds, with or without the phone. It raises an alert in two cases. R1: the phone reports a possible impact, and nobody taps "I'm safe" within 30 seconds. R2: the phone goes silent after a sudden stop at speed. The alert goes to the trusted contact and the mosque volunteer team at the same time, even after the phone stops working. Silence after normal driving raises no alert.
+**Working build: Crash SOS.** [TODO verify: ★1 to ★4 passed in the simulator. Anything that didn't pass moves to the prototype paragraph.] A driver starts a monitored trip. The phone sends heartbeats to an independent server. The server checks every trip every 10 seconds, with or without the phone. It raises an alert in two cases. R1: the phone reports a possible impact, and nobody taps "I'm safe" within 30 seconds. R2: the phone goes silent after a sudden stop at speed. The alert goes to the trusted contact and the mosque volunteer team at the same time, even after the phone stops working. Silence after normal driving raises no alert.
 
 The alert shows the last known location, its accuracy and its age. It never claims a confirmed crash. The family marks each step they take. The mosque coordinator verifies with four checks, assigns a volunteer and closes the case. Both see one shared record and timeline. The alert goes out at once from a fixed English and Malay template. An open model on Nebius then rewrites the wording from the facts only; if it fails, the template stays. [TODO verify: S7 merged and a real Nebius output logged; otherwise cut these two sentences down to "The alert goes out at once in English and Malay."] In the demo, the phone is a labelled web simulator, and all people and places are made up.
 
@@ -47,7 +47,7 @@ If a driver's phone goes silent after a possible impact or a sudden stop, SANAD'
 Paste this block. Delete any line whose proof is missing.
 
 ```
-Claude Code — wrote the trip API, web driver simulator, shared incident record, family Contact Inbox and mosque Coordinator View (S2, S4, S5, S6), and drafted the README and docs   [TODO verify: drop any part that isn't merged]
+Claude Code — wrote the trip API, web driver simulator, shared incident record, family Contact Inbox and mosque Coordinator View (S2, S4, S5, S6), joined them to the server and worker, and drafted the README and docs
 Claude (claude.ai) — clickable UI prototype, SANAD UI v2   [TODO verify: confirm with whoever made it]
 Kiro — turned our written requirements into a design (and tasks) in .kiro/specs/crash-sos, after the first code was built   [TODO verify: .kiro/ committed on main; Kiro made it; add "tasks" only if tasks.md exists]
 Nebius Token Factory — open model rewrites each alert in English and Malay from fixed facts; fixed template as fallback   [TODO verify: one real output and one fallback in the logs; name the model]

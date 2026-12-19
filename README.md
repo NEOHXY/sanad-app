@@ -27,12 +27,12 @@ Today the phone is a web simulator, and all people and places are made up.
 
 | Part | Status | Ticket | Check |
 |---|---|---|---|
-| Server base: Express, SQLite, config, demo clock | Live | S1 | On `main` in `server/`. Joined with S2, S3, S5 and S6 on `claude/connect-s1-s2`. TODO verify: that branch merged |
-| Trips, heartbeats, last location, impact event, "I'm safe", "Get help now", manual SOS, End Trip | Live | S2 | In PR #34. TODO verify: merged to `main` |
-| Worker every 10 s, rules R1 and R2, one alert per incident | Live | S3 | On `main`; reads S2's trips on `claude/connect-s1-s2`, with end-to-end tests for R1, R2 and the control case. TODO verify: merged, and ★1 to ★4 pass in the simulator |
-| Web driver simulator, labelled "Simulator" | Live | S4 | Built on `claude/s4-simulator-e61b0b`; 15 tests pass; opens at `/simulator/` on the joined server. TODO verify: merged to `main` |
-| Contact Inbox for the family: alert, last known spot on a street map, status steps, timeline | Live | S5 | In PR #34. TODO verify: merged to `main` |
-| Coordinator view for the mosque team: acknowledge, four checks, assign a volunteer, close the case | Live | S6 | TODO verify: merged, and ★5 passes |
+| Server base: Express, SQLite, config, demo clock | Live | S1 | On `main` in `server/`, joined with S2 to S6 |
+| Trips, heartbeats, last location, impact event, "I'm safe", "Get help now", manual SOS, End Trip | Live | S2 | On `main` |
+| Worker every 10 s, rules R1 and R2, one alert per incident | Live | S3 | On `main`, with end-to-end tests for R1, R2 and the control case. TODO verify: ★1 to ★4 pass in the simulator |
+| Web driver simulator, labelled "Simulator" | Live | S4 | On `main`; opens at `/simulator/` |
+| Contact Inbox for the family: alert, last known spot on a street map, status steps, timeline | Live | S5 | On `main` |
+| Coordinator view for the mosque team: acknowledge, four checks, assign a volunteer, close the case | Live | S6 | On `main`. TODO verify: ★5 passes |
 | Alert text in English and Malay: template first, then a Nebius rewrite of the same entry; template kept if Nebius fails | Live | S7 | TODO verify: merged, and the logs hold one Nebius output and one fallback |
 | Speed, jolt, sharp stop, battery and signal | **Simulated.** The simulator sends them | S4 | TODO verify: simulator shows the "Simulator" label |
 | Waiting time in the demo | **Simulated.** The demo clock skips ahead, labelled "Simulated time" | S1 | TODO verify: label shows in every view |
@@ -60,7 +60,7 @@ Other limits:
 
 You need Node.js 22.13 or newer.
 
-**Everything together (S1 to S6).** One server runs the trips API, the worker with R1 and R2, the family inbox, the mosque view and the simulator. It is on branch `claude/connect-s1-s2` now, and reaches `main` once PR #34 and that branch are merged. TODO verify: both merged, and S4's simulator is in. From the repo root:
+**Everything together (S1 to S6).** One server runs the trips API, the worker with R1 and R2, the family inbox, the mosque view and the simulator. From the repo root:
 
 ```
 npm run setup
@@ -69,7 +69,8 @@ npm test
 ```
 
 - http://localhost:3000. Simulator: `/simulator/`. Family inbox: `/inbox`. Mosque team: `/coordinator`. Demo clock: `/api/demo/clock`. Set `PORT` to change the port.
-- Checked on 19 Dec 2026 with Node 24, on a copy of that branch with S4's simulator added: `npm test` ran 35 tests, all passing (one first run had one test file fail; it passed on every run after). All three pages open. An R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
+- Simulator tests: `cd server/simulator && npm test`.
+- Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 35 tests and the simulator ran 17, all passing. (On an earlier copy, one first run had one test file fail; it passed on every run after.) All three pages open. An R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
 - If a `server/data/sanad.db` from before the join is still there, delete it.
 
 **Inbox and mosque view on their own (S5, S6).** A quick look without the rest:
@@ -90,7 +91,7 @@ npm start
 
 Work in this repo started on 19 Dec 2026, at the event. We list only what we really used. A `TODO verify` line names the proof we still need. If the proof isn't there by submission, delete that tool.
 
-- **Claude Code:** wrote the code for the trip API (S2), the web simulator (S4), the shared incident record and Contact Inbox (S5), and the Coordinator view (S6). Its branches start with `claude/`. It also drafted this README, the form answers and the video script. TODO verify: drop any part that isn't merged by submission.
+- **Claude Code:** wrote the code for the trip API (S2), the web simulator (S4), the shared incident record and Contact Inbox (S5), the Coordinator view (S6), and the changes that join them to the S1 server and the S3 worker. Its branches start with `claude/`. It also drafted this README, the form answers and the video script.
 - **Claude (claude.ai):** the clickable UI prototype, SANAD UI v2, is a Claude artifact. TODO verify: confirm with whoever made it.
 - **[Kiro](https://kiro.dev):** we wrote the requirements first ([final.md](final.md) Appendix A). Kiro turned them into a design in `.kiro/specs/crash-sos/`, after the first code was built. TODO verify: `.kiro/` is committed on `main` (at 14:15 it was still uncommitted, with no `tasks.md`). Confirm Kiro made these files. Say "built with Kiro" only for code Kiro wrote.
 - **[Nebius Token Factory](https://nebius.com/services/token-factory):** an open model rewrites each alert in English and Malay from the alert's facts only; the template stays if it fails. TODO verify: S7 is merged, and the logs hold one real Nebius output and one template fallback. Name the model.
