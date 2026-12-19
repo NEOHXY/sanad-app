@@ -6,11 +6,13 @@ const { listTables } = require('./db');
 const tripsRouter = require('../trips/router');
 const inboxRouter = require('../incidents/router');
 const coordinatorRouter = require('../incidents/coordinator');
+const volunteerRouter = require('../incidents/volunteer');
 
 // Builds the Express app with every router on one database:
 //   S2 → /api/trips: trips, heartbeats, impact, cancel, help, end   (Neoh)
 //   S5 → /inbox, /api/inbox: contact inbox                          (Celine)
 //   S6 → /coordinator, /api/coordinator: mosque team                (Celine)
+//   T7 → /volunteer, /api/volunteer, /api/coordinator/volunteers: volunteer tasks
 //   S4 → /simulator/: web driver simulator, if server/simulator/public exists
 function createApp({ db, clock, config, nebiusConfigured = false }) {
   const app = express();
@@ -58,6 +60,7 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   }));
   app.use(inboxRouter({ db, now, simulated }));
   app.use(coordinatorRouter({ db, now, simulated }));
+  app.use(volunteerRouter({ db, now, simulated }));
 
   const simulatorDir = path.join(__dirname, '..', 'simulator', 'public');
   if (fs.existsSync(simulatorDir)) app.use('/simulator', express.static(simulatorDir));
