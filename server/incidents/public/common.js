@@ -23,6 +23,16 @@ const SANAD = (() => {
       st_new: 'New', st_acknowledged: 'Acknowledged', st_verified: 'Verified', st_assigned: 'Volunteer sent', st_resolved: 'Closed',
       ai: 'Text improved by AI', template: 'Template text', ago: 'ago', sec: 's', min: 'min',
       demo_add: 'Add demo alert',
+      volunteer: 'Volunteer', task: 'Your task', empty_tasks: 'No tasks. The mosque team will send one here.',
+      safety_first: 'Call 999 first if anyone is injured. Don\'t move injured people.',
+      call999: 'Call 999', navigate: 'Navigate', on_way: 'On my way', arrived: 'Arrived', report: 'Send report',
+      t_assigned: 'Assigned', t_on_way: 'On my way', t_arrived: 'Arrived', t_reported: 'Reported',
+      found: 'What did you find?', f_safe: 'Person is safe', f_needs_help: 'Needs help', f_not_found: 'Not found',
+      dangerous: 'Dangerous scene', dangerous_note: 'Only trained volunteers can go.', trained: 'Rescue trained', untrained: 'Not rescue trained',
+      km: 'km away', straight: 'straight line', sk_first_aid: 'First aid', sk_crash_scene: 'Crash scene', sk_car: 'Has a car',
+      outcome: 'Outcome', o_safe: 'Person is safe', o_helped: 'Help was given', o_false_alarm: 'False alarm',
+      confirmed_by: 'Safety confirmed by', closed_by_mosque: 'Closed by the mosque team', task_closed: 'Case closed. Thank you.',
+      you_are: 'You are',
       tl: {
         alert_created: 'Alert created', sent_to_contact_and_mosque: 'Sent to family and mosque team',
         reason_added: 'Reason added', text_updated_ai: 'Text improved by AI', backup_notified: 'Backup contact alerted',
@@ -31,6 +41,7 @@ const SANAD = (() => {
         contact_mosque_updated: 'Mosque team updated', contact_safe: 'Marked safe',
         contact_assistance_required: 'Assistance required', coordinator_acknowledged: 'Mosque team acknowledged',
         coordinator_verified: 'Verified', volunteer_assigned: 'Volunteer sent', resolved: 'Case closed',
+        task_on_way: 'Volunteer on the way', task_arrived: 'Volunteer arrived', task_reported: 'Volunteer report',
       },
     },
     bm: {
@@ -52,6 +63,16 @@ const SANAD = (() => {
       st_new: 'Baharu', st_acknowledged: 'Diterima', st_verified: 'Disahkan', st_assigned: 'Sukarelawan dihantar', st_resolved: 'Ditutup',
       ai: 'Teks diperbaiki oleh AI', template: 'Teks templat', ago: 'lalu', sec: 's', min: 'min',
       demo_add: 'Tambah amaran demo',
+      volunteer: 'Sukarelawan', task: 'Tugas anda', empty_tasks: 'Tiada tugas. Pasukan masjid akan menghantarnya di sini.',
+      safety_first: 'Hubungi 999 dahulu jika ada yang cedera. Jangan alihkan orang yang cedera.',
+      call999: 'Hubungi 999', navigate: 'Navigasi', on_way: 'Dalam perjalanan', arrived: 'Sudah sampai', report: 'Hantar laporan',
+      t_assigned: 'Ditugaskan', t_on_way: 'Dalam perjalanan', t_arrived: 'Sudah sampai', t_reported: 'Dilaporkan',
+      found: 'Apa yang anda temui?', f_safe: 'Orang itu selamat', f_needs_help: 'Perlu bantuan', f_not_found: 'Tidak ditemui',
+      dangerous: 'Lokasi berbahaya', dangerous_note: 'Hanya sukarelawan terlatih boleh pergi.', trained: 'Terlatih menyelamat', untrained: 'Tidak terlatih menyelamat',
+      km: 'km jauhnya', straight: 'garis lurus', sk_first_aid: 'Pertolongan cemas', sk_crash_scene: 'Lokasi kemalangan', sk_car: 'Ada kereta',
+      outcome: 'Keputusan', o_safe: 'Orang itu selamat', o_helped: 'Bantuan diberi', o_false_alarm: 'Amaran palsu',
+      confirmed_by: 'Keselamatan disahkan oleh', closed_by_mosque: 'Ditutup oleh pasukan masjid', task_closed: 'Kes ditutup. Terima kasih.',
+      you_are: 'Anda ialah',
       tl: {
         alert_created: 'Amaran dicipta', sent_to_contact_and_mosque: 'Dihantar kepada keluarga dan pasukan masjid',
         reason_added: 'Sebab ditambah', text_updated_ai: 'Teks diperbaiki oleh AI', backup_notified: 'Kenalan simpanan dimaklumkan',
@@ -60,6 +81,7 @@ const SANAD = (() => {
         contact_mosque_updated: 'Pasukan masjid dimaklumkan', contact_safe: 'Ditanda selamat',
         contact_assistance_required: 'Perlu bantuan', coordinator_acknowledged: 'Pasukan masjid menerima',
         coordinator_verified: 'Disahkan', volunteer_assigned: 'Sukarelawan dihantar', resolved: 'Kes ditutup',
+        task_on_way: 'Sukarelawan dalam perjalanan', task_arrived: 'Sukarelawan sudah sampai', task_reported: 'Laporan sukarelawan',
       },
     },
   };
@@ -121,7 +143,7 @@ const SANAD = (() => {
     return addrCache[k];
   }
 
-  function locationBlock(inc) {
+  function locationBlock(inc, opts = {}) {
     const f = inc.last_fix;
     if (!f) return `<p class="note">${t('no_fix')}</p>`;
     const coords = `${f.lat.toFixed(5)}, ${f.lng.toFixed(5)}`;
@@ -135,7 +157,7 @@ const SANAD = (() => {
         <dt>${t('age')}</dt><dd class="age" data-cap="${f.captured_at || ''}">${age(f.age_s)}</dd>
       </dl>
       <div class="row">
-        <button class="pill" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}','_blank')">${t('directions')}</button>
+        ${opts.directions === false ? '' : `<button class="pill" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}','_blank')">${t('directions')}</button>`}
         <button class="pill" onclick="SANAD.copy(this,'${coords}')">${t('copy')}</button>
       </div>`;
   }

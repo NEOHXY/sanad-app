@@ -8,7 +8,7 @@ One incident record that the Contact Inbox (S5) and the Coordinator View (S6) bo
 cd server/incidents
 npm install
 npm start          # http://localhost:3005/inbox
-npm test           # 11 tests
+npm test           # 19 tests
 ```
 
 Add a fictional alert: `curl -X POST localhost:3005/api/demo/incidents -H "content-type: application/json" -d "{}"` (add `"kind":"manual"` for a manual SOS). Needs Node 22.13 or newer (built-in SQLite). The map tiles need internet.
@@ -71,3 +71,21 @@ app.use(require('./incidents/coordinator')({ db, now: () => clock.now(), simulat
 Every action writes `coord_status` (and `verify`, `volunteer`, `resolution_note`) on the shared row and one `incident_timeline` line with role `coordinator`. 409 once the case is closed.
 
 `CoordinatorIncident` is a whitelist (Req 10.3): `{ id, kind, label, reasons, status, contact_status, verify, volunteer, note, last_fix, correction_sent_at, trip_ended_at, created_at, updated_at, timeline }`. No driver or contact names, alert text, facts or anything medical.
+
+## Volunteer tasks (T7)
+
+`volunteer.js` adds the volunteer's page and routes on the same row and timeline (UI 1.10, 1.11, 1.12). Spec: `.kiro/specs/volunteer-tasks/requirements.md`. Mount it next to the other two:
+
+```js
+app.use(require('./incidents/volunteer')({ db, now: () => clock.now(), simulated: () => clock.isSimulated() }));
+```
+
+- `roles.js` is a stub for T1: three fictional volunteers with skills, `rescue_trained` and a usual spot. T1 replaces it and keeps `listVolunteers`, `getVolunteer`, `findVolunteerByName`.
+- `GET /volunteer?as=v-imran`: the volunteer's page. Try `v-nurul` and `v-farid` too.
+- `GET /api/coordinator/volunteers?incident=ID` → `{ volunteers: [{ id, name, skills, rescue_trained, distance_km }] }`, nearest first. Straight-line distance.
+- `POST /api/coordinator/incidents/:id/assign` now also takes `{ volunteer_id, dangerous }`. A dangerous scene needs a rescue-trained volunteer (400 otherwise). A typed name still works but gets no task in the app.
+- `POST /api/coordinator/incidents/:id/resolve` now also takes `confirmed_by` (only with outcome `safe`). `note` is stored without the outcome; `outcome` has its own field.
+- `GET /api/volunteer/tasks?as=ID` → `{ volunteer, incidents: [VolunteerIncident] }`. Only tasks assigned to that volunteer. Same whitelist as the coordinator, without `verify`.
+- `POST /api/volunteer/tasks/:id/step` `{ volunteer_id, step, found?, note? }`. `step` goes `on_way` → `arrived` → `reported` (403 if not your task, 409 out of order or closed). `reported` needs `found` (`safe`, `needs_help`, `not_found`) and a note.
+
+New columns on `incidents` (added to old tables on start): `volunteer_id`, `task_status`, `task_dangerous`, `task_report`, `task_updated_at`, `outcome`. Every step writes one `incident_timeline` line with role `volunteer`.

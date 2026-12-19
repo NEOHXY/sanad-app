@@ -62,6 +62,24 @@ function ensureSchema(db) {
       result TEXT NOT NULL
     );
   `);
+  migrate(db);
+}
+
+// T7 columns on the same incident row (Req 9.6), added to tables made before T7.
+const T7_COLUMNS = {
+  volunteer_id: 'TEXT',
+  task_status: 'TEXT',            // assigned → on_way → arrived → reported
+  task_dangerous: 'INTEGER NOT NULL DEFAULT 0',
+  task_report: 'TEXT',            // JSON { found, note }
+  task_updated_at: 'INTEGER',
+  outcome: 'TEXT',                // safe / helped / false_alarm, set on close
+};
+
+function migrate(db) {
+  const have = new Set(db.prepare('PRAGMA table_info(incidents)').all().map(c => c.name));
+  for (const [name, type] of Object.entries(T7_COLUMNS)) {
+    if (!have.has(name)) db.exec(`ALTER TABLE incidents ADD COLUMN ${name} ${type}`);
+  }
 }
 
 function json(v) { return JSON.stringify(v); }
@@ -230,6 +248,9 @@ function rowToIncident(db, row, now) {
       status: row.coord_status,
       verify: parse(row.verify, {}),
       volunteer: row.volunteer,
+      volunteer_id: row.volunteer_id,
+      task: taskOf(row),
+      outcome: row.outcome,
       note: row.resolution_note,
     },
     safety_confirmed_by: row.safety_confirmed_by,
@@ -244,6 +265,16 @@ function rowToIncident(db, row, now) {
   };
 }
 
+function taskOf(row) {
+  if (!row.task_status) return null;
+  return {
+    status: row.task_status,
+    dangerous: !!row.task_dangerous,
+    report: parse(row.task_report, null),
+    updated_at: row.task_updated_at,
+  };
+}
+
 function getIncident(db, id, now) {
   const row = db.prepare('SELECT * FROM incidents WHERE id = ?').get(id);
   return row ? rowToIncident(db, row, now) : null;
@@ -255,6 +286,6 @@ function listIncidents(db, now) {
 
 module.exports = {
   ensureSchema, createAlert, setAiText, checkBackupContacts, recordLateSafe, recordTripEnded,
-  updateLastFix, setContactStatus, getIncident, listIncidents, httpError, addTimeline,
+  updateLastFix, setContactStatus, getIncident, listIncidents, httpError, addTimeline, parse,
   CONTACT_STEPS,
 };

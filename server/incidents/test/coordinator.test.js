@@ -87,7 +87,8 @@ test('demo test 8: verify, assign and resolve on the same record and timeline as
   assert.equal(inbox.length, 1);
   assert.equal(inbox[0].coordinator.status, 'resolved');
   assert.equal(inbox[0].coordinator.volunteer, 'Brother Imran (demo)');
-  assert.equal(inbox[0].coordinator.note, 'safe: Driver safe at R&R, family with her');
+  assert.equal(inbox[0].coordinator.note, 'Driver safe at R&R, family with her');
+  assert.equal(inbox[0].coordinator.outcome, 'safe');
   assert.deepEqual(inbox[0].timeline, z.body.incident.timeline);
   assert.deepEqual(inbox[0].timeline.map(e => e.action).slice(-5),
     ['contact_acknowledged', 'coordinator_acknowledged', 'coordinator_verified', 'volunteer_assigned', 'resolved']);

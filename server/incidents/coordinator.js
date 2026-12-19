@@ -6,6 +6,7 @@
 const path = require('path');
 const express = require('express');
 const store = require('./store');
+const roles = require('./roles');
 
 const VERIFY_ITEMS = ['family_tried', 'location_recent', 'not_duplicate', 'no_im_safe'];
 const OUTCOMES = ['safe', 'helped', 'false_alarm'];
@@ -32,6 +33,9 @@ function coordinatorView(inc) {
     contact_status: inc.contact.status,
     verify: inc.coordinator.verify,
     volunteer: inc.coordinator.volunteer,
+    volunteer_id: inc.coordinator.volunteer_id,
+    task: inc.coordinator.task,
+    outcome: inc.coordinator.outcome,
     note: inc.coordinator.note,
     last_fix: f
       ? { lat: f.lat, lng: f.lng, accuracy_m: f.accuracy_m ?? null, captured_at: f.captured_at ?? null, age_s: f.age_s ?? null }
@@ -84,10 +88,17 @@ function coordinatorAction(db, id, action, body, now) {
     }
     case 'assign': {
       if (!['verified', 'assigned'].includes(row.coord_status)) throw store.httpError(409, 'Verify first');
-      const name = clean(body.volunteer, 80);
+      // T7: pick from the team list by id. A typed name still works, but gets no task in the app.
+      const vol = body.volunteer_id ? roles.getVolunteer(String(body.volunteer_id)) : roles.findVolunteerByName(body.volunteer);
+      if (body.volunteer_id && !vol) throw store.httpError(400, 'Unknown volunteer');
+      const name = vol ? vol.name : clean(body.volunteer, 80);
       if (!name) throw store.httpError(400, 'Name the volunteer');
-      set("coord_status = 'assigned', volunteer = ?", name);
-      store.addTimeline(db, id, now, actor, 'coordinator', 'volunteer_assigned', name);
+      const dangerous = body.dangerous === true;
+      // Untrained volunteers are never sent into a dangerous rescue.
+      if (dangerous && !(vol && vol.rescue_trained)) throw store.httpError(400, 'Only a trained volunteer can go to a dangerous scene');
+      set(`coord_status = 'assigned', volunteer = ?, volunteer_id = ?, task_status = 'assigned', task_dangerous = ?,
+           task_report = NULL, task_updated_at = ?`, name, vol ? vol.id : null, dangerous ? 1 : 0, now);
+      store.addTimeline(db, id, now, actor, 'coordinator', 'volunteer_assigned', dangerous ? `${name} · dangerous scene` : name);
       break;
     }
     case 'resolve': {
@@ -95,8 +106,12 @@ function coordinatorAction(db, id, action, body, now) {
       if (!note) throw store.httpError(400, 'Add a note');
       const outcome = body.outcome || null;
       if (outcome && !OUTCOMES.includes(outcome)) throw store.httpError(400, 'Unknown outcome');
-      const text = outcome ? `${outcome}: ${note}` : note;
-      set("coord_status = 'resolved', resolution_note = ?", text);
+      // UI 1.12: who confirmed the person is safe. The family sees it.
+      const confirmedBy = clean(body.confirmed_by, 80) || null;
+      if (confirmedBy && outcome !== 'safe') throw store.httpError(400, 'Only a safe outcome has a confirmer');
+      set(`coord_status = 'resolved', resolution_note = ?, outcome = ?, safety_confirmed_by = COALESCE(?, safety_confirmed_by)`,
+        note, outcome, confirmedBy);
+      const text = [outcome, note, confirmedBy && `confirmed by ${confirmedBy}`].filter(Boolean).join(' · ');
       store.addTimeline(db, id, now, actor, 'coordinator', 'resolved', text);
       break;
     }

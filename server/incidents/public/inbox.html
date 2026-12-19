@@ -49,6 +49,19 @@ function actions(inc) {
     <div class="err">${esc(errors[inc.id] || '')}</div>`;
 }
 
+// UI 1.11, 1.12: the family sees the volunteer's progress, and how the case was closed.
+function outcome(inc) {
+  const c = inc.coordinator;
+  const rows = [];
+  if (c.volunteer) rows.push(`<dt>${t('volunteer')}</dt><dd>${esc(c.volunteer)}${c.task && c.status !== 'resolved' ? ' · ' + t('t_' + c.task.status) : ''}</dd>`);
+  if (c.status === 'resolved') {
+    if (c.outcome) rows.push(`<dt>${t('outcome')}</dt><dd><b>${t('o_' + c.outcome)}</b></dd>`);
+    if (inc.safety_confirmed_by) rows.push(`<dt>${t('confirmed_by')}</dt><dd>${esc(inc.safety_confirmed_by)}</dd>`);
+    rows.push(`<dt>${t('closed_by_mosque')}</dt><dd>${esc(c.note || '')}</dd>`);
+  }
+  return rows.length ? `<dl class="facts">${rows.join('')}</dl>` : '';
+}
+
 function card(inc) {
   const text = SANAD.getLang() === 'bm' ? inc.text.bm : inc.text.en;
   return `<section class="card">
@@ -59,6 +72,7 @@ function card(inc) {
       <dt>${t('reason')}</dt><dd>${inc.reasons.map(esc).join('<br>')}</dd>
       <dt>${t('last_update')}</dt><dd>${esc(inc.facts.last_update_myt || '—')}</dd>
     </dl>
+    ${outcome(inc)}
     ${inc.correction_sent_at ? `<p class="tag safe">${t('correction')}</p>` : ''}
     ${inc.trip_ended_at ? `<p class="note">${t('trip_ended')}</p>` : ''}
     ${SANAD.locationBlock(inc)}
