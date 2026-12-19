@@ -1,0 +1,56 @@
+# Run B: fallback, 2026-12-19 15:23:49 MPST, node v24.21.0
+# Server (in server/): NEBIUS_API_KEY=invalid-demo-key-x PORT=3202 NEBIUS_BASE_URL=https://api.tokenfactory.nebius.com/v1/ NEBIUS_MODEL=Qwen/Qwen3-30B-A3B-Instruct-2507 SANAD_DB=:memory: node src/index.js
+# Then: node nebius-proof.js http://localhost:3202
+
+trip TRIP-EACA5E83 help {"incident_id":"INC-261219-SIF8","received_at":1797665030321}
+0 INC-261219-SIF8 text_source= template
+1 INC-261219-SIF8 text_source= template
+2 INC-261219-SIF8 text_source= template
+3 INC-261219-SIF8 text_source= template
+4 INC-261219-SIF8 text_source= template
+5 INC-261219-SIF8 text_source= template
+6 INC-261219-SIF8 text_source= template
+7 INC-261219-SIF8 text_source= template
+8 INC-261219-SIF8 text_source= template
+9 INC-261219-SIF8 text_source= template
+10 INC-261219-SIF8 text_source= template
+11 INC-261219-SIF8 text_source= template
+{
+  "id": "INC-261219-SIF8",
+  "text": {
+    "en": "Aina (demo) asked for help. Reason: Help requested by driver. Last known spot at 15:23:50 MYT, within about 15 m. This is not a crash site. The mosque team has been told at the same time.",
+    "bm": "Aina (demo) meminta bantuan. Sebab: Help requested by driver. Lokasi terakhir diketahui pada 15:23:50 MYT, dalam lingkungan 15 m. Ini bukan lokasi kemalangan. Pasukan masjid telah dimaklumkan pada masa yang sama.",
+    "source": "template"
+  },
+  "deliveries": [
+    {
+      "at": 1797665030321,
+      "channel": "inbox",
+      "recipient": "Mum (demo)",
+      "kind": "initial",
+      "language_source": "template",
+      "result": "delivered"
+    },
+    {
+      "at": 1797665030321,
+      "channel": "coordinator_queue",
+      "recipient": "Mosque team",
+      "kind": "initial",
+      "language_source": "template",
+      "result": "delivered"
+    },
+    {
+      "at": 1797665031990,
+      "channel": "inbox",
+      "recipient": "Mum (demo)",
+      "kind": "ai_update",
+      "language_source": "ai",
+      "result": "failed: Nebius HTTP 401"
+    }
+  ]
+}
+
+# Server log (stdout/stderr):
+SANAD server on http://localhost:3202
+Nebius key found
+S7: kept template for INC-261219-SIF8 (Nebius HTTP 401)

@@ -1,0 +1,34 @@
+S7 evidence for Kai Li (from Neoh's machine), 19 Dec 2026
+Repo: NEOHXY/sanad-app, main at c0d7e17, folder server/
+
+Node version: v24.21.0
+NEBIUS_BASE_URL: https://api.tokenfactory.nebius.com/v1/
+NEBIUS_MODEL: Qwen/Qwen3-30B-A3B-Instruct-2507
+  meta-llama/Llama-3.3-70B-Instruct is not available on this Nebius account
+  (the API answered HTTP 404), so we used Qwen. It is now the code's default model.
+PORT: 3201 for Run A and 3202 for Run B (a server for the video was already on 3000)
+NEBIUS_API_KEY: our own key, read by the server from server/.env. It never appears in these files.
+
+Note: server/test/s7.test.js always uses a fake Nebius (fetchImpl), so `npm test`
+cannot show a real call. Run A and Run B are done on the running server instead,
+with nebius-proof.js, which makes a demo trip, presses SOS and polls the inbox.
+
+Commands (in server/):
+  node -v
+  npm install
+  npm test                                    -> npm-test.txt (140/140 pass)
+
+  Run A (real key from .env; the other settings passed as environment variables):
+  PORT=3201 NEBIUS_BASE_URL=https://api.tokenfactory.nebius.com/v1/ NEBIUS_MODEL=Qwen/Qwen3-30B-A3B-Instruct-2507 SANAD_DB=:memory: node src/index.js
+  node nebius-proof.js http://localhost:3201  -> run-A-real-nebius.txt
+
+  Run B (invalid key; we set it in the environment, which overrides .env, instead
+  of adding "x" to the key in the file, so the real key was never touched):
+  NEBIUS_API_KEY=invalid-demo-key-x PORT=3202 NEBIUS_BASE_URL=https://api.tokenfactory.nebius.com/v1/ NEBIUS_MODEL=Qwen/Qwen3-30B-A3B-Instruct-2507 SANAD_DB=:memory: node src/index.js
+  node nebius-proof.js http://localhost:3202  -> run-B-fallback.txt
+
+Results:
+  Run A: the incident got the template at once (inbox and mosque queue), then
+         text.source = "ai" and a delivery with language_source "ai", result "delivered".
+  Run B: text.source stays "template"; delivery result "failed: Nebius HTTP 401";
+         server log: "S7: kept template for INC-... (Nebius HTTP 401)".

@@ -1,0 +1,46 @@
+# Run A: real Nebius call, 2026-12-19 15:23:40 MPST, node v24.21.0
+# Server (in server/): PORT=3201 NEBIUS_BASE_URL=https://api.tokenfactory.nebius.com/v1/ NEBIUS_MODEL=Qwen/Qwen3-30B-A3B-Instruct-2507 SANAD_DB=:memory: node src/index.js
+#   NEBIUS_API_KEY=**** (real key read from server/.env by the server; masked, never printed)
+# Then: node nebius-proof.js http://localhost:3201
+
+trip TRIP-3F2892E5 help {"incident_id":"INC-261219-PL94","received_at":1797665021495}
+0 INC-261219-PL94 text_source= template
+1 INC-261219-PL94 text_source= ai
+{
+  "id": "INC-261219-PL94",
+  "text": {
+    "en": "Aina (demo) asked for help. Reason: Help requested by driver. Last known spot at 15:23:41 MYT, within about 15 m. This is not a crash site. The mosque team has been told at the same time.",
+    "bm": "Aina (demo) meminta bantuan. Sebab: Help requested by driver. Lokasi terakhir diketahui pada 15:23:41 MYT, dalam lingkungan 15 m. Ini bukan lokasi kemalangan. Pasukan masjid telah dimaklumkan pada masa yang sama.",
+    "source": "ai"
+  },
+  "deliveries": [
+    {
+      "at": 1797665021495,
+      "channel": "inbox",
+      "recipient": "Mum (demo)",
+      "kind": "initial",
+      "language_source": "template",
+      "result": "delivered"
+    },
+    {
+      "at": 1797665021495,
+      "channel": "coordinator_queue",
+      "recipient": "Mosque team",
+      "kind": "initial",
+      "language_source": "template",
+      "result": "delivered"
+    },
+    {
+      "at": 1797665024914,
+      "channel": "inbox",
+      "recipient": "Mum (demo)",
+      "kind": "ai_update",
+      "language_source": "ai",
+      "result": "delivered"
+    }
+  ]
+}
+
+# Server log (stdout/stderr):
+SANAD server on http://localhost:3201
+Nebius key found
