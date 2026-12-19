@@ -283,6 +283,31 @@ function addImpact(db, tripId, body, now) {
   return { event_id: eventId, received_at: now, cancel_deadline: deadline };
 }
 
+/**
+ * Which alert episode a new alert on this trip belongs to (Req 7.1, 7.2).
+ * Open alert: the same episode. Only closed ones: a new episode (freshKey). None: the default.
+ */
+function episodeKeyFor(db, tripId, freshKey) {
+  const open = db.prepare(`SELECT episode_key FROM incidents WHERE trip_id = ? AND coord_status != 'resolved'
+                           ORDER BY created_at DESC LIMIT 1`).get(tripId);
+  if (open) return open.episode_key;
+  const anyOld = db.prepare('SELECT 1 FROM incidents WHERE trip_id = ? LIMIT 1').get(tripId);
+  return anyOld ? freshKey : undefined;
+}
+
+/**
+ * Marks all evidence that reached the server at or before `at` as resolved.
+ * The worker calls this when the mosque team closes a case, so the same
+ * event can't open a new alert. New evidence after `at` is evaluated normally.
+ */
+function resolveEvidenceUpTo(db, tripId, at, by, now) {
+  const a = db.prepare(`UPDATE trip_impacts SET resolved_at = ?, resolved_by = ?
+      WHERE trip_id = ? AND resolved_at IS NULL AND received_at <= ?`).run(now, by, tripId, at).changes;
+  const h = db.prepare(`UPDATE trip_heartbeats SET resolved_at = ?, resolved_by = ?
+      WHERE trip_id = ? AND resolved_at IS NULL AND received_at <= ?`).run(now, by, tripId, at).changes;
+  return Number(a) + Number(h);
+}
+
 // ---- driver actions: I'm safe, Get help now, End Trip ----
 
 function priorAction(db, tripId, kind, requestId) {
@@ -349,11 +374,7 @@ function help(db, tripId, body, now) {
   if (source !== 'get_help_now' && source !== 'manual_sos') throw httpError(400, 'bad_source');
   const description = text(body.description, 'description', 500);
 
-  const open = db.prepare(`SELECT episode_key FROM incidents WHERE trip_id = ? AND coord_status != 'resolved'
-                           ORDER BY created_at DESC LIMIT 1`).get(tripId);
-  const anyOld = db.prepare('SELECT 1 FROM incidents WHERE trip_id = ? LIMIT 1').get(tripId);
-  // Open alert: same episode. Only closed ones: a new episode. None: the default episode.
-  const episodeKey = open ? open.episode_key : (anyOld ? 'help-' + requestId : undefined);
+  const episodeKey = episodeKeyFor(db, tripId, 'help-' + requestId);
 
   const lastHb = db.prepare(`SELECT battery_pct, signal FROM trip_heartbeats WHERE trip_id = ? AND live = 1
                              ORDER BY seq DESC LIMIT 1`).get(tripId);
@@ -446,5 +467,5 @@ function listHeartbeats(db, tripId) {
 module.exports = {
   DEFAULT_CONFIG, ensureSchema, httpError,
   startTrip, getTrip, getLastFix, addHeartbeat, addImpact, cancel, help, endTrip,
-  listActiveTrips, getEvidence, listHeartbeats,
+  listActiveTrips, getEvidence, listHeartbeats, episodeKeyFor, resolveEvidenceUpTo,
 };

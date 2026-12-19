@@ -13,14 +13,25 @@ npm test           # 8 tests
 
 The dev server mounts trips, the Contact Inbox and the Coordinator View on one in-memory database, so the whole flow runs together. It allows CORS (dev only). If `server/simulator/public` exists, it is served at `/simulator/`. Needs Node 22.13 or newer (built-in SQLite).
 
-## Mount in the S1 server
+## In the S1 server
 
-```js
-const trips = require('./trips/router');
-app.use(trips({ db, now: () => clock.now(), simulated: () => clock.isSimulated() }));
+`server/src/app.js` mounts this router, the Contact Inbox and the Coordinator View on one database, and serves `server/simulator/public` at `/simulator/` if it exists. `server/src/db.js` creates the tables through `ensureSchema`. The S3 worker (`server/src/worker.js`) reads these tables and raises alerts with the incidents store.
+
+```
+cd server
+npm install
+npm start          # http://localhost:3000 (PORT to change)
+npm test           # S1, S3 flow, S2 and incidents tests
 ```
 
-Same `db` as the incidents router. The router creates its own tables (and the incidents tables) if missing. Optional `config` overrides the defaults below.
+If `server/data/sanad.db` was made before this change, delete it (demo data only).
+
+```js
+const trips = require('../trips/router');
+app.use(trips({ db, now: () => clock.now(), simulated: () => clock.state().simulated, config }));
+```
+
+The router creates its own tables (and the incidents tables) if missing. Optional `config` overrides the defaults below.
 
 ## Endpoints
 
@@ -51,6 +62,8 @@ A missing reading is stored as null. A reading of the wrong type is a 400, never
 | `listActiveTrips(db)` | Active trip rows, oldest first, with `config` parsed. |
 | `getEvidence(db, tripId)` | `{ trip_id, status, last_received_at, heartbeats, impacts, slowdowns, high_g }`. `heartbeats`: live ones only, in `seq` order, each with `received_at`. `impacts`: not yet resolved by "I'm safe", each with `received_at` and `cancel_deadline`. `slowdowns`: unresolved live heartbeats with `abrupt_slowdown`. `high_g`: unresolved live heartbeats with `peak_g` above the threshold. |
 | `listHeartbeats(db, tripId)` | Every heartbeat, live or audit-only, in arrival order. |
+| `episodeKeyFor(db, tripId, freshKey)` | The episode a new alert joins: the open one, else `freshKey` if the trip only has closed cases, else the default. |
+| `resolveEvidenceUpTo(db, tripId, at, by, now)` | Resolves all evidence received at or before `at`. The worker calls it when the mosque team closes a case. |
 | `DEFAULT_CONFIG` | The four client config values. |
 
 The worker should use `received_at` (server time) for every deadline (Req 4.1).
