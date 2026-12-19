@@ -12,7 +12,7 @@ Mounted in `server/src/app.js`. `npm start`, then open `/responder`. **Demo resp
 
 - **Verified responder** (a signed-in member of a verified T1 organisation, the same rule as T10):
   - names and exact places of each person's latest answer that has a shared place
-  - health needs on need-help pins
+  - health only on a need their own organisation has taken ("on the case", the T2 rule): what was typed with the answer, plus the person's T2 medical ID while "attach health needs" is on. Everyone else sees `has_health_info: true|false` only.
   - resources: relief centres, supply points, and offers from "safe and can help"
 - **Public** (`GET /api/responder/public`, no sign-in):
   - counts per ~1 km cell (0.01° grid; the cell's bounds, never a person's place)

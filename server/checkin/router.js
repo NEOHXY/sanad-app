@@ -27,6 +27,8 @@ function checkinRouter({ db, now = () => Date.now(), demoRoutes = false }) {
   r.post('/api/checkin/families', wrap((q, s) => s.status(201).json(store.createFamily(db, who(q), q.body || {}, now()))));
   r.post('/api/checkin/families/join', wrap((q, s) =>
     s.json(store.joinFamily(db, who(q), (q.body || {}).code, q.body || {}, now()))));
+  // Signed in: the board is your T2 trusted contacts who accepted (both ways).
+  r.get('/api/checkin/family', required, wrap((q, s) => s.json(store.contactsBoard(db, q.user.id))));
   r.get('/api/checkin/families/:id', wrap((q, s) => s.json(store.familyBoard(db, who(q), q.params.id))));
 
   r.get('/api/checkin/map', required, wrap((q, s) => s.json(store.responderMap(db, q.user, { warningId: q.query.warning_id }))));

@@ -47,11 +47,11 @@
 const T = {
   en: { title: 'Responder map', asResponder: 'Demo responder', asPublic: 'Public view', responder: 'Verified responder (demo)', public: 'Public: area totals only',
     tapNear: 'Responders: tap the map to list what is near that spot.', assign: 'Assign to us', release: 'Release', done: 'Mark done',
-    assigned: 'Assigned to', waiting: 'waiting', min: 'min', needs: 'Need help', near: 'Near this spot', health: 'Health', water: 'Water', with: 'With',
+    assigned: 'Assigned to', waiting: 'waiting', min: 'min', needs: 'Need help', near: 'Near this spot', health: 'Health', takeToSee: 'assign to see', water: 'Water', with: 'With',
     centre: 'Relief centre', supply: 'Supply point', offer: 'Offer', safe: 'Safe', urg: { now: 'Now', today: 'Today', can_wait: 'Can wait' } },
   bm: { title: 'Peta responder', asResponder: 'Responder demo', asPublic: 'Paparan awam', responder: 'Responder disahkan (demo)', public: 'Awam: jumlah kawasan sahaja',
     tapNear: 'Responder: ketik peta untuk senarai berhampiran tempat itu.', assign: 'Ambil tugasan', release: 'Lepaskan', done: 'Selesai',
-    assigned: 'Diambil oleh', waiting: 'menunggu', min: 'min', needs: 'Perlukan bantuan', near: 'Berhampiran tempat ini', health: 'Kesihatan', water: 'Air', with: 'Bersama',
+    assigned: 'Diambil oleh', waiting: 'menunggu', min: 'min', needs: 'Perlukan bantuan', near: 'Berhampiran tempat ini', health: 'Kesihatan', takeToSee: 'ambil tugasan untuk lihat', water: 'Air', with: 'Bersama',
     centre: 'Pusat pemindahan', supply: 'Titik bekalan', offer: 'Tawaran', safe: 'Selamat', urg: { now: 'Segera', today: 'Hari ini', can_wait: 'Boleh tunggu' } },
 };
 let lang = localStorage.getItem('sanad.lang') === 'bm' ? 'bm' : 'en';
@@ -88,6 +88,14 @@ async function load() {
   draw();
 }
 
+// Health shows only on needs our organisation has taken (T2: on the case).
+function healthText(h) {
+  if (!h) return '';
+  const parts = [];
+  if (h.typed && h.typed.needs.length) parts.push(h.typed.needs.join(', '));
+  if (h.medical_id) parts.push(['blood_type', 'allergies', 'conditions', 'medicines'].map((k) => h.medical_id[k]).filter(Boolean).join(' · '));
+  return parts.filter(Boolean).join(' · ');
+}
 function pin(p, color, html) { L.circleMarker([p.place.lat, p.place.lng], { radius: 9, color, fillOpacity: 0.85 }).bindPopup(html).addTo(layer); }
 
 function draw() {
@@ -113,7 +121,7 @@ function draw() {
     return;
   }
   for (const n of last.needs) {
-    const h = n.health ? `<br>${t.health}: ${esc(n.health.needs.join(', '))}` : '';
+    const h = n.health ? `<br>${t.health}: ${esc(healthText(n.health))}` : '';
     pin(n, '#c62828', `<b>${esc(n.name || '?')}</b> · ${esc(t.urg[n.urgency])}<br>${t.water}: ${esc(n.water || '-')}${h}`);
   }
   for (const s of last.safe) pin(s, '#1b7f3b', `<b>${esc(s.name || '?')}</b> · ${t.safe}`);
@@ -126,7 +134,7 @@ function draw() {
     const btns = !a ? `<button data-a="assign" data-id="${n.id}">${t.assign}</button>`
       : a.status === 'assigned' ? `<button data-a="done" data-id="${n.id}">${t.done}</button> <button data-a="release" data-id="${n.id}">${t.release}</button>` : '';
     return `<div class="card ${n.urgency} ${a && a.status === 'done' ? 'done' : ''}"><b>${esc(t.urg[n.urgency])}</b> · ${esc(n.name || '?')}
-      <div class="meta">${t.waiting} ${mins} ${t.min} · ${t.with}: ${esc(Object.entries(n.with).map(([k, v]) => v + ' ' + k).join(', ') || '-')}${n.health ? ' · ' + t.health + ': ' + esc(n.health.needs.join(', ')) : ''}</div>
+      <div class="meta">${t.waiting} ${mins} ${t.min} · ${t.with}: ${esc(Object.entries(n.with).map(([k, v]) => v + ' ' + k).join(', ') || '-')}${n.health ? ' · ' + t.health + ': ' + esc(healthText(n.health)) : n.has_health_info ? ' · ' + t.health + ': ' + t.takeToSee : ''}</div>
       ${a ? `<div class="meta">${t.assigned} ${esc(a.org_name)} (${esc(a.status)})</div>` : ''}${btns}</div>`;
   };
   let html = `<h3>${t.needs}</h3>` + last.needs.map(card).join('');

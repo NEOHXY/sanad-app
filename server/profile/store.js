@@ -271,4 +271,5 @@ module.exports = {
   SLOTS, BLOOD_TYPES, CONSENTS, MEDICAL_FIELDS,
   ensureSchema, ownProfile, setContact, removeContact, answerInvite, setMedical, setConsent,
   coordinatorView, assignResponder, unassignResponder, viewProfile, alertContacts, isVerifiedResponder,
+  consent, medical, // read-only, for T10/T11 (check-in place consent, health for the org on the case)
 };
