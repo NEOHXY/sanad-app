@@ -9,6 +9,8 @@ const coordinatorRouter = require('../incidents/coordinator');
 const volunteerRouter = require('../incidents/volunteer');
 const outreachRouter = require('../outreach/router');
 const profileRouter = require('../profile/router');
+const warningsRouter = require('../warnings/router');
+const checkinRouter = require('../checkin/router');
 
 // Builds the Express app with every router on one database:
 //   S2 → /api/trips: trips, heartbeats, impact, cancel, help, end   (Neoh)
@@ -65,6 +67,8 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   app.use(volunteerRouter({ db, now, simulated }));
   app.use(outreachRouter({ db, now }));   // T6: push outside the app, 999 card (also mounts T18 push routes)
   app.use(profileRouter({ db, now }));
+  app.use(warningsRouter({ db, now, demoRoutes: true }));   // T9 flood warnings
+  app.use(checkinRouter({ db, now, demoRoutes: true }));    // T10 flood check-in
 
   const simulatorDir = path.join(__dirname, '..', 'simulator', 'public');
   if (fs.existsSync(simulatorDir)) app.use('/simulator', express.static(simulatorDir));
