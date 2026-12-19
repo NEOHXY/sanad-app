@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanad · Allocate</title><link rel="stylesheet" href="/allocate-assets/common.css"></head>
+<body>
+<header><h1 id="title"></h1><span class="tag demo" id="demo"></span><div class="lang" id="lang"></div></header>
+<div class="acting"><span id="acting"></span><select id="org"></select></div>
+<main>
+  <section class="card"><h2 id="h-stock"></h2><div id="stock"></div></section>
+  <section class="card"><h2 id="h-plan"></h2><p class="note" id="plan-note"></p><div id="plan"></div><div class="err" id="err"></div></section>
+  <section class="card"><h2 id="h-short"></h2><div id="short"></div></section>
+</main>
+<script src="/allocate-assets/common.js"></script>
+<script>
+const { t, item, dur, esc, api } = SANAD;
+const $ = id => document.getElementById(id);
+let data = null;
+let org = new URLSearchParams(location.search).get('org') || localStorage.getItem('sanad.org') || '';
+
+async function load() {
+  try {
+    data = await api('/api/allocate?org=' + encodeURIComponent(org));
+    $('err').textContent = '';
+  } catch (e) { $('err').textContent = e.message; }
+  draw();
+}
+
+function why(r) {
+  return r.map(x => x.rule === 'urgency' ? `${t('why_urgency')}: ${t(x.value)}`
+    : x.rule === 'health_need' ? t('why_health')
+    : x.rule === 'people' ? `${x.value} ${t('why_people')}`
+    : `${dur(x.value)} ${t('why_waiting')}`).join(' · ');
+}
+
+function draw() {
+  $('title').textContent = t('allocate');
+  $('demo').textContent = t('demo');
+  $('acting').textContent = t('acting');
+  $('h-stock').textContent = t('stock');
+  $('h-plan').textContent = t('plan');
+  $('plan-note').textContent = t('plan_note');
+  $('h-short').textContent = t('shortages');
+  if (!data) return;
+
+  const items = ['food_pack', 'water', 'blanket', 'hygiene_kit'];
+  $('stock').innerHTML = `<table><tr><th>${t('centre')}</th>${items.map(i => `<th class="n">${esc(item(i))}</th>`).join('')}</tr>` +
+    data.centres.map(c => `<tr><td>${esc(c.name)}</td>${items.map(i => `<td class="n">${c.stock[i]}</td>`).join('')}</tr>`).join('') + '</table>';
+
+  const needs = Object.fromEntries(data.needs.map(n => [n.id, n]));
+  const lines = data.plan.lines;
+  const taken = data.needs.filter(n => n.taken_by && n.taken_by !== data.org && !n.met);
+  const met = data.needs.filter(n => n.met);
+  let html = lines.map(l => {
+    const n = needs[l.need_id];
+    const asked = Object.entries(n.still_needed).map(([k, v]) => `${v} ${esc(item(k))}`).join(', ');
+    const take = l.take.map(x => `${x.qty} ${esc(item(x.item))} · ${esc(x.centre)}`).join('<br>');
+    const short = Object.entries(l.short).map(([k, v]) => `${v} ${esc(item(k))}`).join(', ');
+    return `<div class="line">
+      <div><b>${l.rank}. ${esc(n.area)}</b> · ${asked}</div>
+      <div><span class="tag ${n.urgency}">${t(n.urgency)}</span>${n.health_need ? `<span class="tag health">${t('health')}</span>` : ''}${n.taken_by ? `<span class="tag taken">${t('taken')} ${esc(n.taken_by)}</span>` : ''}</div>
+      <div class="why">${why(l.reasons)}</div>
+      <div class="take">${take ? `${t('from')}:<br>${take}` : t('no_stock')}</div>
+      ${short ? `<div class="short">${t('short')}: ${short}</div>` : ''}
+      <div class="row"><button class="pill primary" data-alloc="${n.id}" ${l.take.length ? '' : 'disabled'}>${t('allocate_btn')}</button></div>
+    </div>`;
+  }).join('');
+  html += taken.map(n => `<div class="line"><b>${esc(n.area)}</b> <span class="tag taken">${t('taken')} ${esc(n.taken_by)}</span></div>`).join('');
+  html += met.map(n => `<div class="line"><b>${esc(n.area)}</b> · ${n.people} ${t('people')} <span class="tag ok">${t('met')}</span>${n.taken_by ? `<span class="tag taken">${t('taken')} ${esc(n.taken_by)}</span>` : ''}</div>`).join('');
+  $('plan').innerHTML = html || `<div class="empty">${t('no_needs')}</div>`;
+
+  const sh = Object.entries(data.plan.shortages);
+  const posted = Object.fromEntries(data.programs.map(p => [p.item, p]));
+  $('short').innerHTML = sh.length ? sh.map(([k, v]) => {
+    const p = posted[k];
+    return `<div class="line"><div><b>${v} ${esc(item(k))}</b></div>
+      <div class="row"><input type="number" min="1" value="${v}" id="q-${k}">
+      <button class="pill primary" data-post="${k}">${t('post')}</button>
+      ${p ? `<span class="tag ok">${t('posted')}</span> <a href="${esc(p.share_url)}">${t('share')}</a>` : ''}</div></div>`;
+  }).join('') : `<div class="empty">${t('no_short')}</div>`;
+}
+
+document.addEventListener('click', async e => {
+  const a = e.target.dataset.alloc, p = e.target.dataset.post;
+  if (!a && !p) return;
+  e.target.disabled = true;
+  try {
+    if (a) await api(`/api/allocate/needs/${a}/allocate`, { org });
+    else await api('/api/allocate/shortages', { org, item: p, qty: Number($('q-' + p).value) });
+    $('err').textContent = '';
+  } catch (err) { $('err').textContent = err.message; }
+  load();
+});
+
+$('org').addEventListener('change', e => { org = e.target.value; localStorage.setItem('sanad.org', org); load(); });
+
+(async () => {
+  SANAD.mountLang($('lang'));
+  SANAD.onLang(draw);
+  const { orgs } = await api('/api/allocate/orgs');
+  if (!orgs.includes(org)) org = orgs[0];
+  $('org').innerHTML = orgs.map(o => `<option ${o === org ? 'selected' : ''}>${esc(o)}</option>`).join('');
+  load();
+  setInterval(load, 5000);
+})();
+</script>
+</body></html>
