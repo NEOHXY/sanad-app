@@ -8,7 +8,7 @@
 sanad-app/
 ├── .kiro/               Kiro specs, steering docs and hooks
 ├── docs/                Design notes (roles-and-flows.md, etc.)
-├── server/              The only running code today
+├── server/              All running code: one Express app, one SQLite file
 ├── final.md             Team plan and hackathon spec (Appendix A = requirements.md)
 └── README.md            Project overview
 ```
@@ -27,8 +27,13 @@ sanad-app/
 │   ├── tech.md               Stack, testing, Nebius, secrets.
 │   └── structure.md          This file. Folders and what lives where.
 ├── hooks/
-│   └── post-edit-server-test.md   Run server tests after edits under server/.
-└── agents/              Reserved for future Kiro agent configs.
+│   ├── post-edit-server-test.json   The hook, in Kiro's format: PostToolUse on write → server tests.
+│   └── post-edit-server-test.md     What the hook does and why.
+└── agents/
+    └── sanad-default.json           Agent profile with the same test hook (older form).
+
+Other specs (accounts-orgs, activity-push, aid-delivered, allocate, programs-giving, request-aid,
+safe-routes, volunteer-tasks, zakat) sit next to crash-sos, each with requirements, design and tasks.
 ```
 
 ## `server/`
@@ -96,6 +101,32 @@ Tables created on startup (`server/trips/store.js` → `server/incidents/store.j
 `trips`, `trip_heartbeats`, `trip_impacts`, `trip_actions`, `incidents`, `incident_timeline`, `incident_deliveries`.
 
 The worker (`server/src/worker.js`) reads from the `trips` module tables and writes through the `incidents` module store. `server/src/db.js` does not define its own schema; it delegates entirely to `trips.ensureSchema(db)`.
+
+## Other modules in `server/`
+
+Each folder has `router.js`, `store.js`, a `README.md`, a `test/` folder and, for pages, `public/`.
+
+| Folder | Ticket | Mounted in `src/app.js` |
+|---|---|---|
+| `outreach/` | T6 (with T18 push routes): push outside the app, 999 script card | yes |
+| `profile/` | T2: trusted contacts, medical ID, consent | yes |
+| `accounts/` | T1: sign-in, organisations, verification | yes |
+| `warnings/` | T9: flood warnings | yes |
+| `checkin/` | T10: flood check-in, family board | yes |
+| `responder/` | T11: responder map | yes |
+| `hazards/` | T23: hazard reports | yes |
+| `programs/` | T14: programs, pledges, QR receipts | yes |
+| `share/` | T16: share cards at `/p/<id>` | yes |
+| `relay/` | T19: offline SOS by QR | yes |
+| `incidents/volunteer.js`, `incidents/roles.js` | T7: volunteer tasks (roles.js is a demo list of volunteers) | yes |
+| `activity/` | T18: Activity list and push switches | no, runs on its own |
+| `aid/` | T24: request aid, NGO review | no, runs on its own |
+| `aid-delivered/` | T13: delivered, received | no, runs on its own |
+| `allocate/` | T12: stock against need | no, runs on its own |
+| `saferoute/` | T21: official centres, safe routes | no, runs on its own |
+| `zakat/` | T15: Zakat and Sadaqah links | no, runs on its own |
+
+A module that is not mounted has its own `dev-server.js` and README, and its own tests are not part of `npm test`. The one exception is `server/test/aid-together.test.js`, which runs `aid/` and `aid-delivered/` on one database. The `programs` table name is used by both `programs/` and `allocate/`, so `allocate/` cannot share a database with `programs/` until that is resolved.
 
 ## What lives where — quick reference
 

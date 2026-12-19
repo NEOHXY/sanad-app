@@ -2,7 +2,7 @@
 
 **Spec:** `.kiro/specs/crash-sos/requirements.md`
 **Date:** 19 December 2026
-**Status:** S1–S7 on main (PR #47 merged S2, S5, S6 with S1; S3 worker reads S2 tables; S4 simulator at `/simulator/`; S7 Nebius rewrite live). S8 to do.
+**Status:** S1–S7 on main (PR #47 merged S2, S5, S6 with S1; S3 worker reads S2 tables; S4 simulator at `/simulator/`; S7 Nebius rewrite live). S8: README, tests and sponsor evidence are in the repo; the video, the Nebius log proof and the form still need a person. Other modules (T1 to T23) are listed in `.kiro/steering/structure.md`.
 
 ---
 

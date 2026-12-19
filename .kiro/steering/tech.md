@@ -6,7 +6,7 @@
 
 | Layer | Choice |
 |---|---|
-| Runtime | Node.js ≥ 20 |
+| Runtime | Node.js ≥ 22.13 (`engines` in `server/package.json`; checked with Node 24) |
 | Framework | Express 4 |
 | Database | SQLite via `better-sqlite3` |
 | Test runner | `node --test` (built in, no extra package) |
@@ -24,16 +24,16 @@
 
 ### SQLite
 
-- Schema is in `server/src/db.js`. Every `CREATE TABLE` uses `IF NOT EXISTS`.
+- Each module creates its own tables in its `store.js` (`ensureSchema`), and `server/src/db.js` opens the file and calls the first of them. Every `CREATE TABLE` uses `IF NOT EXISTS`.
 - All writes go through `better-sqlite3` synchronous calls. No async database layer.
-- Do not add columns or tables outside `db.js` without updating `TABLES` and the S1 test.
+- A table that belongs to the core Crash SOS record goes in `TABLES` in `server/src/db.js` and in the S1 test. Other modules own their own tables.
 
 ### Tests
 
 - Run with `npm --prefix server test` from the repo root, or `npm test` from `server/`.
-- Test files go in `server/test/` and end in `.test.js`.
+- Test files end in `.test.js`. The joined-server tests are in `server/test/`; each module keeps its own in `server/<module>/test/`. `npm test` lists the folders in `server/package.json`, so add a new module's folder there.
 - Use `node:test` and `node:assert/strict`. No test framework packages.
-- Use `:memory:` for the database in every test. Never read or write `server/data/` in a test.
+- Use `:memory:` for the database in every test (a temp file only when the test is about restarting). Never read or write `server/data/` in a test.
 - Keep tests fast: no real network calls, no sleep, use the demo clock to advance time.
 
 ### Nebius Token Factory
