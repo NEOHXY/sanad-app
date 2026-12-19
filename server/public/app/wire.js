@@ -7,7 +7,7 @@
 
   // Show the 390 px screen in the middle of a laptop screen.
   var css = document.createElement('style');
-  css.textContent = 'html{background:#D9D9DD}body{display:flex;justify-content:center;min-height:100vh;background:#D9D9DD}' +
+  css.textContent = 'html{background:#D9D9DD}body{display:flex;justify-content:center;height:100dvh;overflow:hidden;margin:0;background:#D9D9DD}' +
     '.sanad-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:14px;padding:10px 16px;font:14px Arial,sans-serif;z-index:99;max-width:340px;text-align:center}';
   document.head.appendChild(css);
 
@@ -63,7 +63,7 @@
     sendSOS('manual_sos', sessionStorage.getItem('sanad-story') === 'flood' && sessionStorage.getItem('sanad-flood') ? sessionStorage.getItem('sanad-flood') : 'SOS from Report an incident (voice or typed).').then(function (r) {
       if (h) h.textContent = 'Help requested';
       setAll('…', r.at);
-      toast('SOS on the server: ' + r.id);
+      toast('SOS sent · ' + r.id);
     }).catch(function (e) {
       console.warn(e);
       if (h) { h.textContent = 'Not delivered'; h.style.color = '#B91C1C'; }
@@ -117,7 +117,7 @@
       sosReady(r.id);
       if (sub) sub.textContent = subText.replace('10:12', r.at);
       setAll('10:12', r.at);
-      toast('SOS on the server: ' + r.id + ' · open /inbox or /coordinator');
+      toast('SOS sent · ' + r.id);
     }).catch(function (e) {
       console.warn(e);
       if (h) { h.textContent = 'Not delivered'; h.style.color = '#B91C1C'; }
@@ -295,6 +295,34 @@
   });
 
   if (page === 'Receipt') ready(function () { var g = sessionStorage.getItem('sanad-gift'); if (g) setAll('2 bags × Rice 5 kg', g); });
+
+  var NAV_HTML = "<div style=\"background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 22px; padding: 4px 6px; display: flex; align-items: center; flex-shrink: 0\"><a href=\"Home.dc.html\" style=\"flex: 1; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; font-weight: 600; color: #111111\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#111111\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 11l8-7 8 7v9h-5v-6H9v6H4z\"></path></svg>Home</a><a href=\"Programs.dc.html\" style=\"flex: 1; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; font-weight: 600; color: #6B6B6B\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#6B6B6B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z\"></path></svg>Give</a><a href=\"InboxList.dc.html\" style=\"flex: 1; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; font-weight: 600; color: #6B6B6B\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#6B6B6B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2\"></path></svg>Activity</a><a href=\"#\" style=\"flex: 1; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; font-size: 11px; font-weight: 600; color: #6B6B6B\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#6B6B6B\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"></circle><path d=\"M4 21a8 8 0 0 1 16 0\"></path></svg>Me</a></div>";
+  // Fit one phone screen: the page scrolls inside, the bottom nav stays put.
+  ready(function () {
+    var root = Array.prototype.filter.call(document.querySelectorAll('body div'), function (d) { return /width: 390px/.test(d.getAttribute('style') || ''); })[0];
+    if (!root) return;
+    root.id = 'sanad-screen';
+    // Tab screens without the design's nav get the same nav as Home.
+    var TAB = { Programs: 1, InboxList: 2 };
+    if (TAB[page] !== undefined && !Array.prototype.some.call(document.querySelectorAll('a'), function (a) { return a.innerText.trim() === 'Activity'; })) {
+      var holder = document.createElement('div'); holder.innerHTML = NAV_HTML;
+      var nav0 = holder.firstElementChild; root.appendChild(nav0);
+      Array.prototype.forEach.call(nav0.querySelectorAll('a'), function (a, i) {
+        var on = i === TAB[page], c = on ? '#111111' : '#6B6B6B';
+        a.style.color = c; var sv = a.querySelector('svg'); if (sv) sv.setAttribute('stroke', c);
+      });
+    }
+    root.style.width = 'min(390px, 100vw)';
+    root.style.height = '100dvh'; root.style.maxHeight = '100dvh'; root.style.minHeight = '0';
+    root.style.overflowY = 'auto'; root.style.overflowX = 'hidden';
+    Array.prototype.forEach.call(root.children, function (c) { if (c.style.flexGrow !== '1') c.style.flexShrink = '0'; });
+    root.style.paddingBottom = 'max(' + (getComputedStyle(root).paddingBottom || '0px') + ', env(safe-area-inset-bottom))';
+    var act = Array.prototype.filter.call(document.querySelectorAll('a'), function (a) { return a.innerText.trim() === 'Activity' || a.innerText.trim() === 'Aktiviti'; })[0];
+    if (act) {
+      var nav = act.parentElement; while (nav && nav.parentElement !== root) nav = nav.parentElement;
+      if (nav) { nav.style.position = 'sticky'; nav.style.bottom = '0'; nav.style.zIndex = '20'; nav.style.marginTop = 'auto'; nav.style.flexShrink = '0'; }
+    }
+  });
 
   // ---- Make the design's static controls work for the demo ----
   ready(function () {
