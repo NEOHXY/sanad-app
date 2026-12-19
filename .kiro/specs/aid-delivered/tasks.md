@@ -1,0 +1,35 @@
+# Tasks: Aid delivered (T13)
+
+Written after the first version of the code, to document it and plan the remaining work.
+
+[x] means the work is visible in the code. Test results are not claimed (TODO verify by running `npm test`).
+
+1. [x] Create the tables `aid_cases` and `aid_timeline` when the router mounts (R6.1)
+2. [x] `openCase` with area and person checks and idempotent `needRef` (R6.2, R6.3, R9.1)
+3. [x] `allocateCase` and `POST /allocate`, also for sending help again (R3.5, R9.2)
+4. [x] `markDelivered` with a six-character receipt code, status check, no close (R1.1 to R1.5)
+5. [x] `markReceived` that closes the case, with code check ignoring case (R2.2 to R2.5)
+6. [x] `markNotReceived` that keeps the case open, clears the code, restarts the wait (R3.1 to R3.4)
+7. [x] `closeByNgo` with a required reason and name (R4.1 to R4.3)
+8. [x] Refuse every change on a closed case (R4.4, R4.5)
+9. [x] Timeline entries for each action (R6.1)
+10. [x] 404 for an unknown case id (R6.4)
+11. [x] Waiting view with the 1, 3, 6, 12 hour choice and default 6 (R5.1 to R5.7)
+12. [x] Waiting view returns area totals only (R5.4, R5.5, R8.1 for this view)
+13. [x] NGO and helper page with waiting view, case list, Delivered, Send help again, Close case (R7.1)
+14. [x] Person page with code, Received, Nothing came, and the NGO close reason (R2.1, R4.6, R7.2)
+15. [x] EN / BM switch and "Simulated time" label (R7.3, R7.4)
+16. [x] Demo route and "(demo)" labels (R7.5)
+17. [x] Pages refresh every 2 seconds (R7.6)
+18. [x] Mountable router and stand-alone runner (R9.3)
+19. [x] Seven tests in `test/aid.test.js` (R1 to R6)
+20. [ ] Run `npm test` and record the result (TODO verify)
+21. [ ] Add tests for the demo route, `hours` fallback and the person and NGO pages (R5.7, R7)
+22. [ ] Make the code required on `received` over the API, and have the person enter or compare it (R2.3)
+23. [ ] Wrap each case change in a transaction (R1.5, R4.5)
+24. [ ] Connect to T12 Allocate when it is merged, and remove the demo allocate button (R9.2)
+25. [ ] Add sign-in and roles from T1: only an NGO member closes, only the person or an NGO member or helper opens a case (R4.7, R8.2, R8.3)
+26. [ ] Stop `GET /api/aid/cases` from giving names and items to the public (R8.1)
+27. [ ] Push the person when "Delivered" is marked, after T18 (R8.4)
+28. [ ] Confirm the default no-help time with an NGO (R5.7)
+29. [ ] Add the SANAD UI v2 screen numbers, the Mobbin links and the Kiro spec name to the issue
