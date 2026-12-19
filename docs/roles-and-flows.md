@@ -66,6 +66,27 @@ All flows share one status line, with the same words and chips everywhere:
 - WHEN a payment is made in the demo THE SYSTEM SHALL show "Demo, no real payment" on the payment screen and the receipt.
 - WHEN a user taps a verified badge THE SYSTEM SHALL show who verified the NGO, when, and what verified means.
 
+## Tools we must use
+
+We have credits for all three, and the video must show how each is used.
+
+- **Kiro:**
+  - One ticket is one Kiro spec: requirements, then design, then tasks.
+  - Generate the steering docs in Kiro once the Flutter project exists.
+  - Add a hook that runs the tests after Kiro's agent edits code.
+  - Commit `.kiro/` with each ticket.
+- **Nebius:**
+  - Use Token Factory, which has an OpenAI-compatible API at `https://api.tokenfactory.nebius.com/v1/`.
+  - It's used by T6 (read and translate reports), T14 (refine the risk rating when online) and T20 (alerts in each reader's language).
+  - Call it from the T0 backend, so the key never ships in the app or the repo.
+  - Check that the credits cover Token Factory, and pick a model tested on Malay and Arabic (TODO verify).
+- **Mobbin:**
+  - Before building a screen, save 2 or 3 reference flows to a shared team collection, and paste the links into the ticket.
+  - Borrow patterns, not looks.
+  - Don't copy other apps' screens into the repo, and show them only briefly in the video.
+
+When you make each issue, add three lines: the Kiro spec's name, the Mobbin links, and whether it uses Nebius.
+
 ## Backlog (one item = one issue ticket)
 
 - **Priority:** P0 is in the 3-minute demo. P1 is next, once every P0 works. P2 is a stretch goal, shown only as simulated, or left on the roadmap.
