@@ -32,6 +32,16 @@ const hooks = {};
 app.locals.hooks = hooks;
 require('./worker').startWorker({ db, clock, config, app, hooks });
 
+// S7 · Nebius: rewrites the template text of new alerts (worker and "Get help now"); template stays on any failure.
+const nebius = require('./nebius').createNebiusClient({
+  apiKey: process.env.NEBIUS_API_KEY,
+  baseUrl: process.env.NEBIUS_BASE_URL || undefined,
+  model: process.env.NEBIUS_MODEL || undefined,
+});
+const aiText = require('./aiText').createAiText({ db, clock, config, nebius }).start(2000);
+hooks.onAlertCreated = (incident) => { aiText.enhance(incident.id); };
+hooks.onReasonAdded = (incident) => { aiText.enhance(incident.id); };
+
 const port = Number(process.env.PORT) || 3000;
 app.listen(port, () => {
   console.log(`SANAD server on http://localhost:${port}`);
