@@ -27,8 +27,8 @@ Today the phone is a web simulator, and all people and places are made up.
 
 | Part | Status | Ticket | Check |
 |---|---|---|---|
-| Server base: Express, SQLite, config, demo clock | Live | S1 | TODO verify: on `main` in `S1-server/`; run its tests |
-| Trips, heartbeats, last location, impact event, "I'm safe", "Get help now", manual SOS, End Trip | Live | S2 | TODO verify: merged to `main` |
+| Server base: Express, SQLite, config, demo clock | Live | S1 | TODO verify: upload to `main` in `server/` finished; run its tests |
+| Trips, heartbeats, last location, impact event, "I'm safe", "Get help now", manual SOS, End Trip | Live | S2 | TODO verify: merged to `main` (built on `claude/s2-trips-api-9271d1`; 8 tests pass) |
 | Worker every 10 s, rules R1 and R2, one alert per incident | Live | S3 | TODO verify: merged, and ★1 to ★4 pass |
 | Web driver simulator, labelled "Simulator" | Live | S4 | TODO verify: merged to `main` |
 | Contact Inbox for the family: alert, last known spot on a street map, status steps, timeline | Live | S5 | TODO verify: merged to `main` (built on `claude/project-thread-czbo49`) |
@@ -60,7 +60,21 @@ Other limits:
 
 You need Node.js. The parts are not joined into one server yet. TODO verify: update this section once S1 to S7 are merged.
 
-**Contact Inbox and Coordinator view (S5, S6).** Works on its own today. Needs Node 22.13 or newer.
+**Trips API with the family inbox and mosque view (S2, S5, S6).** One server, one in-memory database, so the flow runs end to end. Needs Node 22.13 or newer.
+
+```
+cd server/trips
+npm install
+npm start
+npm test
+```
+
+- `npm install` also installs `server/incidents`.
+- Port 3006: the API at `/api/trips`, the family inbox at `/inbox`, the mosque view at `/coordinator`. The simulator shows at `/simulator/` once S4 adds `server/simulator/public`.
+- `npm test` ran 8 tests, all passing, on 19 Dec 2026 with Node 24, on branch `claude/s2-trips-api-9271d1`. TODO verify: S2 and S4 merged to `main`, and `/simulator/` opens.
+- More detail: `server/trips/README.md` (on the S2 branch).
+
+**Contact Inbox and Coordinator view on their own (S5, S6).** Needs Node 22.13 or newer.
 
 ```
 cd server/incidents
@@ -75,10 +89,9 @@ npm test
 - `npm test` ran 14 tests, all passing, on 19 Dec 2026 with Node 24.
 - More detail: [server/incidents/README.md](server/incidents/README.md).
 
-**Server base and demo clock (S1).** On `main` in `S1-server/`. TODO verify: we haven't run it yet.
+**Server base and demo clock (S1).** Being uploaded to `main` in `server/` now. TODO verify: the upload is complete, then run it from the repo root:
 
 ```
-cd S1-server
 npm run setup
 npm start
 npm test
@@ -86,23 +99,13 @@ npm test
 
 - http://localhost:3000 (set `PORT` to change it). Health check: `/api/health`. Demo clock: `/api/demo/clock`.
 
-**Trip API with all pages (S2).** Being built now. TODO verify: commands and pages once S2 is merged.
-
-```
-cd server/trips
-npm install
-npm start
-```
-
-- Port 3006: `/simulator`, `/inbox`, `/coordinator`.
-
-**Nebius key (S7).** Set `NEBIUS_API_KEY` on the server only. S1 reads it from the environment or from `S1-server/server/.env`. Never commit it. Without a key, alerts use the fixed template. TODO verify: there is no `.gitignore` in the repo yet, so add one that ignores `.env` before the repo goes public.
+**Nebius key (S7).** Copy `server/.env.example` to `server/.env`, and put the key in `NEBIUS_API_KEY` there, on the server only. `.gitignore` keeps `.env` out of git. Never commit the key. Without a key, alerts use the fixed template. TODO verify: S7 is merged and reads this file.
 
 ## Tools we used
 
 Work in this repo started on 19 Dec 2026, at the event. We list only what we really used. A `TODO verify` line names the proof we still need. If the proof isn't there by submission, delete that tool.
 
-- **Claude Code:** wrote the code for the shared incident record and Contact Inbox (S5) and the Coordinator view (S6). Its branches start with `claude/`. It is writing the trip API (S2) and the web simulator (S4) now; TODO verify: keep S2 and S4 here only once merged. It also drafted this README, the form answers and the video script.
+- **Claude Code:** wrote the code for the shared incident record and Contact Inbox (S5) and the Coordinator view (S6). Its branches start with `claude/`. It also wrote the trip API (S2) and is writing the web simulator (S4); TODO verify: keep S2 and S4 here only once merged. It also drafted this README, the form answers and the video script.
 - **Claude (claude.ai):** the clickable UI prototype, SANAD UI v2, is a Claude artifact. TODO verify: confirm with whoever made it.
 - **[Kiro](https://kiro.dev):** spec first. The spec is [final.md](final.md) Appendix A, at `.kiro/specs/crash-sos/`. TODO verify: `.kiro/` (requirements, design, tasks) is committed on `main`; it isn't yet. Also name which code Kiro wrote (S1? S3?).
 - **[Nebius Token Factory](https://nebius.com/services/token-factory):** an open model rewrites each alert in English and Malay from the alert's facts only; the template stays if it fails. TODO verify: S7 is merged, and the logs hold one real Nebius output and one template fallback. Name the model.
