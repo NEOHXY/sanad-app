@@ -8,7 +8,7 @@ The blocks follow §11, with one small shift: the flood part ends 3 seconds earl
 
 ## Before you record
 
-- Live part: one screen capture, three windows side by side: **Simulator**, **Contact Inbox**, **Coordinator view**. Use the one server that runs S1 to S6 together, with the worker. TODO verify: which server and port that is once the join is merged. S2's own server on port 3006 has no worker, so ★2 and ★3 can't fire there.
+- Live part: one screen capture, three windows side by side: **Simulator**, **Contact Inbox**, **Coordinator view**. Use the joined server: `npm run setup` and `npm start` at the repo root, then http://localhost:3000/simulator/, `/inbox` and `/coordinator`. TODO verify: `claude/connect-s1-s2` and S4 are merged, so all three pages come from one server. S2's own server on port 3006 has no worker, so ★2 and ★3 can't fire there.
 - Skip the waits with the demo clock or a cut. Keep the "Simulated time" label in view, and add a caption: "Sped up".
 - Put a corner label on every shot: **LIVE BUILD** or **UI PROTOTYPE**.
 - Show only made-up people: Aina (demo), Mum (demo), Ayah (demo), Ustaz Kamal (demo). No real names, numbers or crash footage.

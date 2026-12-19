@@ -27,11 +27,11 @@ Today the phone is a web simulator, and all people and places are made up.
 
 | Part | Status | Ticket | Check |
 |---|---|---|---|
-| Server base: Express, SQLite, config, demo clock | Live | S1 | On `main` in `server/`; 4 tests pass. TODO verify: joined with S2, S5 and S6 in one server |
-| Trips, heartbeats, last location, impact event, "I'm safe", "Get help now", manual SOS, End Trip | Live | S2 | TODO verify: merged to `main` (built on `claude/s2-trips-api-9271d1`; 8 tests pass) |
-| Worker every 10 s, rules R1 and R2, one alert per incident | Live | S3 | `server/src/worker.js` and `rules.js` are on `main`. TODO verify: the worker reads the trips S2 stores, and ★1 to ★4 pass |
-| Web driver simulator, labelled "Simulator" | Live | S4 | Built on `claude/s4-simulator-e61b0b`; 15 tests pass; opens at `/simulator/` on S2's server. TODO verify: merged to `main` |
-| Contact Inbox for the family: alert, last known spot on a street map, status steps, timeline | Live | S5 | TODO verify: merged to `main` (built on `claude/project-thread-czbo49`) |
+| Server base: Express, SQLite, config, demo clock | Live | S1 | On `main` in `server/`. Joined with S2, S3, S5 and S6 on `claude/connect-s1-s2`. TODO verify: that branch merged |
+| Trips, heartbeats, last location, impact event, "I'm safe", "Get help now", manual SOS, End Trip | Live | S2 | In PR #34. TODO verify: merged to `main` |
+| Worker every 10 s, rules R1 and R2, one alert per incident | Live | S3 | On `main`; reads S2's trips on `claude/connect-s1-s2`, with end-to-end tests for R1, R2 and the control case. TODO verify: merged, and ★1 to ★4 pass in the simulator |
+| Web driver simulator, labelled "Simulator" | Live | S4 | Built on `claude/s4-simulator-e61b0b`; 15 tests pass; opens at `/simulator/` on the joined server. TODO verify: merged to `main` |
+| Contact Inbox for the family: alert, last known spot on a street map, status steps, timeline | Live | S5 | In PR #34. TODO verify: merged to `main` |
 | Coordinator view for the mosque team: acknowledge, four checks, assign a volunteer, close the case | Live | S6 | TODO verify: merged, and ★5 passes |
 | Alert text in English and Malay: template first, then a Nebius rewrite of the same entry; template kept if Nebius fails | Live | S7 | TODO verify: merged, and the logs hold one Nebius output and one fallback |
 | Speed, jolt, sharp stop, battery and signal | **Simulated.** The simulator sends them | S4 | TODO verify: simulator shows the "Simulator" label |
@@ -58,38 +58,9 @@ Other limits:
 
 ## How to run it
 
-You need Node.js. The parts are not joined into one server yet. TODO verify: update this section once S1 to S7 are merged.
+You need Node.js 22.13 or newer.
 
-**Trips API with the family inbox and mosque view (S2, S5, S6).** One server and one in-memory database for trips, "Get help now", manual SOS and the two views. It has no worker, so R1 and R2 don't fire here; that needs the join with S1 and S3. Needs Node 22.13 or newer.
-
-```
-cd server/trips
-npm install
-npm start
-npm test
-```
-
-- `npm install` also installs `server/incidents`.
-- Port 3006: the simulator at `/simulator/`, the family inbox at `/inbox`, the mosque view at `/coordinator`, and the API at `/api/trips`. The simulator page comes from `server/simulator/public` (S4).
-- Checked on 19 Dec 2026 with Node 24: S2 ran 8 tests and S4 ran 15 (`cd server/simulator && npm test`), all passing. With both in place, all three pages open. TODO verify: S2 and S4 merged to `main`.
-- More detail: `server/trips/README.md` (on the S2 branch).
-
-**Contact Inbox and Coordinator view on their own (S5, S6).** Needs Node 22.13 or newer.
-
-```
-cd server/incidents
-npm install
-npm start
-npm test
-```
-
-- Family inbox: http://localhost:3005/inbox
-- Mosque team: http://localhost:3005/coordinator
-- Add a made-up alert from a second terminal: `curl -X POST localhost:3005/api/demo/incidents -H "content-type: application/json" -d "{}"`. In Windows PowerShell use `Invoke-RestMethod -Method Post -Uri http://localhost:3005/api/demo/incidents -ContentType application/json -Body '{}'`.
-- `npm test` ran 14 tests, all passing, on 19 Dec 2026 with Node 24.
-- More detail: [server/incidents/README.md](server/incidents/README.md).
-
-**Server base, demo clock and worker (S1, S3).** On `main` in `server/`. Run it from the repo root:
+**Everything together (S1 to S6).** One server runs the trips API, the worker with R1 and R2, the family inbox, the mosque view and the simulator. It is on branch `claude/connect-s1-s2` now, and reaches `main` once PR #34 and that branch are merged. TODO verify: both merged, and S4's simulator is in. From the repo root:
 
 ```
 npm run setup
@@ -97,9 +68,21 @@ npm start
 npm test
 ```
 
-- http://localhost:3000 (set `PORT` to change it). Health check: `/api/health`. Demo clock: `/api/demo/clock`.
-- `npm test` ran 4 tests, all passing, on 19 Dec 2026 with Node 24.
-- It starts the S3 worker, but it doesn't serve the trips API, the inbox or the mosque view yet. TODO verify: once S2, S5 and S6 are joined into this server, make this the one command to run, with the page links.
+- http://localhost:3000. Simulator: `/simulator/`. Family inbox: `/inbox`. Mosque team: `/coordinator`. Demo clock: `/api/demo/clock`. Set `PORT` to change the port.
+- Checked on 19 Dec 2026 with Node 24, on a copy of that branch with S4's simulator added: `npm test` ran 35 tests, all passing (one first run had one test file fail; it passed on every run after). All three pages open. An R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
+- If a `server/data/sanad.db` from before the join is still there, delete it.
+
+**Inbox and mosque view on their own (S5, S6).** A quick look without the rest:
+
+```
+cd server/incidents
+npm install
+npm start
+```
+
+- Family inbox: http://localhost:3005/inbox. Mosque team: http://localhost:3005/coordinator.
+- Add a made-up alert from a second terminal: `curl -X POST localhost:3005/api/demo/incidents -H "content-type: application/json" -d "{}"`. In Windows PowerShell use `Invoke-RestMethod -Method Post -Uri http://localhost:3005/api/demo/incidents -ContentType application/json -Body '{}'`.
+- More detail: [server/incidents/README.md](server/incidents/README.md).
 
 **Nebius key (S7).** Copy `server/.env.example` to `server/.env`, and put the key in `NEBIUS_API_KEY` there, on the server only. `.gitignore` keeps `.env` out of git. Never commit the key. Without a key, alerts use the fixed template. TODO verify: S7 is merged and reads this file.
 
