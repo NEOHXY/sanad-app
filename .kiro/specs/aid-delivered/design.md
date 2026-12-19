@@ -4,7 +4,7 @@ Written after the first version of the code, to document it and plan the remaini
 
 ## Overview
 
-A small Express router with SQLite storage in `server/aid`. A case moves from need to help to delivery to the person's confirmation. Only the person's "Received" or an NGO close with a reason closes a case. A waiting view lists areas with open cases and no help for a set time.
+A small Express router with SQLite storage in `server/aid-delivered`. A case moves from need to help to delivery to the person's confirmation. Only the person's "Received" or an NGO close with a reason closes a case. A waiting view lists areas with open cases and no help for a set time.
 
 ## Architecture
 
@@ -42,7 +42,7 @@ Table `aid_cases`:
 | `closed_by`, `close_reason` | Set on close. `closed_by` is also set on Received |
 | `created_at`, `updated_at` | Times in ms |
 
-Table `aid_timeline`: `id`, `case_id`, `at`, `actor`, `role` (`system`, `ngo`, `helper`, `person`), `action`, `detail`. Actions: `case_opened`, `allocated`, `delivered`, `received`, `not_received`, `closed_by_ngo`.
+Table `aid_case_timeline`: `id`, `case_id`, `at`, `actor`, `role` (`system`, `ngo`, `helper`, `person`), `action`, `detail`. Actions: `case_opened`, `allocated`, `delivered`, `received`, `not_received`, `closed_by_ngo`.
 
 Status flow:
 
@@ -58,9 +58,9 @@ The case view adds `closed` (true for `received` and `closed`) and `waiting_s` (
 
 | Method and path | What it does |
 |---|---|
-| `GET /aid` | NGO and helper page. `?as=Name` sets the acting name |
+| `GET /aid/cases` | NGO and helper page. `?as=Name` sets the acting name |
 | `GET /aid/case/:id` | Person's page |
-| `GET /aid-assets/*` | Static files from `public/` |
+| `GET /aid-delivered-assets/*` | Static files from `public/` |
 | `GET /api/aid/cases` | `{ now, simulated, cases }`, newest first, full detail |
 | `GET /api/aid/cases/:id` | `{ case }` or 404 |
 | `GET /api/aid/waiting?hours=N` | `{ no_help_s, areas: [{ area, cases, longest_wait_s }] }`. Falls back to the default if `hours` is missing or invalid |

@@ -1,5 +1,5 @@
 {
-  "name": "sanad-aid",
+  "name": "sanad-aid-delivered",
   "private": true,
   "description": "T13 Aid delivered: receipt code, Received / Nothing came, NGO close, areas waiting for help",
   "main": "router.js",

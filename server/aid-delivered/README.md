@@ -11,7 +11,7 @@ Closes the loop when help arrives. Spec: [docs/roles-and-flows.md](../../docs/ro
 ## Run on its own
 
 ```
-cd server/aid
+cd server/aid-delivered
 npm install
 npm start          # http://localhost:3013/aid
 npm test           # 7 tests
@@ -22,10 +22,10 @@ Needs Node 22.13 or newer (built-in SQLite). "Add demo case" makes a fictional c
 ## Mount in the main server
 
 ```js
-app.use(require('./aid/router')({ db, now: () => clock.now(), simulated: () => clock.isSimulated() }));
+app.use(require('./aid-delivered/router')({ db, now: () => clock.now(), simulated: () => clock.isSimulated() }));
 ```
 
-The router makes its own tables if missing.
+The router makes its own tables if missing (`aid_cases`, `aid_case_timeline`). It runs next to T24 (`server/aid`, which owns `/aid` and `/aid/review`) on the same database.
 
 ## Hooks for T12 (Allocate) and T10 / T24
 
@@ -40,7 +40,7 @@ Or over HTTP: `POST /api/aid/cases/:id/allocate`.
 
 ## Endpoints
 
-- `GET /aid`: NGO and helper page. `?as=Name` sets who is acting.
+- `GET /aid/cases`: NGO and helper page. `?as=Name` sets who is acting.
 - `GET /aid/case/:id`: the person's page.
 - `GET /api/aid/cases` → `{ now, simulated, cases: [Case] }`
 - `GET /api/aid/cases/:id` → `{ case }`

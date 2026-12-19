@@ -1,6 +1,6 @@
 // T13 · Aid delivered: Express routes.
 // Mount in the main server:
-//   app.use(require('./aid/router')({ db, now: () => clock.now(), simulated: () => clock.isSimulated() }));
+//   app.use(require('./aid-delivered/router')({ db, now: () => clock.now(), simulated: () => clock.isSimulated() }));
 
 const path = require('path');
 const express = require('express');
@@ -13,9 +13,9 @@ module.exports = function aidRouter({ db, now = () => Date.now(), simulated = ()
   const meta = () => ({ now: now(), simulated: !!simulated() });
 
   // Pages: NGO and helper list, and the person's own case.
-  r.get('/aid', (_q, s) => s.sendFile(path.join(__dirname, 'public', 'ngo.html')));
+  r.get('/aid/cases', (_q, s) => s.sendFile(path.join(__dirname, 'public', 'ngo.html')));
   r.get('/aid/case/:id', (_q, s) => s.sendFile(path.join(__dirname, 'public', 'person.html')));
-  r.use('/aid-assets', express.static(path.join(__dirname, 'public')));
+  r.use('/aid-delivered-assets', express.static(path.join(__dirname, 'public')));
 
   // NGO / helper
   r.get('/api/aid/cases', (_q, s) => s.json({ ...meta(), cases: store.listCases(db, now()) }));

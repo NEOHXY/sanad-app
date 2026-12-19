@@ -45,7 +45,7 @@ function ensureSchema(db) {
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
     );
-    CREATE TABLE IF NOT EXISTS aid_timeline (
+    CREATE TABLE IF NOT EXISTS aid_case_timeline (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       case_id TEXT NOT NULL,
       at INTEGER NOT NULL,
@@ -74,7 +74,7 @@ function receiptCode() {
 }
 
 function addTimeline(db, caseId, at, actor, role, action, detail) {
-  db.prepare(`INSERT INTO aid_timeline (case_id, at, actor, role, action, detail) VALUES (?, ?, ?, ?, ?, ?)`)
+  db.prepare(`INSERT INTO aid_case_timeline (case_id, at, actor, role, action, detail) VALUES (?, ?, ?, ?, ?, ?)`)
     .run(caseId, at, actor, role, action, detail == null ? null : String(detail));
 }
 
@@ -87,7 +87,7 @@ function row(db, id) {
 function getCase(db, id, now) {
   const r = db.prepare('SELECT * FROM aid_cases WHERE id = ?').get(id);
   if (!r) return null;
-  const timeline = db.prepare('SELECT at, actor, role, action, detail FROM aid_timeline WHERE case_id = ? ORDER BY at, id').all(id);
+  const timeline = db.prepare('SELECT at, actor, role, action, detail FROM aid_case_timeline WHERE case_id = ? ORDER BY at, id').all(id);
   return {
     id: r.id,
     need_ref: r.need_ref,

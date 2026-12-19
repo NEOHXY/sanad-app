@@ -4,7 +4,7 @@ Written after the first version of the code, to document it and plan the remaini
 
 [x] means the work is visible in the code. Test results are not claimed (TODO verify by running `npm test`).
 
-1. [x] Create the tables `aid_cases` and `aid_timeline` when the router mounts (R6.1)
+1. [x] Create the tables `aid_cases` and `aid_case_timeline` when the router mounts (R6.1)
 2. [x] `openCase` with area and person checks and idempotent `needRef` (R6.2, R6.3, R9.1)
 3. [x] `allocateCase` and `POST /allocate`, also for sending help again (R3.5, R9.2)
 4. [x] `markDelivered` with a six-character receipt code, status check, no close (R1.1 to R1.5)
