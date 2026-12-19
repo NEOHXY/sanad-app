@@ -300,6 +300,15 @@
       var cash = document.querySelector('button[aria-label="Cash"]'); if (cash) cash.click();
       setAll('Rice 5 kg · 40 bags still needed', 'Cash · RM 4,750 still needed');
       setAll('2 bags', 'RM 50'); setAll('40 bags', 'RM 500'); setAll('1 bag', 'RM 10');
+      sessionStorage.setItem('sanad-gift', 'RM 50');
+    }
+    if (crash && page === 'Receipt') {
+      var gift = sessionStorage.getItem('sanad-gift') || 'RM 50';
+      setAll('2 bags × Rice 5 kg', gift + ' · Help Aina after a highway crash');
+      setAll('Show this QR at Masjid Al-Hidayah. Staff scan it to confirm your items arrived.', 'Keep this receipt. Surau Al-Hidayah (demo) uses your gift for Aina’s hospital bills.');
+      setAll('Received and verified', 'Received by Surau Al-Hidayah');
+      setAll('Staff scan your QR', 'Payment confirmed (simulated)');
+      setAll('Given to a family', 'Paid to the hospital');
     }
   });
 })();
