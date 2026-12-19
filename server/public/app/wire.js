@@ -68,7 +68,16 @@
       console.warn(e);
       if (h) { h.textContent = 'Not delivered'; h.style.color = '#B91C1C'; }
       setAll('…', '—');
-      var r2 = byText('Received by SANAD'); if (r2) r2.textContent = 'Not received yet. Call 999 if in danger.';
+      var pp = byText('Sent to Mum and the mosque team at the same time. This does not mean help is on the way yet.');
+      if (pp) pp.textContent = 'Your SOS did not reach SANAD. Nobody has been told yet. Call 999 if you are in danger.';
+      [['Received by SANAD', 'Not received by SANAD'], ['Mum notified', 'Mum not told yet'],
+       ['Masjid Al-Hidayah team notified', 'Masjid Al-Hidayah team not told yet']].forEach(function (x) {
+        var el = byText(x[0]); if (!el) return;
+        el.textContent = x[1]; el.style.color = '#B91C1C';
+        var row = el; while (row && row.parentElement && !row.querySelector('svg')) row = row.parentElement;
+        var ic = row && row.querySelector('svg') && row.querySelector('svg').parentElement;
+        if (ic && ic.offsetWidth < 40) { ic.innerHTML = ''; ic.style.background = '#FFFFFF'; ic.style.border = '2px solid #B91C1C'; ic.style.boxSizing = 'border-box'; }
+      });
     });
   });
 
