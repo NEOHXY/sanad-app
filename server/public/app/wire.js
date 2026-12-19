@@ -274,10 +274,71 @@
     link('Me', function () { toast('Profile (demo)'); });
     link('Home', function () { go('Home.dc.html'); });
     link('CHARITY PROGRAM', function () { go('ShareCard.dc.html'); });
-    link('WhatsApp', function () { window.open('https://wa.me/?text=' + encodeURIComponent('Help flood families with Sanad (demo)'), '_blank'); });
-    link('Telegram', function () { window.open('https://t.me/share/url?text=' + encodeURIComponent('Help flood families with Sanad (demo)'), '_blank'); });
-    link('Copy link', function () { (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(location.href); }); });
-    link('Save image', function () { toast('Card saved to Photos (demo)'); });
+    // Share card: draw the real card as a PNG and share it with a link back into the app.
+    var isCrashCard = page === 'ShareCardCrash';
+    var C = isCrashCard
+      ? { key: 'crash', title: 'Help Aina after a highway crash', sub: 'Hospital bills and car repairs after the accident on Lebuh AMJ.', amt: 'RM 3,250', pct: 41, goal: 'Goal RM 8,000', org: 'Surau Al-Hidayah (demo)', img: null }
+      : { key: 'flood', title: 'Flood relief for families in Kelantan', sub: 'Help families get clean water, food and dry bedding.', amt: 'RM 32,500', pct: 65, goal: 'Goal RM 50,000', org: 'Kasih Relief (demo)', img: 'img/flood.jpg' };
+    var shareLink = location.origin + '/c/' + C.key;
+    var shareText = C.title + ' · ' + C.amt + ' raised (' + C.pct + '%). Give in Sanad: ' + shareLink;
+    function wrap(x, text, maxW) { var w = text.split(' '), lines = [], l = ''; w.forEach(function (k) { if (x.measureText(l + k).width > maxW && l) { lines.push(l.trim()); l = ''; } l += k + ' '; }); lines.push(l.trim()); return lines; }
+    function makeCard() {
+      return new Promise(function (res) {
+        var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+        function rr(X, Y, w, h, r, c) { x.fillStyle = c; x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); x.fill(); }
+        function rest() {
+          x.fillStyle = '#FFFFFF'; x.fillRect(0, 620, W, H - 620);
+          rr(40, 40, 330, 76, 38, '#FFFFFF'); x.fillStyle = '#C8382F'; x.font = 'bold 30px Arial'; x.fillText('●  FUNDRAISING', 72, 90);
+          x.fillStyle = '#111111'; x.font = 'bold 64px Arial';
+          var ly = 730; wrap(x, C.title, W - 140).forEach(function (l) { x.fillText(l, 70, ly); ly += 76; });
+          x.fillStyle = '#555'; x.font = '34px Arial'; wrap(x, C.sub, W - 140).forEach(function (l) { x.fillText(l, 70, ly); ly += 44; });
+          ly += 50; x.fillStyle = '#C8382F'; x.font = 'bold 80px Arial'; x.fillText(C.amt, 70, ly);
+          x.textAlign = 'right'; x.font = 'bold 52px Arial'; x.fillText(C.pct + '%', W - 70, ly); x.textAlign = 'left';
+          ly += 40; rr(70, ly, W - 140, 22, 11, '#F8E5E1'); rr(70, ly, (W - 140) * C.pct / 100, 22, 11, '#C8382F');
+          ly += 70; x.fillStyle = '#555'; x.font = '32px Arial'; x.fillText('Raised', 70, ly);
+          x.textAlign = 'right'; x.fillStyle = '#111'; x.font = 'bold 32px Arial'; x.fillText(C.goal, W - 70, ly);
+          ly += 70; x.fillText(C.org, W - 70, ly); x.textAlign = 'left';
+          rr(70, ly - 50, 70, 70, 16, '#C8382F'); x.fillStyle = '#fff'; x.font = 'bold 40px Arial'; x.fillText('♥', 88, ly);
+          x.fillStyle = '#111'; x.font = 'bold 48px Arial'; x.fillText('Sanad', 160, ly);
+          x.fillStyle = '#8A8A86'; x.font = '26px Arial'; x.fillText(shareLink.replace(/^https?:\/\//, ''), 70, H - 50);
+          x.textAlign = 'right'; x.fillText('Demo campaign', W - 70, H - 50); x.textAlign = 'left';
+          cv.toBlob(function (b) { res({ blob: b, url: cv.toDataURL('image/png') }); }, 'image/png');
+        }
+        if (C.img) {
+          var im = new Image(); im.onload = function () { var sc = Math.max(W / im.width, 620 / im.height); x.drawImage(im, (W - im.width * sc) / 2, (620 - im.height * sc) / 2, im.width * sc, im.height * sc); rest(); };
+          im.onerror = rest; im.src = C.img;
+        } else { var g = x.createLinearGradient(0, 0, W, 620); g.addColorStop(0, '#2B2F33'); g.addColorStop(1, '#55606A'); x.fillStyle = g; x.fillRect(0, 0, W, 620); rest(); }
+      });
+    }
+    function preview(card, then) {
+      var o = document.createElement('div');
+      o.setAttribute('style', 'position:fixed;inset:0;background:#000c;z-index:98;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;font-family:Arial');
+      o.innerHTML = '<img alt="Share card" style="max-width:320px;max-height:62vh;border-radius:16px;box-shadow:0 10px 30px #0008">' +
+        '<div style="color:#fff;font-size:13px;max-width:320px;text-align:center;word-break:break-all"></div>' +
+        '<div style="display:flex;gap:10px"><button data-a="go" style="height:46px;padding:0 20px;border-radius:999px;border:0;background:#C8382F;color:#fff;font:bold 15px Arial"></button>' +
+        '<button data-a="x" style="height:46px;padding:0 20px;border-radius:999px;border:0;background:#fff;color:#111;font:bold 15px Arial">Close</button></div>';
+      o.querySelector('img').src = card.url; o.querySelector('div').textContent = shareLink;
+      var go = o.querySelector('[data-a="go"]'); go.textContent = then.label;
+      go.addEventListener('click', function () { then.fn(); o.remove(); });
+      o.querySelector('[data-a="x"]').addEventListener('click', function () { o.remove(); });
+      document.body.appendChild(o);
+    }
+    function download(card) { var a = document.createElement('a'); a.href = card.url; a.download = 'sanad-' + C.key + '-card.png'; document.body.appendChild(a); a.click(); a.remove(); }
+    function shareVia(label, open) {
+      makeCard().then(function (card) {
+        preview(card, { label: label, fn: function () {
+          var file = new File([card.blob], 'sanad-' + C.key + '-card.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], text: shareText, url: shareLink }).catch(function () {}); return; }
+          download(card); if (open) window.open(open, '_blank'); else toast('Card image saved');
+        } });
+      });
+    }
+    if (page === 'ShareCard' || page === 'ShareCardCrash') {
+      link('WhatsApp', function () { shareVia('Share to WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(shareText)); });
+      link('Telegram', function () { shareVia('Share to Telegram', 'https://t.me/share/url?url=' + encodeURIComponent(shareLink) + '&text=' + encodeURIComponent(C.title + ' · ' + C.amt + ' raised')); });
+      link('Copy link', function () { (navigator.clipboard ? navigator.clipboard.writeText(shareText) : Promise.reject()).then(function () { toast('Link copied: ' + shareLink); }, function () { toast(shareLink); }); });
+      link('Save image', function () { shareVia('Save image', null); });
+    }
 
     // Story links the design leaves out.
     var flood = Array.prototype.filter.call(document.querySelectorAll('body *'), function (e) { return e.children.length === 0 && /Day 1/.test(e.textContent); })[0];

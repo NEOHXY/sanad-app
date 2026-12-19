@@ -64,6 +64,9 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   app.use(coordinatorRouter({ db, now, simulated }));
   app.use(volunteerRouter({ db, now, simulated }));
 
+  // Share links open the campaign in the app.
+  app.get('/c/:key', (req, res) => res.redirect(req.params.key === 'crash' ? '/app/ShareCardCrash.dc.html' : '/app/ShareCard.dc.html'));
+
   // SOS evidence from the phone (photo, voice note, last spot). Kept on the server's disk.
   const evidenceDir = path.join(__dirname, '..', 'data', 'evidence');
   app.post('/api/evidence', (req, res) => {
