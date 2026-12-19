@@ -103,57 +103,153 @@
       if (ic && ic.offsetWidth < 80) ic.innerHTML = '<b style="color:#fff;font-size:28px;font-family:Arial">!</b>';
     });
     var ph = byText('Add photo') || byText('Tambah gambar');
-    if (ph) {
-      var tile = tileOf(ph), inp = document.createElement('input');
+    var phSub = byText('Scene or injuries') || byText('Tempat kejadian atau kecederaan');
+    var tile = ph && tileOf(ph);
+    function showPhoto(url, how) {
+      tile.style.backgroundImage = 'linear-gradient(#0000 35%,#000b),url(' + url + ')';
+      tile.style.backgroundSize = 'cover'; tile.style.backgroundPosition = 'center';
+      tile.querySelectorAll('div,span').forEach(function (d) { d.style.color = '#fff'; });
+      if (ph) ph.textContent = 'Photo added'; if (phSub) phSub.textContent = how + ' · tap to retake';
+    }
+    if (tile) {
+      var inp = document.createElement('input');
       inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'environment'); inp.hidden = true; document.body.appendChild(inp);
       tile.style.cursor = 'pointer';
       tile.addEventListener('click', function () { inp.click(); });
       inp.addEventListener('change', function () {
         var f = inp.files[0]; if (!f) return;
-        var r = new FileReader(); r.onload = function () {
-          tile.style.backgroundImage = 'linear-gradient(#0000 40%,#000a),url(' + r.result + ')';
-          tile.style.backgroundSize = 'cover'; tile.style.color = '#fff';
-          var s = tile.querySelectorAll('div'); s.forEach(function (d) { d.style.color = '#fff'; });
-          toast('Photo added to your SOS');
-        }; r.readAsDataURL(f);
+        var r = new FileReader(); r.onload = function () { showPhoto(r.result, 'Added by you'); toast('Photo added to your SOS'); }; r.readAsDataURL(f);
       });
     }
+
     var vo = byText('Voice note') || byText('Nota suara');
-    if (vo) {
-      var vt = tileOf(vo), vsub = byText('0:12 recorded') || byText('0:12 dirakam');
+    var vt = vo && tileOf(vo), vsub = byText('0:12 recorded') || byText('0:12 dirakam') || byText('Tap to record');
+    var rec = null, recStream = null, recTimer = null, t0 = 0;
+    function stopRec() {
+      if (!rec) return;
+      clearInterval(recTimer); try { rec.stop(); } catch (e) {}
+      if (recStream) recStream.getTracks().forEach(function (k) { k.stop(); });
+      var sec = Math.floor((Date.now() - t0) / 1000);
+      if (vsub) vsub.textContent = '0:' + String(sec).padStart(2, '0') + ' recorded · tap to redo';
+      rec = null; toast('Voice note added to your SOS');
+    }
+    function startRec(stream) {
+      recStream = stream; t0 = Date.now();
+      try { rec = new MediaRecorder(new MediaStream(stream.getAudioTracks())); rec.start(); } catch (e) { rec = { stop: function () {} }; }
+      recTimer = setInterval(function () {
+        var sec = Math.floor((Date.now() - t0) / 1000);
+        if (vsub) vsub.textContent = '0:' + String(sec).padStart(2, '0') + ' recording · tap to stop';
+        if (sec >= 30) stopRec();
+      }, 250);
+    }
+    if (vt) {
       if (vsub) vsub.textContent = 'Tap to record';
       vt.style.cursor = 'pointer';
       vt.addEventListener('click', function () {
+        if (rec) { stopRec(); return; }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Mic not available here'); return; }
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
-          var rec = null; try { rec = new MediaRecorder(s); rec.start(); } catch (e) {}
-          var t0 = Date.now(), id = setInterval(function () {
-            var sec = Math.floor((Date.now() - t0) / 1000);
-            if (vsub) vsub.textContent = '0:' + String(sec).padStart(2, '0') + ' recording…';
-            if (sec >= 12) { clearInterval(id); try { rec && rec.stop(); } catch (e) {} s.getTracks().forEach(function (k) { k.stop(); }); if (vsub) vsub.textContent = '0:12 recorded'; toast('Voice note added to your SOS'); }
-          }, 250);
-        }).catch(function () { toast('Mic permission refused'); });
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(startRec).catch(function () { toast('Mic permission refused'); });
       });
+    }
+
+    // Auto evidence: one photo and a voice note start by themselves when the SOS opens.
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: true }).then(function (s) {
+        var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = s; v.play();
+        setTimeout(function () {
+          try {
+            var c = document.createElement('canvas'); c.width = v.videoWidth || 640; c.height = v.videoHeight || 480;
+            c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+            if (tile) showPhoto(c.toDataURL('image/jpeg', 0.8), 'Taken automatically');
+          } catch (e) {}
+          s.getVideoTracks().forEach(function (k) { k.stop(); });
+          if (vt) startRec(s); else s.getTracks().forEach(function (k) { k.stop(); });
+        }, 1500);
+      }).catch(function (e) { console.warn('auto evidence off', e); });
     }
   });
 
-  // Live totals from the T14 programs API on the share card.
-  if (page === 'ShareCard' && live) ready(function () {
-    function load() { return fetch('/api/programs?kind=fundraising').then(function (r) { return r.json(); }); }
-    load().then(function (r) {
-      if (r.programs && r.programs.length) return r;
-      return fetch('/api/demo/programs/seed', { method: 'POST' }).then(load);
-    }).then(function (r) {
-      var p = (r.programs || []).filter(function (x) { return x.kind === 'fundraising'; })[0]; if (!p) return;
-      var t = p.totals || {}, raised = Math.round((t.raised_sen || 0) / 100), goal = Math.round((t.goal_sen || 0) / 100);
-      if (!goal) return;
-      var pct = Math.min(100, Math.round(raised / goal * 100));
-      var a = byText('RM 32,500'); if (a) a.textContent = 'RM ' + raised.toLocaleString('en-MY');
-      var b = byText('65%'); if (b) b.textContent = pct + '%';
-      var g = byText('Goal  RM 50,000') || byText('Goal RM 50,000'); if (g) g.textContent = 'Goal  RM ' + goal.toLocaleString('en-MY');
-      var ti = byText('Flood relief for families in Kelantan'); if (ti) ti.textContent = p.title;
-      var o = byText('Kasih Relief (demo)'); if (o) o.textContent = p.organiser.name;
-      document.querySelectorAll('[style*="width: 65%"],[style*="width:65%"]').forEach(function (e) { e.style.width = Math.max(pct, 2) + '%'; });
-    }).catch(function (e) { console.warn('programs API not reached', e); });
+
+  // ---- Make the design's static controls work for the demo ----
+  ready(function () {
+    // Chips and choice tiles: tap to select. Groups with more than one picked chip allow many.
+    var groups = new Map();
+    document.querySelectorAll('button[aria-pressed]').forEach(function (b) {
+      if (/^(EN|BM)$/.test(b.textContent.trim())) return;
+      var g = b.parentElement; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(b);
+    });
+    groups.forEach(function (bs) {
+      var on = bs.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
+      var off = bs.filter(function (b) { return b.getAttribute('aria-pressed') !== 'true'; });
+      var onStyle = on[0] ? on[0].getAttribute('style') : null, offStyle = off[0] ? off[0].getAttribute('style') : null;
+      var multi = on.length > 1;
+      bs.forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!onStyle || !offStyle) return;
+          var now = b.getAttribute('aria-pressed') === 'true';
+          if (!multi) bs.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); x.setAttribute('style', offStyle); });
+          var next = multi ? !now : true;
+          b.setAttribute('aria-pressed', String(next)); b.setAttribute('style', next ? onStyle : offStyle);
+        });
+      });
+    });
+
+    function link(text, fn) {
+      document.querySelectorAll('a[href="#"],button:not([aria-pressed])').forEach(function (a) {
+        var t = a.innerText.replace(/\s+/g, ' ').trim(); if (t === text || (text.length > 6 && t.indexOf(text) === 0)) a.addEventListener('click', function (e) { e.preventDefault(); fn(a); });
+      });
+    }
+    function go(url) { location.href = url; }
+    link('Call 999', function () { location.href = 'tel:999'; toast('Calling 999'); });
+    link('In danger? Call 999', function () { location.href = 'tel:999'; toast('Calling 999'); });
+    link('Call 999 if you get any signal', function () { location.href = 'tel:999'; });
+    link('Pay on the official portal', function () { go('/zakat'); });
+    link('Copy my incident summary', function () {
+      var t = 'Road accident, Lebuh AMJ northbound near Ayer Keroh exit, 19 Dec 2026. Police report: [number]. Other vehicle: [plate, insurer]. Photos and voice note saved in SANAD. (demo)';
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Summary copied. Paste it into your claim.'); }, function () { toast(t); });
+    });
+    link('Talk to someone', function () { toast('A mosque counselling volunteer will call you (demo)'); });
+    link('Drive without monitoring', function () { go('Trip.dc.html'); });
+    link('Message the NGO', function () { toast('Message sent to the NGO (demo)'); });
+    link('Speak again', function () { toast('Listening… (demo)'); });
+    link('Change', function () { toast('Pick a contact (demo)'); });
+    link('Me', function () { toast('Profile (demo)'); });
+    link('Home', function () { go('Home.dc.html'); });
+    link('CHARITY PROGRAM', function () { go('ShareCard.dc.html'); });
+    link('WhatsApp', function () { window.open('https://wa.me/?text=' + encodeURIComponent('Help flood families with Sanad (demo)'), '_blank'); });
+    link('Telegram', function () { window.open('https://t.me/share/url?text=' + encodeURIComponent('Help flood families with Sanad (demo)'), '_blank'); });
+    link('Copy link', function () { (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(location.href); }); });
+    link('Save image', function () { toast('Card saved to Photos (demo)'); });
+
+    // Story links the design leaves out.
+    var flood = Array.prototype.filter.call(document.querySelectorAll('body *'), function (e) { return e.children.length === 0 && /Day 1/.test(e.textContent); })[0];
+    if (flood && page === 'Home') { flood.style.cursor = 'pointer'; flood.addEventListener('click', function () { go('FloodCheckIn.dc.html'); }); }
+    function nextBtn(label, url) {
+      var a = document.createElement('a'); a.href = url; a.textContent = label;
+      a.setAttribute('style', 'display:flex;align-items:center;justify-content:center;align-self:stretch;flex-shrink:0;box-sizing:border-box;height:52px;border-radius:999px;background:#111;color:#fff;text-align:center;font:700 16px Arial,sans-serif;text-decoration:none');
+      place(a);
+    }
+    function place(el) {
+      var sp = Array.prototype.filter.call(document.querySelectorAll('div'), function (e) { return e.style.flexGrow === '1' && !e.children.length && !e.textContent.trim(); })[0];
+      if (sp) sp.parentElement.insertBefore(el, sp);
+      else { var root = document.querySelector('x-dc') || document.body; (root.firstElementChild || root).appendChild(el); }
+    }
+    if (page === 'Insurance') {
+      var hot = byText('Insurer hotline: [on your policy card]'); if (hot) hot.remove();
+      var box = document.createElement('div');
+      box.setAttribute('style', 'background:#fff;border-radius:20px;padding:14px 16px;font-family:Arial,sans-serif;box-sizing:border-box;align-self:stretch');
+      var rows = [['Amanah Takaful (demo)', 'Motor · medical card', '1-300-00-0001'], ['Sejahtera General (demo)', 'Motor · home and contents', '1-300-00-0002'], ['Rimbun Insurance (demo)', 'Medical · personal accident', '1-300-00-0003']];
+      box.innerHTML = '<div style="font-size:13px;font-weight:700;margin-bottom:6px">Insurers and claim lines</div>' + rows.map(function (r) {
+        return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EFEFEC"><div style="flex:1"><div style="font-size:14px;font-weight:700">' + r[0] + '</div><div style="font-size:12px;color:#6B6B6B">' + r[1] + ' · ' + r[2] + '</div></div><a href="tel:' + r[2].replace(/-/g, '') + '" style="height:36px;padding:0 14px;border-radius:999px;background:#F8E5E1;color:#C8382F;font-weight:700;font-size:13px;display:flex;align-items:center;text-decoration:none">Call</a></div>';
+      }).join('') + '<div style="font-size:11px;color:#8A8A86;margin-top:6px">Names and numbers are made up for the demo.</div>';
+      place(box);
+    }
+    if (page === 'SOSPack') nextBtn('Next: support after the crash', 'CrashCare.dc.html');
+    if (page === 'HelpSent') {
+      if (sessionStorage.getItem('sanad-story') === 'flood') nextBtn('See people and help near you', 'CommunityMap.dc.html');
+      else nextBtn('Next: support after the crash', 'CrashCare.dc.html');
+    }
+    if (page === 'FloodCheckIn' || page === 'Warning' || page === 'CommunityMap') sessionStorage.setItem('sanad-story', 'flood');
+    if (page === 'Trip' || page === 'Impact' || page === 'VoiceSOS') sessionStorage.setItem('sanad-story', 'crash');
   });
 })();
