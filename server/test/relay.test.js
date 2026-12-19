@@ -62,6 +62,7 @@ test('relay shows in the timeline, with who uploaded it, and the offline fix', a
   assert.ok(relay, 'timeline has the relay entry');
   assert.equal(relay.actor, 'passer-by (demo)');
   assert.match(relay.detail, /SOS-A1B2C3D4E5/);
+  assert.match(relay.detail, /made offline at 12:58:00 MYT/);
   const facts = JSON.parse(h.db.prepare('SELECT facts FROM incidents WHERE id = ?').get(a.body.incident_id).facts);
   assert.equal(facts.last_fix.lat, 2.2741);
 });

@@ -6,6 +6,7 @@
 
 const trips = require('../trips/store');
 const incidents = require('../incidents/store');
+const { fmtMyt } = require('../incidents/template');
 
 const ID_RE = /^[A-Za-z0-9-]{6,40}$/;
 const MAX_FUTURE_MS = 5 * 60 * 1000;   // phone clocks drift; more than this is a bad payload
@@ -64,7 +65,7 @@ function relaySos(db, body, now) {
   if (duplicate) {
     incidents.addTimeline(db, r.incident_id, now, relayedBy, 'relay', 'relay_duplicate_ignored', p.sosId);
   } else {
-    const sentAt = new Date(p.at).toISOString();
+    const sentAt = fmtMyt(p.at);
     incidents.addTimeline(db, r.incident_id, now, relayedBy, 'relay', 'sos_arrived_by_relay',
       `SOS ${p.sosId} made offline at ${sentAt}, uploaded by ${relayedBy}` + (p.note ? `. Note: ${p.note}` : ''));
     if (p.fix) useFixIfNewer(db, r.incident_id, p.tripId, p.fix, now);
