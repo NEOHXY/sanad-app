@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Issue a warning</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 1000px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #111111; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><a href="NgoHome.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><div style="flex: 1; font-size: 15px; font-weight: 600">{{t}}</div><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="font-size: 13px; font-weight: 700; width: 48px">{{type}}</span><span style="border: 1px solid #E7E7E3; background: #FFFFFF; border-radius: 12px; height: 40px; padding: 0 14px; display: flex; align-items: center; font-size: 14px; font-weight: 600">{{tv}}</span></div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="font-size: 13px; font-weight: 700; width: 48px">{{sev}}</span><div style="flex: 1; display: flex; gap: 6px"><button aria-pressed="false" style="flex: 1; height: 40px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 700; border: 1px solid #E7E7E3; background: #FFFFFF; color: #111111">{{s1}}</button><button aria-pressed="true" style="flex: 1; height: 40px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 700; background: #EA580C; color: #FFFFFF; border: none">{{s2}}</button><button aria-pressed="false" style="flex: 1; height: 40px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 700; border: 1px solid #E7E7E3; background: #FFFFFF; color: #111111">{{s3}}</button></div></div>
+<div style="font-size: 13px; font-weight: 700">{{map}}</div>
+<div style="border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.9); flex-shrink: 0"><svg width="100%" height="198" viewBox="0 0 350 200" preserveAspectRatio="xMidYMid slice" style="display: block" aria-hidden="true"><rect width="350" height="200" fill="#EDEDEB"></rect>
+<path d="M0 0 H110 C104 22 92 40 70 48 C46 56 22 52 0 62 Z" fill="#DCE6D6"></path>
+<path d="M262 18 C280 6 318 8 334 20 C350 32 344 54 324 60 C300 66 276 60 266 48 C256 38 252 26 262 18 Z" fill="#D3E3EE"></path>
+<g fill="#E1E1DE"><rect x="44" y="160" width="40" height="34" rx="3"></rect><rect x="104" y="146" width="44" height="22" rx="3"></rect><rect x="104" y="178" width="44" height="22" rx="3"></rect><rect x="160" y="124" width="36" height="44" rx="3"></rect><rect x="160" y="176" width="36" height="24" rx="3"></rect><rect x="156" y="70" width="38" height="30" rx="3"></rect><rect x="156" y="20" width="36" height="38" rx="3"></rect><rect x="250" y="104" width="38" height="44" rx="3"></rect><rect x="300" y="100" width="50" height="48" rx="3"></rect><rect x="250" y="158" width="40" height="42" rx="3"></rect><rect x="302" y="158" width="48" height="42" rx="3"></rect><rect x="114" y="10" width="30" height="36" rx="3"></rect><rect x="60" y="70" width="80" height="40" rx="3"></rect></g>
+<g stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"><path d="M40 154 L28 200"></path><path d="M100 136 L96 200"></path><path d="M150 0 L150 114"></path><path d="M150 115 L156 200"></path><path d="M240 98 L246 200"></path><path d="M294 93 L298 200"></path><path d="M246 153 H350"></path><path d="M96 172 H198"></path><path d="M150 64 H198"></path><path d="M54 62 L52 120 L100 136"></path></g>
+<g stroke="#FFFFFF" stroke-width="10" fill="none"><path id="rbw" d="M0 160 C60 150 120 120 202 104"></path><path id="rkw" d="M203 100 C250 96 300 92 350 90"></path></g>
+<path id="raw" d="M214 200 C204 120 200 60 196 0" stroke="#FFFFFF" stroke-width="14" fill="none"></path>
+<g font-family="Arial, Helvetica, sans-serif" font-size="7.5" font-weight="600" fill="#8A8A86">
+<text dy="-8"><textPath href="#rbw" startOffset="10%">Jln Bukit Beruang</textPath></text>
+<text dy="-8"><textPath href="#rkw" startOffset="40%">Lebuh Ayer Keroh</textPath></text>
+<text dy="-10"><textPath href="#raw" startOffset="12%">Lebuh AMJ</textPath></text>
+<text x="10" y="22">Taman Botanikal</text><text x="276" y="38" fill="#7C95A6">Tasik Ayer Keroh</text></g>
+<g fill="#8A8A86" font-family="Arial, Helvetica, sans-serif" font-size="7"><rect x="290" y="187" width="48" height="1.6"></rect><text x="304" y="181">100 m</text></g><path d="M236 6 C300 -8 362 8 350 84 C330 104 280 100 250 84 C228 64 222 30 236 6 Z" fill="#3B82F6" fill-opacity="0.22" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4 3"></path>
+<g stroke="#DC2626" stroke-width="2.5" stroke-linecap="round"><path d="M300 86 l10 10 M310 86 l-10 10"></path></g>
+<path d="M298 152 H246 L240 98 L203 100 C150 112 120 120 100 136 L96 172 H72" stroke="#16A34A" stroke-width="3" fill="none" stroke-dasharray="6 4" stroke-linecap="round"></path>
+<rect x="52" y="162" width="20" height="20" rx="4" fill="#16A34A" stroke="#FFFFFF" stroke-width="2"></rect><text x="56" y="176" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#FFFFFF">P</text>
+<g font-family="Inter, sans-serif" font-size="7.5" font-weight="700"><text x="258" y="74" fill="#1D4ED8">Flood zone</text><text x="282" y="110" fill="#B91C1C">Closed</text><text x="36" y="160" fill="#166534">Relief centre (demo)</text></g>
+</svg></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span style="width: 18px; height: 10px; border-radius: 2px; background: rgba(59,130,246,0.5)"></span>{{leg1}}</div><div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span style="width: 18px; height: 3px; border-radius: 2px; background: #DC2626"></span>{{leg2}}</div><div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span style="width: 18px; height: 3px; border-radius: 2px; background: #16A34A"></span>{{leg3}}</div></div>
+<label for="wm" style="font-size: 13px; font-weight: 700">{{msg}}</label>
+<textarea id="wm" style="height: 84px; border-radius: 14px; border: 1px solid #E7E7E3; background: #FFFFFF; padding: 12px; font: inherit; font-size: 14px; line-height: 1.45; color: #111111; resize: none">{{mv}}</textarea>
+<div style="font-size: 13px; font-weight: 600">{{who}}</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #111111; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>{{sign}}</div>
+<div style="flex: 1"></div>
+<a href="CommunityMap.dc.html" style="height: 58px; border-radius: 999px; background: #EA580C; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{go}}</a>
+<div style="font-size: 12px; color: #6B6B6B; text-align: center">{{adv}}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"t": "Issue a warning", "top": "Masjid Al-Hidayah (demo)", "type": "Type", "tv": "Flood", "sev": "Level", "s1": "Watch", "s2": "Warning", "s3": "Danger", "map": "Risk map", "leg1": "Flood zone", "leg2": "Road closed", "leg3": "Advisory route to relief centre", "msg": "Message", "mv": "Water rising near Tasik Ayer Keroh. Avoid Lebuh Ayer Keroh. Relief centre open at Dewan Orang Ramai.", "who": "Send to residents within 3 km", "sign": "Signed by Masjid Al-Hidayah · can be checked offline", "go": "Publish warning", "adv": "Routes are advice only. Follow Bomba and APM instructions."}, "ms": {"t": "Keluarkan amaran", "top": "Masjid Al-Hidayah (demo)", "type": "Jenis", "tv": "Banjir", "sev": "Tahap", "s1": "Waspada", "s2": "Amaran", "s3": "Bahaya", "map": "Peta risiko", "leg1": "Zon banjir", "leg2": "Jalan ditutup", "leg3": "Laluan cadangan ke pusat pemindahan", "msg": "Mesej", "mv": "Air meningkat berhampiran Tasik Ayer Keroh. Elakkan Lebuh Ayer Keroh. Pusat pemindahan dibuka di Dewan Orang Ramai.", "who": "Hantar kepada penduduk dalam 3 km", "sign": "Ditandatangani Masjid Al-Hidayah · boleh disemak luar talian", "go": "Terbitkan amaran", "adv": "Laluan hanya cadangan. Ikut arahan Bomba dan APM."}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>

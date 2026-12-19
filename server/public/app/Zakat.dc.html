@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zakat and sadaqah</title>
+<script src="./support.js"></script>
+<script src="./wire.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?display=swap">
+<style>
+body{margin:0}
+a{color:#111111}a:hover{color:#333333}
+</style>
+</helmet>
+<div style="width: 390px; height: 960px; box-sizing: border-box; background: #EEEEF0; font-family: Arial, Helvetica, sans-serif; color: #1A1A1E; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><a href="CrashCare.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 999px; border: 1px solid #E7E7E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a><div style="flex: 1; font-size: 15px; font-weight: 600">{{t}}</div><div role="group" aria-label="Language" style="display: flex; padding: 3px; border-radius: 999px; background: #FFFFFF; border: 1px solid rgba(255,255,255,0.9);">
+<button aria-pressed="{{enPressed}}" onClick="{{setEn}}" style="{{enStyle}}">EN</button>
+<button aria-pressed="{{msPressed}}" onClick="{{setMs}}" style="{{msStyle}}">BM</button>
+</div></div>
+<h1 style="margin: 4px 0 0; font-size: 26px">{{h}}</h1>
+<div style="display: flex; padding: 4px; border-radius: 14px; background: #FFFFFF"><button aria-pressed="true" style="flex: 1; height: 40px; border-radius: 10px; border: none; background: #853D6F; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700">{{z}}</button><button style="flex: 1; height: 40px; border-radius: 10px; border: none; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: #57585D">{{s}}</button></div>
+<div style="background: #F6F0F4; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; gap: 10px; align-items: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#853D6F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg><div style="font-size: 16px; font-weight: 700; color: #853D6F">{{zt}}</div></div>
+<div style="font-size: 13px; line-height: 1.5; color: #3A3A3E">{{zs}}</div>
+<div style="background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px"><div style="font-size: 12px; color: #57585D">{{calc}}</div><div style="font-size: 15px; font-weight: 700">{{cv}}</div><div style="font-size: 11px; color: #57585D">{{nis}}</div></div>
+<div style="font-size: 13px; font-weight: 700">{{body}}</div>
+<a href="#" style="height: 50px; border-radius: 999px; background: #853D6F; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center">{{pay}} ↗</a>
+</div>
+<a href="AidRequest.dc.html" style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 16px; padding: 14px; font-size: 14px; font-weight: 700; color: #853D6F; text-decoration: none; display: flex; justify-content: space-between; align-items: center">{{ap}}<span>›</span></a>
+<a href="ShareCard.dc.html" style="background: #FFFFFF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 24px rgba(17,17,17,0.06); border-radius: 18px; padding: 14px; display: flex; gap: 12px; align-items: center; text-decoration: none; color: #1A1A1E"><span style="width: 64px; height: 64px; border-radius: 14px; background: url(img/flood.jpg) center / cover; flex-shrink: 0"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 700">{{st}}</span><span style="font-size: 12px; color: #57585D">{{sv}}</span><span style="height: 6px; border-radius: 3px; background: #F8E5E1; overflow: hidden; display: block"><span style="display: block; width: 65%; height: 100%; background: #C8382F"></span></span></span></a>
+<div style="flex: 1"></div>
+<a href="Donate.dc.html" style="height: 58px; border-radius: 999px; background: #C8382F; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: space-between; padding: 0 7px 0 24px; box-sizing: border-box; box-shadow: 0 10px 24px rgba(200,56,47,0.25); flex-shrink: 0"><span>{{give}}</span><span style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+const L = (this.state && this.state.lang) || 'en';
+const T = {"en": {"t": "Zakat & Sadaqah", "h": "Give the right way", "z": "Zakat", "s": "Sadaqah", "zt": "Pay zakat through your state zakat body", "zs": "Zakat must reach eligible asnaf. SANAD links you to the official body — we never hold zakat money.", "body": "Pusat Zakat Melaka (example)", "calc": "Quick estimate (demo)", "cv": "Savings RM 20,000 · above nisab* → 2.5% = RM 500", "nis": "*Nisab is set by your state zakat body.", "pay": "Pay on the official portal", "ap": "Affected by the flood or an accident? Apply as asnaf", "st": "Sadaqah for flood families", "sv": "RM 32,500 of RM 50,000 · Kasih Relief (demo)", "give": "Give sadaqah"}, "ms": {"t": "Zakat & Sedekah", "h": "Memberi dengan cara yang betul", "z": "Zakat", "s": "Sedekah", "zt": "Bayar zakat melalui badan zakat negeri", "zs": "Zakat mesti sampai kepada asnaf yang layak. SANAD menghubungkan anda ke badan rasmi — kami tidak memegang wang zakat.", "body": "Pusat Zakat Melaka (contoh)", "calc": "Anggaran pantas (demo)", "cv": "Simpanan RM 20,000 · melebihi nisab* → 2.5% = RM 500", "nis": "*Nisab ditetapkan oleh badan zakat negeri anda.", "pay": "Bayar di portal rasmi", "ap": "Terjejas banjir atau kemalangan? Mohon sebagai asnaf", "st": "Sedekah untuk keluarga mangsa banjir", "sv": "RM 32,500 daripada RM 50,000 · Kasih Relief (demo)", "give": "Beri sedekah"}};
+return Object.assign({}, T[L], {
+setEn: () => this.setState({ lang: 'en' }),
+setMs: () => this.setState({ lang: 'ms' }),
+enStyle: L === 'en' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+msStyle: L === 'ms' ? "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: #111111; color: #FFFFFF; font-weight: 700" : "height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; border: none; font: inherit; font-size: 13px; background: transparent; color: #333333; font-weight: 600",
+enPressed: L === 'en' ? 'true' : 'false',
+msPressed: L === 'ms' ? 'true' : 'false'
+});
+}
+}
+</script>
+</body>
+</html>
