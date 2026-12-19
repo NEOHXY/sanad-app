@@ -14,6 +14,7 @@
     "better-sqlite3": "^12.11.1",
     "express": "^4.21.2",
     "leaflet": "^1.9.4",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "qrcode-generator": "^1.5.2"
   }
 }
