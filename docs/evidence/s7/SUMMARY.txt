@@ -1,4 +1,9 @@
 S7 evidence for Kai Li (from Neoh's machine), 19 Dec 2026
+Where these logs come from: S7 logs were generated on a teammate's machine (Neoh's, Node 24)
+with their own Nebius key, because better-sqlite3 failed to build on Node 26 on Kai Li's laptop.
+S7 (issue: Nebius alert text) asks for "one real model output and one fallback" in the logs:
+Run A is the real output, Run B is the fallback. Format: plain-text logs, keys masked.
+
 Repo: NEOHXY/sanad-app, main at c0d7e17, folder server/
 
 Node version: v24.21.0
