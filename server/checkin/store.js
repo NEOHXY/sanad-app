@@ -3,7 +3,10 @@
 // - "I'm safe" (optionally "and can help": boat, car, space, food) or "I need help"
 //   (urgency, who is with you, health needs, water level).
 // - Never waits for sign-in: a person is their T1 user id, or else a device id the phone makes once.
-// - Place is kept only with consent (share_place); health needs only with consent (share_health).
+// - Place is kept only with consent: share_place on this answer, or (signed in) T2's "share my place in a
+//   check-in" unless this answer says share_place: false. Health typed here only with share_health.
+// - A signed-in person's T2 medical ID is never copied here; T11 reads it live for the org on the case,
+//   only while T2's "attach health needs" is on.
 // - Family see each other's last answer. No answer shows "No answer yet", never "Safe".
 // - Offline: the phone keeps the answer and sends it later with the same client_id; a resend is not a new answer.
 // - Exact place and health go only to verified responders (a member of a verified T1 organisation).
@@ -13,6 +16,7 @@
 const crypto = require('node:crypto');
 const accounts = require('../accounts/store');
 const warnings = require('../warnings/store');
+const profile = require('../profile/store');
 
 const STATUSES = ['safe', 'need_help'];
 const URGENCY = ['now', 'today', 'can_wait'];
@@ -32,6 +36,7 @@ const newId = (p) => p + '_' + crypto.randomBytes(9).toString('base64url');
 
 function ensureSchema(db) {
   warnings.ensureSchema(db); // also T1's tables
+  profile.ensureSchema(db);  // T2 contacts, medical ID, consent
   db.exec(`
     CREATE TABLE IF NOT EXISTS checkins (
       id TEXT PRIMARY KEY,
@@ -128,7 +133,10 @@ function checkIn(db, person, input, now) {
   } else {
     row.offers_json = JSON.stringify(pickMany(b.offers, OFFERS, 'offers'));
   }
-  if (b.share_place === true && b.place) {
+  const userId = person.startsWith('usr:') ? person.slice(4) : null;
+  const standing = userId ? profile.consent(db, userId).share_place_in_checkin : false;
+  if (!row.name && userId) row.name = (accounts.getUser(db, userId) || {}).name || '';
+  if ((b.share_place === true || (standing && b.share_place !== false)) && b.place) {
     const lat = Number(b.place.lat), lng = Number(b.place.lng);
     if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
       fail(400, 'bad_place', 'place needs lat and lng');
@@ -188,11 +196,15 @@ function familyBoard(db, person, familyId) {
   const me = person && db.prepare('SELECT 1 FROM checkin_family_members WHERE family_id = ? AND person = ?').get(fam.id, person);
   if (!me) fail(403, 'not_in_family', 'Only family members can see this board');
   const members = db.prepare('SELECT person, name FROM checkin_family_members WHERE family_id = ? ORDER BY joined_at')
-    .all(fam.id).map((m) => {
-      const last = lastOf(db, m.person);
+    .all(fam.id).map((m) => memberRow(db, m.person, m.name, person));
+  return { id: fam.id, name: fam.name, code: fam.code, members };
+}
+
+function memberRow(db, memberPerson, name, viewer) {
+      const last = lastOf(db, memberPerson);
       return {
-        name: m.name,
-        is_me: m.person === person,
+        name,
+        is_me: memberPerson === viewer,
         answer: last ? {
           status: last.status, urgency: last.urgency, water: last.water, offers: JSON.parse(last.offers_json),
           note: last.note, place_shared: last.lat != null, answered_at: last.answered_at,
@@ -200,8 +212,32 @@ function familyBoard(db, person, familyId) {
         // The app shows this label. A member with no answer is never shown as safe.
         label: last ? (last.status === 'safe' ? { en: 'Safe', bm: 'Selamat' } : { en: 'Needs help', bm: 'Perlukan bantuan' }) : NO_ANSWER,
       };
-    });
-  return { id: fam.id, name: fam.name, code: fam.code, members };
+}
+
+/** Health for a check-in: what was typed with share_health, plus T2's medical ID while "attach health needs" is on. */
+function caseHealth(db, answer) {
+  const typed = answer.health || null;
+  const userId = answer.person && answer.person.startsWith('usr:') ? answer.person.slice(4) : null;
+  const medical = userId && profile.consent(db, userId).attach_health_needs ? profile.medical(db, userId) : null;
+  return typed || medical ? { typed, medical_id: medical } : null;
+}
+
+/**
+ * Family board from T2 trusted contacts (signed in): me, the people I added who accepted, and the
+ * people who added me and whom I accepted. Same fields and "No answer yet" rule as the group board.
+ */
+function contactsBoard(db, userId) {
+  if (!userId) fail(401, 'signed_out', 'Sign in first');
+  const me = accounts.getUser(db, userId) || fail(401, 'signed_out', 'Sign in first');
+  const people = new Map([[me.id, me.name]]);
+  for (const r of db.prepare(`SELECT contact_user_id AS id, name FROM profile_contacts
+      WHERE owner_id = ? AND status = 'accepted' AND contact_user_id IS NOT NULL`).all(userId)) people.set(r.id, r.name);
+  for (const r of db.prepare(`SELECT c.owner_id AS id, u.name FROM profile_contacts c JOIN users u ON u.id = c.owner_id
+      WHERE c.contact_user_id = ? AND c.status = 'accepted'`).all(userId)) if (!people.has(r.id)) people.set(r.id, r.name);
+  return {
+    source: 't2_contacts',
+    members: [...people].map(([id, name]) => memberRow(db, 'usr:' + id, name, 'usr:' + userId)),
+  };
 }
 
 // ---------- responders ----------
@@ -225,7 +261,7 @@ function responderMap(db, user, { warningId } = {}) {
   const rank = { now: 0, today: 1, can_wait: 2 };
   const pts = rows
     .filter((r) => !warningId || JSON.parse(r.warning_ids).includes(warningId))
-    .map((r) => ({ ...ownView(r), name: r.name }));
+    .map((r) => ({ ...ownView(r), name: r.name, health: null })); // health: only on T11, for the org on the case
   return {
     advice: warnings.ADVICE,
     needs: pts.filter((p) => p.status === 'need_help').sort((a, b) => rank[a.urgency] - rank[b.urgency] || a.answered_at - b.answered_at),
@@ -238,7 +274,7 @@ function responderMap(db, user, { warningId } = {}) {
 function latestAnswers(db) {
   return db.prepare(`SELECT c.* FROM checkins c JOIN (
       SELECT person, MAX(answered_at) AS t FROM checkins GROUP BY person) l ON l.person = c.person AND l.t = c.answered_at`)
-    .all().map((r) => ({ ...ownView(r), name: r.name }));
+    .all().map((r) => ({ ...ownView(r), name: r.name, person: r.person }));
 }
 
 /** Public totals per warning: no names, places or health. */
@@ -256,5 +292,5 @@ function totals(db, warningId) {
 
 module.exports = {
   STATUSES, URGENCY, WATER, HEALTH, OFFERS, WITH, NO_ANSWER, CheckinError,
-  ensureSchema, personOf, checkIn, latestAnswers, createFamily, joinFamily, familyBoard, isVerifiedResponder, responderMap, totals,
+  ensureSchema, personOf, checkIn, latestAnswers, caseHealth, createFamily, joinFamily, familyBoard, contactsBoard, isVerifiedResponder, responderMap, totals,
 };

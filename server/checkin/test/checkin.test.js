@@ -68,7 +68,7 @@ test('Done when: an answer on phone A shows on phone B\'s family board and on th
   const map = (await h.call('GET', '/api/checkin/map', null, { token: h.responder })).body;
   assert.equal(map.needs.length, 1);
   assert.deepEqual(map.needs[0].place, IN);
-  assert.deepEqual(map.needs[0].health.needs, ['asthma']);
+  assert.equal(map.needs[0].health, null, 'health only on T11, for the org on the case');
   assert.deepEqual(map.needs[0].with, { children: 2, elderly: 1 });
   assert.equal(map.advice.en, 'Advice only. Follow Bomba and APM.');
 });

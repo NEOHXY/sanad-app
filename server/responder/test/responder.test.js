@@ -8,6 +8,7 @@ const accounts = require('../../accounts/router');
 const warnings = require('../../warnings/router');
 const checkin = require('../../checkin/router');
 const responder = require('../router');
+const profile = require('../../profile/router');
 
 const T0 = Date.UTC(2026, 11, 19, 5, 0, 0);
 const MIN = 60000;
@@ -24,6 +25,7 @@ async function boot(t) {
   app.use(accounts({ db, now, demoRoutes: true }));
   app.use(warnings({ db, now, demoRoutes: true }));
   app.use(checkin({ db, now, demoRoutes: true }));
+  app.use(profile({ db, now }));
   app.use(responder({ db, now, demoRoutes: true }));
   const server = await new Promise((res) => { const s = app.listen(0, () => res(s)); });
   t.after(() => new Promise((res) => server.close(res)).then(() => db.close()));
@@ -97,7 +99,11 @@ test('a verified responder sees every pin, the list sorted by urgency then waiti
   const m = (await h.call('GET', '/api/responder/map', null, { token: h.responderToken })).body;
   assert.deepEqual(m.needs.map((n) => n.name), ['Dina (demo)', 'Aina (demo)']); // now before today
   assert.deepEqual(m.needs[1].place, AINA);
-  assert.deepEqual(m.needs[1].health.needs, ['asthma']);
+  assert.equal(m.needs[1].health, null, 'not on the case yet');
+  assert.equal(m.needs[1].has_health_info, true);
+  await h.call('POST', `/api/responder/needs/${h.aina.id}/assign`, {}, { token: h.responderToken });
+  const after = (await h.call('GET', '/api/responder/map', null, { token: h.responderToken })).body;
+  assert.deepEqual(after.needs.find((n) => n.id === h.aina.id).health.typed.needs, ['asthma']);
   assert.equal(m.needs[1].waiting_ms, 30 * MIN);
   assert.deepEqual(m.safe.map((s) => s.name), ['Chong (demo)']);
   const kinds = m.resources.map((r) => r.kind).sort();
@@ -154,4 +160,53 @@ test('places: a verified responder adds one; a real (non-demo) org must name a s
   assert.equal(r.body.code, 'source_needed');
   const page = await h.call('GET', '/responder');
   assert.equal(page.status, 200);
+});
+
+test('T2: signed-in family board from trusted contacts; place by standing consent; medical ID only for the org on the case', async (t) => {
+  const h = await boot(t);
+  const other = await secondOrg(h);
+  const signIn = async (name, phone) => (await h.call('POST', '/api/auth/signin', { name, phone })).body;
+  const farah = await signIn('Farah (demo)', '0120000801');
+  const gani = await signIn('Gani (demo)', '0120000802');
+  const hana = await signIn('Hana (demo)', '0120000803'); // invited, never accepted
+  const F = { token: farah.token };
+  // Farah adds Gani (accepts) and Hana (does not answer).
+  const inv = (await h.call('PUT', '/api/profile/me/contacts/default', { name: 'Gani (demo)', phone: '0120000802' }, F)).body;
+  await h.call('PUT', '/api/profile/me/contacts/backup', { name: 'Hana (demo)', phone: '0120000803' }, F);
+  const code = inv.invite_code || inv.contacts?.default?.invite_code;
+  assert.ok(code, 'T2 gives an invite code');
+  assert.equal((await h.call('POST', `/api/profile/invites/${code}/accept`, null, { token: gani.token })).status, 200);
+  await h.call('PUT', '/api/profile/me/medical', { blood_type: 'O+', conditions: 'Asthma (demo)' }, F);
+  await h.call('PUT', '/api/profile/me/consent', { share_place_in_checkin: true, attach_health_needs: true }, F);
+
+  // Farah checks in signed in, place by her standing consent (no share_place on the answer).
+  const spot = { lat: 3.13911, lng: 101.68733 };
+  const ci = await h.call('POST', '/api/checkin', { status: 'need_help', urgency: 'now', place: spot }, F);
+  assert.equal(ci.status, 201);
+  assert.deepEqual(ci.body.place, spot);
+  // Opting out on the answer wins over the standing consent.
+  const noPlace = await h.call('POST', '/api/checkin', { status: 'need_help', urgency: 'now', place: spot, share_place: false, answered_at: 0 + Date.UTC(2026, 11, 19, 4, 0, 0) }, F);
+  assert.equal(noPlace.body.place, null);
+
+  // Gani's board (signed in) shows Farah; Hana, who never accepted, is not on Farah's board.
+  const gBoard = (await h.call('GET', '/api/checkin/family', null, { token: gani.token })).body;
+  assert.equal(gBoard.source, 't2_contacts');
+  assert.equal(gBoard.members.find((m) => m.name === 'Farah (demo)').label.en, 'Needs help');
+  const fBoard = (await h.call('GET', '/api/checkin/family', null, F)).body;
+  assert.deepEqual(fBoard.members.map((m) => m.name).sort(), ['Farah (demo)', 'Gani (demo)']);
+  assert.equal(fBoard.members.find((m) => m.name === 'Gani (demo)').label.en, 'No answer yet');
+  assert.ok(!JSON.stringify(gBoard).includes('O+'), 'family never see the medical ID');
+  assert.equal((await h.call('GET', '/api/checkin/family', null, { token: hana.token })).body.members.length, 1);
+
+  // Medical ID: not before anyone takes the case; then only to the org on the case.
+  const need = () => h.call('GET', '/api/responder/map', null, { token: h.responderToken }).then((r) => r.body.needs.find((n) => n.id === ci.body.id));
+  assert.equal((await need()).health, null);
+  await h.call('POST', `/api/responder/needs/${ci.body.id}/assign`, {}, { token: h.responderToken });
+  assert.equal((await need()).health.medical_id.blood_type, 'O+');
+  const seenByOther = (await h.call('GET', '/api/responder/map', null, { token: other.token })).body.needs.find((n) => n.id === ci.body.id);
+  assert.equal(seenByOther.health, null, 'another verified org is not on the case');
+  assert.ok(!('person' in seenByOther));
+  // Consent off: the medical ID goes away at once.
+  await h.call('PUT', '/api/profile/me/consent', { share_place_in_checkin: true, attach_health_needs: false }, F);
+  assert.equal((await need()).health, null);
 });

@@ -4,6 +4,7 @@
 // - A list sorted by urgency with Assign. One organisation holds a need at a time.
 // - "Near me" is computed on the server, by distance.
 // - Verified responders (T10 rule: a member of a verified T1 organisation) see names and exact places.
+//   Health only for the organisation that took the case (T2 rule: health only to verified responders on the case).
 //   The public sees area totals only: ~1 km cells, no names, no exact places, small counts hidden.
 // Advice only. Follow Bomba and APM.
 
@@ -137,12 +138,22 @@ function assignView(a) {
 
 // ---------- responder map and near me ----------
 
-/** Everything a verified responder sees. Health only on need-help pins. */
+/**
+ * Everything a verified responder sees. Health (typed with the answer, plus T2's medical ID while
+ * "attach health needs" is on) only on a need the viewer's own organisation has taken: "on the case".
+ */
 function responderMap(db, user, { warningId } = {}, now) {
   responderOrg(db, user);
+  const mine = new Set(accounts.me(db, user.id).orgs.filter((o) => o.status === 'verified').map((o) => o.id));
   const answers = checkin.latestAnswers(db).filter((a) => a.place && (!warningId || a.warning_ids.includes(warningId)));
   const needs = answers.filter((a) => a.status === 'need_help')
-    .map((a) => ({ kind: 'need_help', ...a, waiting_ms: now - a.answered_at, assigned: assignView(assignmentOf(db, a.id)) }))
+    .map(({ person, ...a }) => {
+      const as = assignmentOf(db, a.id);
+      const onCase = !!(as && mine.has(as.org_id) && as.status === 'assigned');
+      const health = checkin.caseHealth(db, { ...a, person });
+      return { kind: 'need_help', ...a, health: onCase ? health : null, has_health_info: !!health,
+        waiting_ms: now - a.answered_at, assigned: assignView(as) };
+    })
     .sort((x, y) => (x.assigned && x.assigned.status === 'done') - (y.assigned && y.assigned.status === 'done')
       || URGENCY_RANK[x.urgency] - URGENCY_RANK[y.urgency] || x.answered_at - y.answered_at);
   const safe = answers.filter((a) => a.status === 'safe')
