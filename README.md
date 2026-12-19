@@ -30,7 +30,7 @@ Today the phone is a web simulator, and all people and places are made up.
 | Server base: Express, SQLite, config, demo clock | Live | S1 | On `main` in `server/`; 4 tests pass. TODO verify: joined with S2, S5 and S6 in one server |
 | Trips, heartbeats, last location, impact event, "I'm safe", "Get help now", manual SOS, End Trip | Live | S2 | TODO verify: merged to `main` (built on `claude/s2-trips-api-9271d1`; 8 tests pass) |
 | Worker every 10 s, rules R1 and R2, one alert per incident | Live | S3 | `server/src/worker.js` and `rules.js` are on `main`. TODO verify: the worker reads the trips S2 stores, and ★1 to ★4 pass |
-| Web driver simulator, labelled "Simulator" | Live | S4 | TODO verify: merged to `main` |
+| Web driver simulator, labelled "Simulator" | Live | S4 | Built on `claude/s4-simulator-e61b0b`; 15 tests pass; opens at `/simulator/` on S2's server. TODO verify: merged to `main` |
 | Contact Inbox for the family: alert, last known spot on a street map, status steps, timeline | Live | S5 | TODO verify: merged to `main` (built on `claude/project-thread-czbo49`) |
 | Coordinator view for the mosque team: acknowledge, four checks, assign a volunteer, close the case | Live | S6 | TODO verify: merged, and ★5 passes |
 | Alert text in English and Malay: template first, then a Nebius rewrite of the same entry; template kept if Nebius fails | Live | S7 | TODO verify: merged, and the logs hold one Nebius output and one fallback |
@@ -70,8 +70,8 @@ npm test
 ```
 
 - `npm install` also installs `server/incidents`.
-- Port 3006: the API at `/api/trips`, the family inbox at `/inbox`, the mosque view at `/coordinator`. The simulator shows at `/simulator/` once S4 adds `server/simulator/public`.
-- `npm test` ran 8 tests, all passing, on 19 Dec 2026 with Node 24, on branch `claude/s2-trips-api-9271d1`. TODO verify: S2 and S4 merged to `main`, and `/simulator/` opens.
+- Port 3006: the simulator at `/simulator/`, the family inbox at `/inbox`, the mosque view at `/coordinator`, and the API at `/api/trips`. The simulator page comes from `server/simulator/public` (S4).
+- Checked on 19 Dec 2026 with Node 24: S2 ran 8 tests and S4 ran 15 (`cd server/simulator && npm test`), all passing. With both in place, all three pages open. TODO verify: S2 and S4 merged to `main`.
 - More detail: `server/trips/README.md` (on the S2 branch).
 
 **Contact Inbox and Coordinator view on their own (S5, S6).** Needs Node 22.13 or newer.
@@ -107,9 +107,9 @@ npm test
 
 Work in this repo started on 19 Dec 2026, at the event. We list only what we really used. A `TODO verify` line names the proof we still need. If the proof isn't there by submission, delete that tool.
 
-- **Claude Code:** wrote the code for the shared incident record and Contact Inbox (S5) and the Coordinator view (S6). Its branches start with `claude/`. It also wrote the trip API (S2) and is writing the web simulator (S4); TODO verify: keep S2 and S4 here only once merged. It also drafted this README, the form answers and the video script.
+- **Claude Code:** wrote the code for the trip API (S2), the web simulator (S4), the shared incident record and Contact Inbox (S5), and the Coordinator view (S6). Its branches start with `claude/`. It also drafted this README, the form answers and the video script. TODO verify: drop any part that isn't merged by submission.
 - **Claude (claude.ai):** the clickable UI prototype, SANAD UI v2, is a Claude artifact. TODO verify: confirm with whoever made it.
-- **[Kiro](https://kiro.dev):** spec first. The spec is [final.md](final.md) Appendix A, at `.kiro/specs/crash-sos/`. TODO verify: `.kiro/` (requirements, design, tasks) is committed on `main`; it isn't yet. Also name which code Kiro wrote (S1? S3?).
+- **[Kiro](https://kiro.dev):** we wrote the requirements first ([final.md](final.md) Appendix A). Kiro turned them into a design in `.kiro/specs/crash-sos/`, after the first code was built. TODO verify: `.kiro/` is committed on `main` (at 14:15 it was still uncommitted, with no `tasks.md`). Confirm Kiro made these files. Say "built with Kiro" only for code Kiro wrote.
 - **[Nebius Token Factory](https://nebius.com/services/token-factory):** an open model rewrites each alert in English and Malay from the alert's facts only; the template stays if it fails. TODO verify: S7 is merged, and the logs hold one real Nebius output and one template fallback. Name the model.
 - **[Mobbin](https://mobbin.com):** UI research for the countdown, family inbox and mosque screens. TODO verify: Mobbin links are pasted in issues #4, #5 and #6.
 - **Node.js, Express, SQLite:** the server and the shared incident record.

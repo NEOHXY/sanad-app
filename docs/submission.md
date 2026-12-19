@@ -36,7 +36,7 @@ The alert shows the last known location, its accuracy and its age. It never clai
 
 **Hard limit.** If the phone dies or loses signal before any abnormal reading reaches the server, no alert can be raised. SANAD never calls 999 by itself.
 
-We wrote the spec first, for Kiro. [TODO verify: keep this sentence only if `.kiro/specs/crash-sos/` is committed and Kiro was used to build.]
+We wrote the requirements first. Kiro turned them into a design. [TODO verify: keep these two sentences only if `.kiro/specs/crash-sos/` is committed and Kiro made it. Don't write "built with Kiro" unless Kiro wrote code.]
 
 ### Short version (if the field is small)
 
@@ -47,9 +47,9 @@ If a driver's phone goes silent after a possible impact or a sudden stop, SANAD'
 Paste this block. Delete any line whose proof is missing.
 
 ```
-Claude Code — wrote the shared incident record, family Contact Inbox and mosque Coordinator View (S5, S6), and drafted the README and docs   [TODO verify: add "trip API and web simulator (S2, S4)" once merged]
+Claude Code — wrote the trip API, web driver simulator, shared incident record, family Contact Inbox and mosque Coordinator View (S2, S4, S5, S6), and drafted the README and docs   [TODO verify: drop any part that isn't merged]
 Claude (claude.ai) — clickable UI prototype, SANAD UI v2   [TODO verify: confirm with whoever made it]
-Kiro — spec-driven development: requirements, design and tasks in .kiro/specs/crash-sos   [TODO verify: .kiro/ committed on main; name the code Kiro wrote]
+Kiro — turned our written requirements into a design (and tasks) in .kiro/specs/crash-sos, after the first code was built   [TODO verify: .kiro/ committed on main; Kiro made it; add "tasks" only if tasks.md exists]
 Nebius Token Factory — open model rewrites each alert in English and Malay from fixed facts; fixed template as fallback   [TODO verify: one real output and one fallback in the logs; name the model]
 Mobbin — UI research for the countdown, family inbox and mosque screens   [TODO verify: Mobbin links in issues #4, #5 and #6]
 Node.js, Express, SQLite — independent monitoring server and shared incident record
