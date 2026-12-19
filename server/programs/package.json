@@ -1,0 +1,17 @@
+{
+  "name": "sanad-programs",
+  "private": true,
+  "description": "T14 Programs, giving and QR receipts",
+  "main": "router.js",
+  "scripts": {
+    "start": "node dev-server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}
