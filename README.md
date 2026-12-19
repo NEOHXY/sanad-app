@@ -23,7 +23,7 @@ Today the phone is a web simulator, and all people and places are made up.
 
 ## What is live, simulated and roadmap
 
-> **Draft.** A part is **Live** only if it is mounted in `server/src/app.js` and its tests pass. Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 139 tests (including accounts, programs and the simulator), all passing; every page below opened on one server. A row that says `TODO verify` still needs its proof. If a part stops passing, move it to Roadmap.
+> **Draft.** A part is **Live** only if it is mounted in `server/src/app.js` and its tests pass. Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 140 tests (including accounts, programs and the simulator), all passing; every page below opened on one server. A row that says `TODO verify` still needs its proof. If a part stops passing, move it to Roadmap.
 
 | Part | Status | Ticket | Check |
 |---|---|---|---|
@@ -86,7 +86,7 @@ npm test
   - Floods: warnings `/warnings`, check-in `/checkin`, hazard reports `/hazards`.
   - Giving: programs `/programs`, receipt `/receipt`, drop-off `/dropoff`, share card `/p/<program id>`.
   - Demo clock: `/api/demo/clock`.
-- Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 139 tests, all passing. Every page above opened. Earlier, an R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
+- Checked on `main` on 19 Dec 2026 with Node 24: `npm test` ran 140 tests, all passing. Every page above opened. Earlier, an R1 run through the API worked: an impact with no "I'm safe", then the demo clock moved 40 s, then one alert showed in both the inbox and the mosque view, labelled unconfirmed.
 - If a test file fails as a whole with `Assertion failed: (env) != nullptr`, run `npm run setup` again: better-sqlite3 11 crashed at exit on Node 24, and `main` now uses 12.
 - If a `server/data/sanad.db` from before the join is still there, delete it.
 
@@ -110,7 +110,7 @@ Work in this repo started on 19 Dec 2026, at the event. We list only what we rea
 
 - **Claude Code:** wrote the code for the trip API (S2), the web simulator (S4), the shared incident record and Contact Inbox (S5), the Coordinator view (S6), and the changes that join them to the S1 server and the S3 worker. It also wrote the modules for volunteer tasks (T7), accounts (T1), safety profile (T2), push alerts, help status and the 999 card (T6, with T18), flood warnings (T9), flood check-in (T10), responder map (T11), programs and QR receipts (T14), share cards (T16), offline QR relay (T19) and hazard reports (T23), with their tests. Its branches start with `claude/`. It also drafted this README, the form answers and the video script.
 - **Claude (claude.ai):** the clickable UI prototype, SANAD UI v2, is a Claude artifact. TODO verify: confirm with whoever made it.
-- **[Kiro](https://kiro.dev):** we wrote the requirements first ([final.md](final.md) Appendix A). Kiro turned them into a design, a task list and steering docs in `.kiro/`, after the first code was built, then updated them to match the finished code. Kiro did not write the app code.
+- **[Kiro](https://kiro.dev):** the Kiro spec for this project is **crash-sos**. We wrote the requirements first ([final.md](final.md) Appendix A, copied to [`.kiro/specs/crash-sos/requirements.md`](.kiro/specs/crash-sos/requirements.md)). Kiro turned them into a [design](.kiro/specs/crash-sos/design.md) and a [task list](.kiro/specs/crash-sos/tasks.md) after the first code was built, plus the steering docs ([product](.kiro/steering/product.md), [tech](.kiro/steering/tech.md), [structure](.kiro/steering/structure.md)). In the latest session, Kiro Web checked the spec, design, tasks and steering against the code on `main`. It ticked the tasks that are done, fixed steering text that was out of date (Node version, where tables are made, the list of modules and which are mounted), and added the test hook in Kiro's JSON format: [`.kiro/hooks/post-edit-server-test.json`](.kiro/hooks/post-edit-server-test.json), explained in [post-edit-server-test.md](.kiro/hooks/post-edit-server-test.md). The hook runs `npm --prefix server test` after the agent writes a file. Kiro did not write the app code. The other specs in [`.kiro/specs/`](.kiro/specs/) cover the modules after Crash SOS.
 - **[Nebius Token Factory](https://nebius.com/services/token-factory):** an open model rewrites each alert in English and Malay from the alert's facts only; the template stays if it fails. Model: `Qwen/Qwen3-30B-A3B-Instruct-2507`. Checked on 19 Dec with one real rewrite and one template fallback. Logs: [docs/evidence/s7](docs/evidence/s7/SUMMARY.txt), made on a teammate's machine (Node 24) because better-sqlite3 failed to build on Node 26.
 - **Node.js, Express, SQLite:** the server and the shared incident record.
 - **HTML, JavaScript, Leaflet, OpenStreetMap:** the web pages and the street map.

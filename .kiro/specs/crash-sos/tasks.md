@@ -5,6 +5,8 @@
 
 Tick `[x]` = done and on main. `[ ]` = not yet built.
 
+Open on `main` (checked 19 Dec 2026): 13.6 and 13.7 have no test of their own (battery context is only checked in passing), 14.8 (some pages still lack the "Simulated time" badge) and 23.3 to 23.5 (the video and the form need a person; `.kiro/` is committed and the Nebius logs, one real rewrite and one fallback, are in `docs/evidence/s7`, so 23.4 only waits for the video and Mobbin).
+
 ---
 
 ## S1 · Kiro spec, server, database and demo clock
@@ -15,9 +17,10 @@ Tick `[x]` = done and on main. `[ ]` = not yet built.
   _Requirements: implementation handoff_
 - [x] 1.2 Generate `design.md` and `tasks.md` with Kiro
   _Requirements: implementation handoff_
-- [ ] 1.3 Generate steering docs (`.kiro/steering/`) and add the test hook (`.kiro/hooks/`) with Kiro
+- [x] 1.3 Generate steering docs (`.kiro/steering/`) and add the test hook (`.kiro/hooks/`) with Kiro
+  _Done: `steering/product.md`, `tech.md`, `structure.md` and `hooks/post-edit-server-test.json` (Kiro hook format v1, PostToolUse on write)_
   _Requirements: implementation handoff_
-- [ ] 1.4 Commit `.kiro/` to the repo
+- [x] 1.4 Commit `.kiro/` to the repo
   _Requirements: implementation handoff_
 
 ### 2. Node.js / Express / SQLite server
@@ -295,9 +298,9 @@ Tick `[x]` = done and on main. `[ ]` = not yet built.
 
 ### 23. README and submission (not yet built)
 
-- [ ] 23.1 README states what ran live, what is simulated, what is roadmap
+- [x] 23.1 README states what ran live, what is simulated, what is roadmap
   _Requirements: 13.4_
-- [ ] 23.2 README states the hard limit: total loss of connectivity before abnormal evidence reaches the server cannot generate an alert
+- [x] 23.2 README states the hard limit: total loss of connectivity before abnormal evidence reaches the server cannot generate an alert
   _Requirements: implementation handoff_
 - [ ] 23.3 Run the starred demo cases; record the demo video (2–3 min)
   _Requirements: demo acceptance script_

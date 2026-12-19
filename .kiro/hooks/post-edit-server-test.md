@@ -10,11 +10,14 @@ After every `write` tool call, runs:
 npm --prefix server test
 ```
 
-This runs `node --test test/*.test.js` from the `server/` folder. If a test fails, the output appears as a warning in the chat. The agent's write is not blocked.
+This runs `node --test` over the test folders listed in `server/package.json`. If a test fails, the output appears as a warning in the chat. The agent's write is not blocked.
 
 ## Where it is configured
 
-The hook lives in `.kiro/agents/sanad-default.json`, using the `postToolUse` trigger and the `write` matcher. This is the format Kiro reads for agent-level hooks.
+Two files carry the same hook:
+
+- `.kiro/hooks/post-edit-server-test.json`: the standalone hook in Kiro's current format (`version: v1`, trigger `PostToolUse`, matcher `write`, action type `command`). Kiro loads it from `.kiro/hooks/` when a session starts. Format: [kiro.dev/docs/hooks](https://kiro.dev/docs/hooks/).
+- `.kiro/agents/sanad-default.json`: the older agent-level form (`postToolUse`), kept so an agent profile that loads it behaves the same.
 
 ```json
 {
@@ -42,7 +45,7 @@ node -e "
 "
 ```
 
-This is not set up today because the build machine is Windows. TODO decide if path filtering is needed.
+Path filtering is not set up. The suite takes a few seconds.
 
 ## Trigger
 
