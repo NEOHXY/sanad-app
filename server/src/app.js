@@ -62,6 +62,19 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   app.use(coordinatorRouter({ db, now, simulated }));
   app.use(volunteerRouter({ db, now, simulated }));
 
+  // SOS evidence from the phone (photo, voice note, last spot). Kept on the server's disk.
+  const evidenceDir = path.join(__dirname, '..', 'data', 'evidence');
+  app.post('/api/evidence', express.json({ limit: '8mb' }), (req, res) => {
+    const b = req.body || {};
+    const kind = ['photo', 'voice', 'location'].includes(b.kind) ? b.kind : null;
+    const id = /^[A-Za-z0-9-]{1,40}$/.test(String(b.incident_id || '')) ? b.incident_id : 'no-incident';
+    if (!kind) return res.status(400).json({ error: 'bad_kind' });
+    fs.mkdirSync(evidenceDir, { recursive: true });
+    const file = `${id}-${kind}-${Date.now()}.json`;
+    fs.writeFileSync(path.join(evidenceDir, file), JSON.stringify({ kind, incident_id: id, data: b.data, saved_at: now() }));
+    res.status(201).json({ saved: file });
+  });
+
   // T1, T12, T14, T15, T18, T21, T24: mounted for the phone demo (/phone.html).
   const mount = (name, make) => {
     try { app.use(make(require(`../${name}/router`))); } catch (e) { console.warn(`[${name}] not mounted: ${e.message}`); }

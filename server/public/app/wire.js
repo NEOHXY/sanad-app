@@ -83,6 +83,30 @@
 
   // 1.5 SOS sent: success only after the server answers; real photo and voice note.
   if (page === 'SOSPack') ready(function () {
+    // Evidence: one copy on this phone, one copy on the SANAD server.
+    var evState = { photo: '', voice: '', location: '' }, incident = null, queue = [];
+    var evBox = document.createElement('div');
+    evBox.setAttribute('style', 'align-self:stretch;background:#fff;border-radius:16px;padding:10px 14px;font:13px/1.5 Arial,sans-serif;color:#333;box-sizing:border-box;flex-shrink:0');
+    function drawEv() {
+      evBox.innerHTML = '<b style="font-size:13px">Saved evidence</b>' + ['location', 'photo', 'voice'].map(function (k) {
+        var n = { location: 'Last spot', photo: 'Photo', voice: 'Voice note' }[k];
+        return '<div>' + n + ': ' + (evState[k] || 'waiting…') + '</div>';
+      }).join('');
+    }
+    function upload(kind, data) {
+      if (!live) { evState[kind] = 'on this phone ✓ · cloud: not connected'; drawEv(); return; }
+      api('POST', '/api/evidence', { incident_id: incident, kind: kind, data: data })
+        .then(function () { evState[kind] = 'on this phone ✓ · cloud ✓'; drawEv(); })
+        .catch(function () { evState[kind] = 'on this phone ✓ · cloud: will retry'; drawEv(); });
+    }
+    function saveEv(kind, data) {
+      try { localStorage.setItem('sanad-evidence-' + kind, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
+      evState[kind] = 'on this phone ✓ · uploading…'; drawEv();
+      if (incident) upload(kind, data); else queue.push([kind, data]);
+    }
+    function sosReady(id) { incident = id; queue.splice(0).forEach(function (q) { upload(q[0], q[1]); }); }
+    drawEv();
+    saveEv('location', { place: 'Lebuh AMJ northbound, near Ayer Keroh exit', lat: 2.2667, lng: 102.2833, accuracy_m: 12, at: new Date().toISOString() });
     var h = byText('Help is being alerted') || byText('Bantuan sedang dimaklumkan');
     var sub = document.querySelector('body') && Array.prototype.filter.call(document.querySelectorAll('body *'), function (e) { return e.children.length === 0 && /got your SOS at|menerima SOS anda/.test(e.textContent); })[0];
     var subText = sub ? sub.textContent : '';
@@ -90,6 +114,7 @@
     if (sub) sub.textContent = 'Waiting for SANAD to confirm.';
     sendSOS('get_help_now', 'SOS from phone after a crash. Photo and voice note on the phone.').then(function (r) {
       if (h) h.textContent = 'Help is being alerted';
+      sosReady(r.id);
       if (sub) sub.textContent = subText.replace('10:12', r.at);
       setAll('10:12', r.at);
       toast('SOS on the server: ' + r.id + ' · open /inbox or /coordinator');
@@ -98,6 +123,7 @@
       if (h) { h.textContent = 'Not delivered'; h.style.color = '#B91C1C'; }
       if (sub) sub.textContent = 'Your SOS did not reach SANAD. Call 999 if you are in danger.';
       setAll('10:12', '—');
+      ['location', 'photo', 'voice'].forEach(function (k) { if (evState[k]) evState[k] = 'on this phone ✓ · cloud: not sent'; }); queue = []; drawEv();
       var anc = h; while (anc && anc.parentElement && !anc.querySelector('svg')) anc = anc.parentElement;
       var ic = anc && anc.querySelector('svg') && anc.querySelector('svg').parentElement;
       if (ic && ic.offsetWidth < 80) ic.innerHTML = '<b style="color:#fff;font-size:28px;font-family:Arial">!</b>';
@@ -110,6 +136,7 @@
       tile.style.backgroundSize = 'cover'; tile.style.backgroundPosition = 'center';
       tile.querySelectorAll('div,span').forEach(function (d) { d.style.color = '#fff'; });
       if (ph) ph.textContent = 'Photo added'; if (phSub) phSub.textContent = how + ' · tap to retake';
+      saveEv('photo', url);
     }
     if (tile) {
       var inp = document.createElement('input');
@@ -122,6 +149,7 @@
       });
     }
 
+    if (tile && tile.parentElement) tile.parentElement.insertAdjacentElement('afterend', evBox);
     var vo = byText('Voice note') || byText('Nota suara');
     var vt = vo && tileOf(vo), vsub = byText('0:12 recorded') || byText('0:12 dirakam') || byText('Tap to record');
     var rec = null, recStream = null, recTimer = null, t0 = 0;
@@ -135,7 +163,16 @@
     }
     function startRec(stream) {
       recStream = stream; t0 = Date.now();
-      try { rec = new MediaRecorder(new MediaStream(stream.getAudioTracks())); rec.start(); } catch (e) { rec = { stop: function () {} }; }
+      try {
+        var chunks = [];
+        var mr = rec = new MediaRecorder(new MediaStream(stream.getAudioTracks()));
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          var fr = new FileReader(); fr.onload = function () { saveEv('voice', fr.result); };
+          fr.readAsDataURL(new Blob(chunks, { type: mr.mimeType || 'audio/webm' }));
+        };
+        rec.start();
+      } catch (e) { rec = { stop: function () {} }; }
       recTimer = setInterval(function () {
         var sec = Math.floor((Date.now() - t0) / 1000);
         if (vsub) vsub.textContent = '0:' + String(sec).padStart(2, '0') + ' recording · tap to stop';
@@ -169,6 +206,23 @@
     }
   });
 
+
+  // 1.4 Crash prompt: real 30 s countdown. At 0 the SOS goes out by itself.
+  if (page === 'Impact') ready(function () {
+    var num = byText('24'), ring = document.querySelector('circle[stroke-dasharray]'), n = 30, left = true;
+    var lab = document.querySelector('svg[aria-label]');
+    function draw() {
+      if (num) num.textContent = n;
+      if (ring) ring.setAttribute('stroke-dashoffset', String(553 * (1 - n / 30)));
+      if (lab) lab.setAttribute('aria-label', n + ' of 30 seconds left');
+    }
+    draw();
+    var t = setInterval(function () {
+      n--; draw();
+      if (n <= 0) { clearInterval(t); if (left) location.href = 'SOSPack.dc.html'; }
+    }, 1000);
+    document.querySelectorAll('a[href]').forEach(function (a) { a.addEventListener('click', function () { left = false; clearInterval(t); }); });
+  });
 
   // ---- Make the design's static controls work for the demo ----
   ready(function () {
@@ -272,7 +326,7 @@
     var crash = sessionStorage.getItem('sanad-story') === 'crash';
 
     // Shared screens opened from the crash story get crash words, not the flood sample.
-    if (crash && page === 'AidRequest') {
+    if (page === 'AidRequestCrash') {
       var med = Array.prototype.filter.call(document.querySelectorAll('button[aria-pressed]'), function (b) { return /Medical aid|Bantuan perubatan/.test(b.textContent); })[0];
       if (med) med.click();
       var ta = document.getElementById('ad');
@@ -283,8 +337,8 @@
       var five = Array.prototype.filter.call(document.querySelectorAll('body *'), function (e) { return e.children.length === 0 && e.textContent.trim() === '5'; })[0];
       if (five) five.textContent = '1';
     }
-    if (crash && page === 'AidStatus') setAll('Food aid', 'Medical aid');
-    if (crash && page === 'ShareCard') {
+    if (page === 'AidStatusCrash') setAll('Food aid', 'Medical aid');
+    if (page === 'ShareCardCrash') {
       setAll('Flood relief for families in Kelantan', 'Help Aina after a highway crash');
       setAll('Help families get clean water, food and dry bedding.', 'Hospital bills and car repairs after the accident on Lebuh AMJ.');
       setAll('RM 32,500', 'RM 3,250'); setAll('65%', '41%'); setAll('Goal  RM 50,000', 'Goal  RM 8,000');
@@ -296,13 +350,13 @@
       });
       document.querySelectorAll('img[src*="flood"]').forEach(function (im) { im.removeAttribute('src'); im.style.background = 'linear-gradient(160deg,#2B2F33,#55606A)'; });
     }
-    if (crash && page === 'Donate') {
+    if (page === 'DonateCrash') {
       var cash = document.querySelector('button[aria-label="Cash"]'); if (cash) cash.click();
       setAll('Rice 5 kg · 40 bags still needed', 'Cash · RM 4,750 still needed');
       setAll('2 bags', 'RM 50'); setAll('40 bags', 'RM 500'); setAll('1 bag', 'RM 10');
       sessionStorage.setItem('sanad-gift', 'RM 50');
     }
-    if (crash && page === 'Receipt') {
+    if (page === 'ReceiptCrash') {
       var gift = sessionStorage.getItem('sanad-gift') || 'RM 50';
       setAll('2 bags × Rice 5 kg', gift + ' · Help Aina after a highway crash');
       setAll('Show this QR at Masjid Al-Hidayah. Staff scan it to confirm your items arrived.', 'Keep this receipt. Surau Al-Hidayah (demo) uses your gift for Aina’s hospital bills.');
