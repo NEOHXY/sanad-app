@@ -62,6 +62,17 @@ function createApp({ db, clock, config, nebiusConfigured = false }) {
   app.use(coordinatorRouter({ db, now, simulated }));
   app.use(volunteerRouter({ db, now, simulated }));
 
+  // T1, T12, T14, T15, T18, T21, T24: mounted for the phone demo (/phone.html).
+  const mount = (name, make) => {
+    try { app.use(make(require(`../${name}/router`))); } catch (e) { console.warn(`[${name}] not mounted: ${e.message}`); }
+  };
+  mount('accounts', r => r({ db, now, demoRoutes: true }));
+  mount('programs', r => r({ db, now, demoRoutes: true }));
+  mount('zakat', r => r({}));
+  mount('aid', r => r({ db, now, demoRoutes: true }));
+  mount('saferoute', r => r({ db, now, simulated, demoRoutes: true }));
+  mount('activity', r => r({ db, now, sender: require('../activity/push').memorySender(), demoRoutes: true }));
+
   const simulatorDir = path.join(__dirname, '..', 'simulator', 'public');
   if (fs.existsSync(simulatorDir)) app.use('/simulator', express.static(simulatorDir));
 

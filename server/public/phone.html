@@ -273,16 +273,16 @@ function fillScript(){const d=INS[S.insType];const g=k=>{const e=$('#f-'+k);retu
  const all=document.querySelectorAll('#need input'),on=[...all].filter(x=>x.checked).length;
  $('#needC').textContent=`${on} of ${all.length} ready`+(on<all.length?'':' · all set');}
 
-V.campaign=()=>{const pct=Math.min(100,Math.round((S.raised+S.gave)/S.goal*100));return `${top('Give')}
- <div class="hero flood" style="height:170px;cursor:default" id="cHero"><svg viewBox="0 0 350 150" preserveAspectRatio="none"><path d="M0 95 Q60 80 120 95 T240 95 T350 95 V150 H0Z" fill="#7fb6d3aa"/><rect x="40" y="55" width="50" height="45" fill="#ffffff55"/><path d="M35 58 L65 35 L95 58Z" fill="#ffffff77"/></svg><b>Rebuild Kampung Sungai Rimbun</b><span style="font-size:13px">by Surau Al-Hidayah relief team · Verified</span></div>
- <div class="row"><div><b style="font-size:20px">RM ${(S.raised+S.gave).toLocaleString()}</b><div class="muted">of RM ${S.goal.toLocaleString()}</div></div><div style="text-align:right;flex:none"><b>${pct}%</b><div class="muted">212 givers</div></div></div>
+V.campaign=()=>{const P=S.prog;const tot=P?P.raised:S.raised+S.gave,goal=P?P.goal:S.goal;const pct=Math.min(100,Math.round(tot/goal*100));return `${top('Give')}
+ <div class="hero flood" style="height:170px;cursor:default" id="cHero"><svg viewBox="0 0 350 150" preserveAspectRatio="none"><path d="M0 95 Q60 80 120 95 T240 95 T350 95 V150 H0Z" fill="#7fb6d3aa"/><rect x="40" y="55" width="50" height="45" fill="#ffffff55"/><path d="M35 58 L65 35 L95 58Z" fill="#ffffff77"/></svg><b>${esc(P?P.title:'Rebuild Kampung Sungai Rimbun')}</b><span style="font-size:13px">by ${esc(P?P.org:'Surau Al-Hidayah relief team · Verified')}</span></div>
+ <div class="row"><div><b style="font-size:20px">RM ${tot.toLocaleString()}</b><div class="muted">of RM ${goal.toLocaleString()}</div></div><div style="text-align:right;flex:none"><b>${pct}%</b><div class="muted">${P?P.givers:212} givers</div></div></div>
  <div class="bar" style="margin:8px 0"><i style="width:${pct}%"></i></div>
  <h3>Give as</h3><div class="tabs" id="ztabs"><div class="${S.zakat?'on':''}" data-z="1">Zakat</div><div class="${S.zakat?'':'on'}" data-z="0">Sadaqah</div></div>
  <div class="muted">${S.zakat?'Zakat goes only to people who qualify (asnaf), checked by the zakat body. Kept apart from sadaqah.':'Sadaqah can help anyone in this crisis, Muslim or not.'}</div>
  <div class="chips" style="margin-top:10px" id="amts">${[20,50,100,250].map(a=>`<span class="chip" data-amt="${a}" tabindex="0">RM ${a}</span>`).join('')}</div>
  <button class="full" id="give">Give</button>
  <button class="soft full" data-go="share">Make a share card</button>
- <p class="demo">Fictional campaign. Payment is SIMULATED, no money moves.</p>`};
+ <p class="demo">${P?'Live from the Sanad server (T14). ':'Fictional campaign. '}Payment is SIMULATED, no money moves.</p>`};
 
 V.share=()=>`${top('Share card','campaign')}
  <canvas id="cv" width="1080" height="1350"></canvas>
@@ -295,22 +295,30 @@ function drawCard(){const cv=$('#cv');if(!cv)return;const x=cv.getContext('2d'),
  const ph=820;
  const finish=()=>{const gr=x.createLinearGradient(0,ph-360,0,ph);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000c');x.fillStyle=gr;x.fillRect(0,ph-360,W,360);
   x.fillStyle='#fff';x.font='700 40px Inter,system-ui,sans-serif';x.fillText('SANAD · Flood relief',60,ph-190);
-  x.font='800 70px Inter,system-ui,sans-serif';x.fillText('Rebuild Kampung',60,ph-110);x.fillText('Sungai Rimbun',60,ph-35);
-  const tot=S.raised+S.gave,pct=Math.min(1,tot/S.goal);
+  x.font='800 70px Inter,system-ui,sans-serif';const P=S.prog,title=P?P.title:'Rebuild Kampung Sungai Rimbun',goal=P?P.goal:S.goal;const wd=title.split(' ');let l1='',i=0;while(i<wd.length&&x.measureText(l1+wd[i]).width<W-140)l1+=wd[i++]+' ';x.fillText(l1.trim(),60,ph-110);x.fillText(wd.slice(i).join(' '),60,ph-35);
+  const tot=P?P.raised:S.raised+S.gave,pct=Math.min(1,tot/goal);
   x.fillStyle='#1C2B2D';x.font='800 84px Inter,system-ui,sans-serif';x.fillText('RM '+tot.toLocaleString(),60,ph+130);
-  x.fillStyle='#6B7A7C';x.font='500 40px Inter,system-ui,sans-serif';x.fillText('raised of RM '+S.goal.toLocaleString(),60,ph+190);
+  x.fillStyle='#6B7A7C';x.font='500 40px Inter,system-ui,sans-serif';x.fillText('raised of RM '+goal.toLocaleString(),60,ph+190);
   x.textAlign='right';x.fillStyle='#2A8C8C';x.font='800 84px Inter,system-ui,sans-serif';x.fillText(Math.round(pct*100)+'%',W-60,ph+130);x.textAlign='left';
   const rr=(X,Y,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
   rr(60,ph+230,W-120,36,18,'#F1F3F4');rr(60,ph+230,Math.max(36,(W-120)*pct),36,18,'#2A8C8C');
   x.fillStyle='#1C2B2D';x.font='600 38px Inter,system-ui,sans-serif';x.fillText(S.zakat?'Zakat and sadaqah welcome':'Sadaqah welcome',60,ph+340);
-  x.fillStyle='#6B7A7C';x.font='500 32px Inter,system-ui,sans-serif';x.fillText('Surau Al-Hidayah relief team · Verified',60,ph+395);
+  x.fillStyle='#6B7A7C';x.font='500 32px Inter,system-ui,sans-serif';x.fillText(P?P.org:'Surau Al-Hidayah relief team · Verified',60,ph+395);
   x.fillStyle='#2A8C8C';x.font='700 34px Inter,system-ui,sans-serif';x.fillText('Give in the Sanad app',60,ph+470);
   x.fillStyle='#9aa6a8';x.font='500 24px Inter,system-ui,sans-serif';x.textAlign='right';x.fillText('Demo · fictional campaign',W-60,ph+470);x.textAlign='left'};
- if(S.cardPhoto){const im=new Image();im.onload=()=>{const s=Math.max(W/im.width,ph/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2,(ph-h)/2,w,h);finish()};im.src=S.cardPhoto}
+ const src=S.cardPhoto||(S.prog&&S.prog.photo);if(src){const im=new Image();im.onload=()=>{const s=Math.max(W/im.width,ph/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2,(ph-h)/2,w,h);finish()};im.onerror=()=>{S.prog.photo=null;drawCard()};im.src=src}
  else{const g=x.createLinearGradient(0,0,W,ph);g.addColorStop(0,'#5a8fae');g.addColorStop(1,'#24526a');x.fillStyle=g;x.fillRect(0,0,W,ph);
   x.fillStyle='#ffffff55';x.fillRect(140,300,260,220);x.beginPath();x.moveTo(110,310);x.lineTo(270,190);x.lineTo(430,310);x.fill();x.fillRect(640,330,300,190);
   x.fillStyle='#8fc2dcaa';x.beginPath();x.moveTo(0,480);for(let i=0;i<=W;i+=60)x.quadraticCurveTo(i+30,450,i+60,480);x.lineTo(W,ph);x.lineTo(0,ph);x.fill();finish()}}
 
+const API=/^https?:$/.test(location.protocol)&&!/claude|claudeusercontent/.test(location.host);
+async function loadProgram(){if(!API)return;try{
+ let r=await (await fetch('/api/programs?kind=fundraising')).json();let ps=(r.programs||[]).filter(p=>p.kind==='fundraising');
+ if(!ps.length){await fetch('/api/demo/programs/seed',{method:'POST'});r=await (await fetch('/api/programs?kind=fundraising')).json();ps=(r.programs||[]).filter(p=>p.kind==='fundraising')}
+ const p=ps[0];if(!p)return;const t=p.totals||{};
+ S.prog={id:p.id,title:p.title,org:p.organiser.name+(p.organiser.verified?' · Verified':''),raised:Math.round((t.raised_sen||0)/100),goal:Math.round((t.goal_sen||0)/100)||S.goal,givers:t.givers||0,photo:p.photo_url};
+ if(S.view==='campaign')go('campaign');if(S.view==='share')drawCard();
+}catch(e){console.warn('programs API not reached',e)}}
 async function sendToServer(){
  if(!/^https?:$/.test(location.protocol))return;
  const j=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
@@ -367,7 +375,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
   case 'assign':{const picked=[...document.querySelectorAll('#rs .chip.on')].map(c=>c.dataset.rs);if(!picked.length){toast('Pick at least one resource');break}S.sent[t.dataset.p]=picked.join(', ')+' from '+$('#from').value;toast('Assigned. Team told.');go('person',t.dataset.p);break}
   case 'takePhoto':$('#photoIn').click();break;
   case 'copy':navigator.clipboard?.writeText($('#script').textContent).then(()=>toast('Copied. Read it out on the call.'),()=>toast('Select the text to copy'));break;
-  case 'give':{const c=$('#amts .chip.on');if(!c){toast('Pick an amount');break}S.gave+=+c.dataset.amt;save();toast(`Thank you. RM ${c.dataset.amt} as ${S.zakat?'zakat':'sadaqah'} (simulated)`);go('campaign');break}
+  case 'give':{const c=$('#amts .chip.on');if(!c){toast('Pick an amount');break}
+   if(S.prog){fetch(`/api/programs/${S.prog.id}/pledges`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'cash',amount_rm:+c.dataset.amt,giver_name:'Aina (demo)'})}).then(r=>r.json()).then(j=>{toast(`Thank you. Receipt ${j.receipt?j.receipt.id:''} (${S.zakat?'zakat':'sadaqah'}, simulated payment)`);loadProgram()}).catch(()=>toast('Server not reached'));break}
+   S.gave+=+c.dataset.amt;save();toast(`Thank you. RM ${c.dataset.amt} as ${S.zakat?'zakat':'sadaqah'} (simulated)`);go('campaign');break}
   case 'pickPhoto':$('#cardIn').click();break;
   case 'dl':{const a=document.createElement('a');a.href=$('#cv').toDataURL('image/png');a.download='sanad-share-card.png';a.click();toast('Saved (if your browser allows downloads)');break}
   case 'copyLink':navigator.clipboard?.writeText('https://sanad.example/give/rimbun-demo').then(()=>toast('Link copied (demo link)'),()=>toast('Demo link: sanad.example/give/rimbun-demo'));break;
@@ -378,7 +388,7 @@ readImg($('#photoIn'),'photo',()=>{const b=$('#camBox');if(b)b.innerHTML=`<img s
 readImg($('#cardIn'),'cardPhoto',drawCard);
 const start=()=>{const h=location.hash.slice(1);go(V[h]&&h!=='person'?h:'home')};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.view&&h!=='person')go(h)});
-start();
+start();loadProgram();
 }
 </script>
 </body>
