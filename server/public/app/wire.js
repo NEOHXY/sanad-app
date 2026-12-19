@@ -60,7 +60,7 @@
     var h = byText('Help requested') || byText('Bantuan diminta');
     setAll('10:12', '…');
     if (h) h.textContent = 'Sending…';
-    sendSOS('manual_sos', 'SOS from Report an incident (voice or typed).').then(function (r) {
+    sendSOS('manual_sos', sessionStorage.getItem('sanad-story') === 'flood' && sessionStorage.getItem('sanad-flood') ? sessionStorage.getItem('sanad-flood') : 'SOS from Report an incident (voice or typed).').then(function (r) {
       if (h) h.textContent = 'Help requested';
       setAll('…', r.at);
       toast('SOS on the server: ' + r.id);
@@ -200,9 +200,13 @@
       });
     }
     function go(url) { location.href = url; }
-    link('Call 999', function () { location.href = 'tel:999'; toast('Calling 999'); });
-    link('In danger? Call 999', function () { location.href = 'tel:999'; toast('Calling 999'); });
-    link('Call 999 if you get any signal', function () { location.href = 'tel:999'; });
+    function confirm999(a) {
+      if (a.dataset.armed) { delete a.dataset.armed; location.href = 'tel:999'; toast('Calling 999'); return; }
+      a.dataset.armed = '1'; toast('Tap again to call 999');
+      setTimeout(function () { delete a.dataset.armed; }, 4000);
+    }
+    link('Call 999', confirm999);
+    link('In danger? Call 999', confirm999);
     link('Pay on the official portal', function () { go('/zakat'); });
     link('Copy my incident summary', function () {
       var t = 'Road accident, Lebuh AMJ northbound near Ayer Keroh exit, 19 Dec 2026. Police report: [number]. Other vehicle: [plate, insurer]. Photos and voice note saved in SANAD. (demo)';
@@ -240,9 +244,22 @@
       box.setAttribute('style', 'background:#fff;border-radius:20px;padding:14px 16px;font-family:Arial,sans-serif;box-sizing:border-box;align-self:stretch');
       var rows = [['Amanah Takaful (demo)', 'Motor · medical card', '1-300-00-0001'], ['Sejahtera General (demo)', 'Motor · home and contents', '1-300-00-0002'], ['Rimbun Insurance (demo)', 'Medical · personal accident', '1-300-00-0003']];
       box.innerHTML = '<div style="font-size:13px;font-weight:700;margin-bottom:6px">Insurers and claim lines</div>' + rows.map(function (r) {
-        return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EFEFEC"><div style="flex:1"><div style="font-size:14px;font-weight:700">' + r[0] + '</div><div style="font-size:12px;color:#6B6B6B">' + r[1] + ' · ' + r[2] + '</div></div><a href="tel:' + r[2].replace(/-/g, '') + '" style="height:36px;padding:0 14px;border-radius:999px;background:#F8E5E1;color:#C8382F;font-weight:700;font-size:13px;display:flex;align-items:center;text-decoration:none">Call</a></div>';
+        return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EFEFEC"><div style="flex:1"><div style="font-size:14px;font-weight:700">' + r[0] + '</div><div style="font-size:12px;color:#6B6B6B">' + r[1] + ' · ' + r[2] + '</div></div><a href="#" data-demo-call="' + r[0] + '" style="height:36px;padding:0 14px;border-radius:999px;background:#F8E5E1;color:#C8382F;font-weight:700;font-size:13px;display:flex;align-items:center;text-decoration:none">Call</a></div>';
       }).join('') + '<div style="font-size:11px;color:#8A8A86;margin-top:6px">Names and numbers are made up for the demo.</div>';
       place(box);
+      box.querySelectorAll('[data-demo-call]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); toast('Demo only. Use the claim line on your own policy card.'); }); });
+      setAll('2 photos from your SOS', 'Photo from your SOS');
+      setAll('2 gambar daripada SOS anda', 'Gambar daripada SOS anda');
+    }
+    // Flood check-in: remember what the person picked, for the help request.
+    if (page === 'FloodCheckIn') {
+      var send = document.querySelector('a[href="HelpSent.dc.html"]');
+      if (send) send.addEventListener('click', function () {
+        var picked = Array.prototype.filter.call(document.querySelectorAll('button[aria-pressed="true"]'), function (b) { return !/^(EN|BM)$/.test(b.textContent.trim()); })
+          .map(function (b) { return b.textContent.replace(/\s+/g, ' ').trim(); });
+        var who = Array.prototype.filter.call(document.querySelectorAll('body *'), function (e) { return e.children.length === 0 && /people/.test(e.textContent); })[0];
+        sessionStorage.setItem('sanad-flood', 'Flood help request. Picked: ' + picked.join(', ') + (who ? '. With: ' + who.textContent.trim() : '') + '.');
+      });
     }
     if (page === 'SOSPack') nextBtn('Next: support after the crash', 'CrashCare.dc.html');
     if (page === 'HelpSent') {
@@ -250,6 +267,39 @@
       else nextBtn('Next: support after the crash', 'CrashCare.dc.html');
     }
     if (page === 'FloodCheckIn' || page === 'Warning' || page === 'CommunityMap') sessionStorage.setItem('sanad-story', 'flood');
-    if (page === 'Trip' || page === 'Impact' || page === 'VoiceSOS') sessionStorage.setItem('sanad-story', 'crash');
+    if (page === 'Trip' || page === 'Impact' || page === 'VoiceSOS' || page === 'SOSPack' || page === 'CrashCare') sessionStorage.setItem('sanad-story', 'crash');
+    if (page === 'Home') sessionStorage.removeItem('sanad-story');
+    var crash = sessionStorage.getItem('sanad-story') === 'crash';
+
+    // Shared screens opened from the crash story get crash words, not the flood sample.
+    if (crash && page === 'AidRequest') {
+      var med = Array.prototype.filter.call(document.querySelectorAll('button[aria-pressed]'), function (b) { return /Medical aid|Bantuan perubatan/.test(b.textContent); })[0];
+      if (med) med.click();
+      var ta = document.getElementById('ad');
+      var txt = 'I was in a highway accident on Lebuh AMJ. I need help with hospital bills and follow-up visits.';
+      if (ta) { ta.value = txt; ta.textContent = txt; }
+      setAll('Our house was flooded. We need food for 5 people for one week.', txt);
+      setAll('Taman Merdeka, Melaka · shown only to verified NGOs', 'Ayer Keroh, Melaka · shown only to verified NGOs');
+      var five = Array.prototype.filter.call(document.querySelectorAll('body *'), function (e) { return e.children.length === 0 && e.textContent.trim() === '5'; })[0];
+      if (five) five.textContent = '1';
+    }
+    if (crash && page === 'AidStatus') setAll('Food aid', 'Medical aid');
+    if (crash && page === 'ShareCard') {
+      setAll('Flood relief for families in Kelantan', 'Help Aina after a highway crash');
+      setAll('Help families get clean water, food and dry bedding.', 'Hospital bills and car repairs after the accident on Lebuh AMJ.');
+      setAll('RM 32,500', 'RM 3,250'); setAll('65%', '41%'); setAll('Goal  RM 50,000', 'Goal  RM 8,000');
+      setAll('Kasih Relief (demo)', 'Surau Al-Hidayah (demo)');
+      document.querySelectorAll('[style*="65%"]').forEach(function (e) { e.style.width = '41%'; });
+      document.querySelectorAll('*').forEach(function (e) {
+        var bg = e.getAttribute('style') || '';
+        if (/flood\.jpg/.test(bg)) e.style.backgroundImage = 'linear-gradient(160deg,#2B2F33,#55606A)';
+      });
+      document.querySelectorAll('img[src*="flood"]').forEach(function (im) { im.removeAttribute('src'); im.style.background = 'linear-gradient(160deg,#2B2F33,#55606A)'; });
+    }
+    if (crash && page === 'Donate') {
+      var cash = document.querySelector('button[aria-label="Cash"]'); if (cash) cash.click();
+      setAll('Rice 5 kg · 40 bags still needed', 'Cash · RM 4,750 still needed');
+      setAll('2 bags', 'RM 50'); setAll('40 bags', 'RM 500'); setAll('1 bag', 'RM 10');
+    }
   });
 })();
