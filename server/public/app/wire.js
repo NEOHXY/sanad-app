@@ -245,9 +245,10 @@
     var ends = leaves.filter(function (e) { return e !== qty && /^(1 bag|40 bags|RM \d+)$/.test(e.textContent.trim()); });
     var svg = Array.prototype.filter.call(document.querySelectorAll('svg'), function (v) { return v.getAttribute('viewBox') === '0 0 350 120'; })[0];
     var paths = svg ? svg.querySelectorAll('path') : [], knob = svg ? svg.querySelector('circle') : null;
-    var FULL = 'M8 116 C60 52 140 28 232 30 C288 32 318 72 344 108';
+    var FULL = 'M25 160 A150 150 0 0 1 325 160'; // a true half circle, both ends on one baseline
     var L = 0, cur = null, t = 0.03;
     if (svg && paths.length >= 2) {
+      svg.setAttribute('viewBox', '0 0 350 170'); svg.setAttribute('height', '170');
       paths[1].setAttribute('d', FULL); paths[0].setAttribute('d', FULL);
       svg.insertBefore(paths[1], paths[0]); L = paths[0].getTotalLength();
       svg.style.touchAction = 'none'; svg.style.cursor = 'pointer';
@@ -281,7 +282,7 @@
     }
     btns.forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); select(b); }, true); });
     function fromPointer(e) {
-      var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * 350 / r.width, y = (e.clientY - r.top) * 120 / r.height, best = 0, bd = 1e9;
+      var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * 350 / r.width, y = (e.clientY - r.top) * 170 / r.height, best = 0, bd = 1e9;
       for (var i = 0; i <= 100; i++) { var p = paths[0].getPointAtLength(L * i / 100), d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = i / 100; } }
       t = best; draw();
     }
