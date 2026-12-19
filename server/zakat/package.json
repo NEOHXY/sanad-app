@@ -1,0 +1,16 @@
+{
+  "name": "sanad-zakat",
+  "private": true,
+  "description": "T15 Zakat and Sadaqah: links to the state zakat body, quick estimate, Sadaqah programs",
+  "main": "router.js",
+  "scripts": {
+    "start": "node dev-server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

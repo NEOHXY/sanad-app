@@ -1,0 +1,29 @@
+:root{--red:#C8382F;--red-l:#F8E5E1;--teal:#116E64;--mint:#E4F5EF;--purple:#853D6F;--purple-l:#F6F0F4;--ink:#1A1A1E;--grey:#57585D;--page:#EEEEF0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:15px}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:0}
+header h1{font-size:18px;margin:0;flex:1}
+.lang button{border:1px solid #ccc;background:#fff;border-radius:999px;padding:5px 12px;font-weight:bold;cursor:pointer}
+.lang button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:16px}
+.banner{background:var(--purple-l);color:var(--purple);border-radius:16px;padding:12px 14px;font-weight:bold;margin:0 0 14px}
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 10px}
+.field{display:block;margin:10px 0}
+.field span{display:block;font-size:13px;color:var(--grey);margin-bottom:4px}
+input[type=text],select{width:100%;padding:10px;border-radius:12px;border:1px solid #ccc;font:inherit;background:#fff}
+label.check{display:flex;gap:8px;align-items:center;padding:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pill{display:inline-block;text-decoration:none;border-radius:999px;padding:10px 16px;font-weight:bold;font-size:14px;cursor:pointer;background:#fff;border:1px solid #ccc;color:var(--ink)}
+.pill.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+.pill[aria-disabled=true]{opacity:.4;pointer-events:none}
+.note{font-size:12px;color:var(--grey);margin:6px 0}
+.tag{display:inline-block;font-size:11px;font-weight:bold;border-radius:999px;padding:3px 9px;margin-right:6px;background:#eee;color:var(--grey)}
+.tag.verified{background:var(--mint);color:var(--teal)}
+.tag.purple{background:var(--purple-l);color:var(--purple)}
+.result{background:var(--purple-l);border-radius:16px;padding:12px 14px;margin:10px 0}
+.result b{font-size:22px;color:var(--purple)}
+.prog{border-top:1px solid #eee;padding:12px 0}
+.prog h3{font-size:16px;margin:4px 0}
+.bar{height:6px;border-radius:3px;background:var(--purple-l);margin:8px 0}
+.bar span{display:block;height:100%;border-radius:3px;background:var(--purple)}

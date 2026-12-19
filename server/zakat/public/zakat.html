@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANAD · Zakat & Sadaqah</title>
+<link rel="stylesheet" href="/zakat-assets/zakat.css">
+</head>
+<body>
+<header>
+  <h1 data-t="title"></h1>
+  <span class="lang"><button data-l="en">EN</button><button data-l="bm">BM</button></span>
+</header>
+<main>
+  <p class="banner" data-t="never"></p>
+
+  <section class="card">
+    <h2 data-t="zakat"></h2>
+    <label class="field"><span data-t="body"></span><select id="body"></select></label>
+    <p class="note" id="body-note"></p>
+    <div class="row">
+      <a class="pill primary" id="pay" target="_blank" rel="noopener noreferrer"><span data-t="pay"></span></a>
+      <a class="pill" id="asnaf" target="_blank" rel="noopener noreferrer"><span data-t="asnaf"></span></a>
+    </div>
+    <p class="note" data-t="asnaf_note"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-t="estimate"></h2>
+    <label class="field"><span data-t="savings"></span><input id="savings" type="text" inputmode="decimal" placeholder="RM"></label>
+    <label class="check"><input id="held" type="checkbox" checked> <span data-t="held"></span></label>
+    <label class="field"><span data-t="nisab"></span><input id="nisab" type="text" inputmode="decimal" placeholder="RM"></label>
+    <p class="note" id="nisab-note"></p>
+    <div class="result" id="result" hidden></div>
+    <p class="note" data-t="estimate_note"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-t="sadaqah"></h2>
+    <p class="note" data-t="sadaqah_note"></p>
+    <div id="programs"></div>
+  </section>
+</main>
+<script src="/zakat-assets/zakat.js"></script>
+</body>
+</html>
