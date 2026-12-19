@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sanad · Flood check-in</title>
+<link rel="stylesheet" href="/warnings-assets/leaflet/leaflet.css">
+<script src="/warnings-assets/leaflet/leaflet.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #1d2433; background: #f6f7f9; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #0f3d5e; color: #fff; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  .lang button { background: none; border: 1px solid #fff8; color: #fff; padding: 4px 8px; cursor: pointer; }
+  .lang button.on { background: #fff; color: #0f3d5e; }
+  main { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 12px; padding: 12px; }
+  section, .box { background: #fff; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin: 4px 0 8px; }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .big button { padding: 14px; font-size: 16px; border: 0; border-radius: 8px; color: #fff; cursor: pointer; }
+  .safe { background: #1b7f3b; } .help { background: #c62828; }
+  label { display: block; font-size: 13px; margin: 6px 0 2px; } select, input, textarea { width: 100%; box-sizing: border-box; padding: 5px; }
+  .chips label { display: inline-block; margin: 2px 6px 2px 0; }
+  .chips input { width: auto; }
+  button.main { background: #0f3d5e; color: #fff; border: 0; padding: 8px 12px; border-radius: 6px; cursor: pointer; margin-top: 8px; }
+  .meta { color: #556; font-size: 12px; } .err { color: #c62828; font-size: 13px; }
+  .advice { background: #fff4d6; border: 1px solid #e7c25b; padding: 6px 8px; border-radius: 6px; font-weight: 600; }
+  .member { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding: 6px 0; }
+  .tag { padding: 2px 8px; border-radius: 10px; font-size: 12px; color: #fff; background: #777; }
+  .tag.safe { background: #1b7f3b; } .tag.need_help { background: #c62828; }
+  #map { height: 70vh; min-height: 360px; border-radius: 8px; }
+  .hidden { display: none; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="title"></h1>
+  <span class="lang"><button data-l="en">EN</button><button data-l="bm">BM</button></span>
+</header>
+<main>
+  <div>
+    <section>
+      <p class="meta" data-t="phoneNote"></p>
+      <div id="warn"></div>
+      <div class="big"><button class="safe" id="bSafe" data-t="safe"></button><button class="help" id="bHelp" data-t="help"></button></div>
+      <form id="form" class="hidden">
+        <div id="helpPart">
+          <label data-t="urgency"></label>
+          <select name="urgency"><option value="now">now</option><option value="today">today</option><option value="can_wait">can_wait</option></select>
+          <label data-t="withYou"></label>
+          <div class="chips" id="withChips"></div>
+          <label data-t="water"></label>
+          <select name="water"><option value="">-</option><option>none</option><option>ankle</option><option>knee</option><option>waist</option><option>chest</option><option>above_head</option></select>
+          <label><input type="checkbox" name="share_health" style="width:auto"> <span data-t="shareHealth"></span></label>
+          <div class="chips" id="healthChips"></div>
+        </div>
+        <div id="safePart">
+          <label data-t="offer"></label>
+          <div class="chips" id="offerChips"></div>
+        </div>
+        <label data-t="note"></label><input name="note" maxlength="500">
+        <label><input type="checkbox" name="share_place" style="width:auto"> <span data-t="sharePlace"></span></label>
+        <p class="meta" data-t="placeNote"></p>
+        <button class="main" type="submit" data-t="send"></button>
+      </form>
+      <p class="meta" id="outbox"></p>
+      <p class="err" id="err"></p>
+    </section>
+    <section>
+      <h2 data-t="family"></h2>
+      <div id="board"></div>
+      <label data-t="yourName"></label><input id="myName" maxlength="60" value="Aina (demo)">
+      <button class="main" id="bNew" data-t="newFamily"></button>
+      <label data-t="code"></label><input id="code" maxlength="20">
+      <button class="main" id="bJoin" data-t="join"></button>
+    </section>
+  </div>
+  <div>
+    <div class="box">
+      <h2 data-t="responder"></h2>
+      <p class="advice" id="advice"></p>
+      <p class="meta" data-t="responderNote"></p>
+      <button class="main" id="bResp" data-t="asResponder"></button>
+      <span class="meta" id="totals"></span>
+    </div>
+    <div id="map"></div>
+  </div>
+</main>
+<script>
+const T = {
+  en: { title: 'Flood check-in', safe: "I'm safe", help: 'I need help', urgency: 'How urgent?', withYou: 'Who is with you?',
+    water: 'Water level', shareHealth: 'Share health needs with verified responders', offer: 'I can help with',
+    note: 'Note', sharePlace: 'Share my place', placeNote: 'Your place is the last spot you tapped on the map. Only verified responders see it.',
+    send: 'Send', family: 'Family board', yourName: 'Your name', newFamily: 'New family', code: 'Family code', join: 'Join',
+    responder: 'Responder map', responderNote: 'Verified responders only. Health needs show here and nowhere else.',
+    asResponder: 'Open as demo responder', queued: 'Waiting for signal: ', sent: 'Sent.', inWarn: 'You are in a warning area:',
+    phoneNote: 'This page acts as one phone. Open it in a second browser to be phone B.',
+    with: { adults: 'adults', children: 'children', elderly: 'elderly', disabled: 'disabled' } },
+  bm: { title: 'Daftar masuk banjir', safe: 'Saya selamat', help: 'Saya perlukan bantuan', urgency: 'Seberapa segera?', withYou: 'Siapa bersama anda?',
+    water: 'Paras air', shareHealth: 'Kongsi keperluan kesihatan dengan responder disahkan', offer: 'Saya boleh bantu dengan',
+    note: 'Nota', sharePlace: 'Kongsi lokasi saya', placeNote: 'Lokasi anda ialah tempat terakhir yang anda ketik pada peta. Hanya responder disahkan boleh melihatnya.',
+    send: 'Hantar', family: 'Papan keluarga', yourName: 'Nama anda', newFamily: 'Keluarga baru', code: 'Kod keluarga', join: 'Sertai',
+    responder: 'Peta responder', responderNote: 'Responder disahkan sahaja. Keperluan kesihatan dipaparkan di sini sahaja.',
+    asResponder: 'Buka sebagai responder demo', queued: 'Menunggu isyarat: ', sent: 'Dihantar.', inWarn: 'Anda berada dalam kawasan amaran:',
+    phoneNote: 'Halaman ini bertindak sebagai satu telefon. Buka dalam pelayar kedua untuk telefon B.',
+    with: { adults: 'dewasa', children: 'kanak-kanak', elderly: 'warga emas', disabled: 'OKU' } },
+};
+let lang = localStorage.getItem('sanad.lang') === 'bm' ? 'bm' : 'en';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// One device id per browser: check-in never waits for sign-in.
+const device = localStorage.getItem('sanad.device') || (() => { const d = 'dev' + crypto.randomUUID().replace(/-/g, ''); localStorage.setItem('sanad.device', d); return d; })();
+let status = null, picked = null, respToken = sessionStorage.getItem('sanad.respToken');
+const outbox = () => JSON.parse(localStorage.getItem('sanad.outbox') || '[]');
+const setOutbox = (o) => localStorage.setItem('sanad.outbox', JSON.stringify(o));
+
+const map = L.map('map').setView([3.1390, 101.6869], 14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+const layer = L.layerGroup().addTo(map);
+let pin = null;
+map.on('click', (e) => { picked = e.latlng; if (pin) pin.setLatLng(picked); else pin = L.marker(picked).addTo(map); checkWarn(); });
+
+function chips(id, items, name, labels) {
+  document.getElementById(id).innerHTML = items.map((v) => name === 'with'
+    ? `<label>${esc(labels ? labels[v] : v)} <input type="number" min="0" max="50" value="0" data-with="${v}" style="width:50px"></label>`
+    : `<label><input type="checkbox" name="${name}" value="${v}"> ${esc(v)}</label>`).join('');
+}
+function render() {
+  const t = T[lang];
+  document.documentElement.lang = lang === 'bm' ? 'ms' : 'en';
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t[el.dataset.t]; });
+  document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.l === lang));
+  chips('withChips', ['adults', 'children', 'elderly', 'disabled'], 'with', t.with);
+  chips('healthChips', ['asthma', 'diabetes', 'heart', 'mobility', 'pregnancy', 'dialysis', 'medicine', 'other'], 'health');
+  chips('offerChips', ['boat', 'car', 'space', 'food', 'other'], 'offers');
+  showOutbox(); loadBoard(); loadMap(); checkWarn();
+}
+document.querySelectorAll('.lang button').forEach((b) => b.onclick = () => { lang = b.dataset.l; localStorage.setItem('sanad.lang', lang); render(); });
+
+function choose(s) {
+  status = s;
+  document.getElementById('form').classList.remove('hidden');
+  document.getElementById('helpPart').classList.toggle('hidden', s !== 'need_help');
+  document.getElementById('safePart').classList.toggle('hidden', s !== 'safe');
+}
+document.getElementById('bSafe').onclick = () => choose('safe');
+document.getElementById('bHelp').onclick = () => choose('need_help');
+
+async function checkWarn() {
+  const box = document.getElementById('warn');
+  if (!picked) { box.innerHTML = ''; return; }
+  try {
+    const r = await (await fetch(`/api/warnings/at?lat=${picked.lat}&lng=${picked.lng}`)).json();
+    box.innerHTML = r.warnings.length ? `<p class="advice">${T[lang].inWarn} ${esc(r.warnings[0].title)}</p>` : '';
+  } catch { /* offline: no banner */ }
+}
+
+document.getElementById('form').onsubmit = (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const body = { client_id: crypto.randomUUID(), answered_at: Date.now(), status, name: document.getElementById('myName').value,
+    note: f.get('note'), share_place: !!f.get('share_place') && !!picked, place: picked ? { lat: picked.lat, lng: picked.lng } : null };
+  if (status === 'need_help') {
+    body.urgency = f.get('urgency'); body.water = f.get('water') || null;
+    body.with = Object.fromEntries([...document.querySelectorAll('[data-with]')].map((i) => [i.dataset.with, Number(i.value)]));
+    body.share_health = !!f.get('share_health');
+    body.health = { needs: f.getAll('health') };
+  } else body.offers = f.getAll('offers');
+  // Kept on the phone first; sent when there is signal. The server ignores a resend with the same client_id.
+  setOutbox([...outbox(), body]);
+  flush();
+};
+
+async function flush() {
+  for (const item of outbox()) {
+    try {
+      const res = await fetch('/api/checkin', { method: 'POST', headers: { 'content-type': 'application/json', 'x-device-id': device }, body: JSON.stringify(item) });
+      const out = await res.json();
+      if (!res.ok && res.status < 500) document.getElementById('err').textContent = out.error;
+      else document.getElementById('err').textContent = '';
+      if (res.status >= 500) break;
+      setOutbox(outbox().filter((x) => x.client_id !== item.client_id));
+    } catch { break; } // no signal: try again later
+  }
+  showOutbox(); loadBoard(); loadMap();
+}
+function showOutbox() {
+  const n = outbox().length;
+  document.getElementById('outbox').textContent = n ? T[lang].queued + n : '';
+}
+window.addEventListener('online', flush);
+setInterval(flush, 10000);
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, { ...opts, headers: { 'content-type': 'application/json', 'x-device-id': device, ...(opts.headers || {}) } });
+  return { ok: res.ok, body: await res.json() };
+}
+document.getElementById('bNew').onclick = async () => {
+  const r = await api('/api/checkin/families', { method: 'POST', body: JSON.stringify({ name: 'Family (demo)', member_name: document.getElementById('myName').value }) });
+  if (r.ok) { localStorage.setItem('sanad.family', r.body.id); loadBoard(); }
+};
+document.getElementById('bJoin').onclick = async () => {
+  const r = await api('/api/checkin/families/join', { method: 'POST', body: JSON.stringify({ code: document.getElementById('code').value, member_name: document.getElementById('myName').value }) });
+  document.getElementById('err').textContent = r.ok ? '' : r.body.error;
+  if (r.ok) { localStorage.setItem('sanad.family', r.body.id); loadBoard(); }
+};
+async function loadBoard() {
+  const id = localStorage.getItem('sanad.family'), box = document.getElementById('board');
+  if (!id) { box.innerHTML = ''; return; }
+  try {
+    const r = await api('/api/checkin/families/' + encodeURIComponent(id));
+    if (!r.ok) { box.textContent = r.body.error; return; }
+    box.innerHTML = `<p class="meta">${esc(r.body.name)} · ${T[lang].code}: <b>${esc(r.body.code)}</b></p>` + r.body.members.map((m) =>
+      `<div class="member"><span>${esc(m.name)}${m.answer ? ` <span class="meta">${new Date(m.answer.answered_at).toLocaleTimeString()}</span>` : ''}</span>
+       <span class="tag ${m.answer ? m.answer.status : ''}">${esc(m.label[lang])}</span></div>`).join('');
+  } catch { /* offline: keep the last board */ }
+}
+
+document.getElementById('bResp').onclick = async () => {
+  const r = await api('/api/demo/checkin/responder', { method: 'POST' });
+  if (r.ok) { respToken = r.body.token; sessionStorage.setItem('sanad.respToken', respToken); loadMap(); }
+};
+async function loadMap() {
+  try {
+    const tot = await api('/api/checkin/totals');
+    document.getElementById('totals').textContent = ` ${T[lang].safe}: ${tot.body.safe} · ${T[lang].help}: ${tot.body.need_help}`;
+    if (!respToken) return;
+    const r = await api('/api/checkin/map', { headers: { authorization: 'Bearer ' + respToken } });
+    if (!r.ok) return;
+    document.getElementById('advice').textContent = r.body.advice[lang];
+    layer.clearLayers();
+    for (const p of r.body.needs) {
+      const h = p.health ? `<br>Health: ${esc(p.health.needs.join(', '))}` : '';
+      L.circleMarker([p.place.lat, p.place.lng], { radius: 9, color: '#c62828', fillOpacity: 0.8 })
+        .bindPopup(`<b>${esc(p.name)}</b> · ${esc(p.urgency)}<br>Water: ${esc(p.water || '-')} · With: ${esc(JSON.stringify(p.with))}${h}<br>${esc(p.note)}`).addTo(layer);
+    }
+    for (const p of r.body.resources) {
+      L.circleMarker([p.place.lat, p.place.lng], { radius: 8, color: '#1b7f3b', fillOpacity: 0.8 })
+        .bindPopup(`<b>${esc(p.name)}</b><br>${esc(p.offers.join(', '))}<br>${esc(p.note)}`).addTo(layer);
+    }
+  } catch { /* offline */ }
+}
+
+render();
+flush();
+setInterval(() => { loadBoard(); loadMap(); }, 10000);
+</script>
+</body>
+</html>

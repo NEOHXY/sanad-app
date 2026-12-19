@@ -20,7 +20,7 @@ async function boot(t) {
   app.use(accounts({ db, now, demoRoutes: true }));
   app.use(warnings({ db, now, demoRoutes: true }));
   const server = await new Promise((res) => { const s = app.listen(0, () => res(s)); });
-  t.after(() => server.close());
+  t.after(() => new Promise((res) => server.close(res)).then(() => db.close()));
   const base = `http://127.0.0.1:${server.address().port}`;
   const call = async (method, url, body, token) => {
     const r = await fetch(base + url, { method,

@@ -256,5 +256,5 @@ function seedDemo(db, now) {
 
 module.exports = {
   LEVELS, ADVICE, WarningError, ensureSchema, canPublish, publish, get, listActive, activeAt, end, verify,
-  distanceM, demoSender, seedDemo,
+  distanceM, demoSender, seedDemo, DEMO_PHONE,
 };
