@@ -100,8 +100,34 @@ async function render(data) {
     ${i.kind === 'manual' ? '🆘' : '⚠️'} ${esc(i.id)} · ${t('st_' + i.status)}</button>`).join('')}</div>`;
   const d = await SANAD.api('/api/coordinator/incidents/' + encodeURIComponent(sel));
   roster = (await SANAD.api('/api/coordinator/volunteers?incident=' + encodeURIComponent(sel))).volunteers;
+  // New heartbeats redraw this view every few seconds. Keep what the coordinator is still typing or ticking.
+  const kept = drawn === sel ? formState() : null;
   root.innerHTML = list + detail(d.incident, d.hints);
+  drawn = sel;
+  if (kept) restoreForm(kept);
   SANAD.afterRender(d.incident);
+}
+
+let drawn = null;
+function formState() {
+  const v = (id) => { const e = document.getElementById(id); return e ? e.value : null; };
+  const boxes = {};
+  document.querySelectorAll('input[data-k]').forEach(b => { if (!b.disabled) boxes[b.dataset.k] = b.checked; });
+  const a = document.activeElement;
+  const focus = a && a.id && ['confirmed', 'note'].includes(a.id) ? { id: a.id, start: a.selectionStart, end: a.selectionEnd } : null;
+  return { outcome: v('outcome'), confirmed: v('confirmed'), note: v('note'), boxes, focus };
+}
+function restoreForm(s) {
+  for (const id of ['outcome', 'confirmed', 'note']) {
+    const e = document.getElementById(id);
+    if (e && !e.disabled && s[id]) e.value = s[id];
+  }
+  const c = document.getElementById('confirmed');
+  if (c) c.style.display = s.outcome === 'safe' ? '' : 'none';
+  document.querySelectorAll('input[data-k]').forEach(b => { if (!b.disabled && s.boxes[b.dataset.k]) b.checked = true; });
+  checks();
+  const f = s.focus && document.getElementById(s.focus.id);
+  if (f && !f.disabled) { f.focus(); f.setSelectionRange(s.focus.start, s.focus.end); }
 }
 
 function pick(id) { sel = id; err = ''; danger = false; poller.refresh(); }

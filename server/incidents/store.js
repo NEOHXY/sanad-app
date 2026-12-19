@@ -188,7 +188,7 @@ function recordLateSafe(db, tripId, now) {
 
 /** Req 7.4: End Trip keeps open alerts open. Only adds a timeline line. */
 function recordTripEnded(db, tripId, now) {
-  const rows = db.prepare(`SELECT id FROM incidents WHERE trip_id = ? AND trip_ended_at IS NULL`).all(tripId);
+  const rows = db.prepare(`SELECT id FROM incidents WHERE trip_id = ? AND trip_ended_at IS NULL AND coord_status != 'resolved'`).all(tripId);
   for (const row of rows) {
     db.prepare('UPDATE incidents SET trip_ended_at = ?, updated_at = ? WHERE id = ?').run(now, now, row.id);
     addTimeline(db, row.id, now, 'driver', 'driver', 'trip_ended', 'Monitoring stopped. Alert stays open.');
