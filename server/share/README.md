@@ -30,7 +30,7 @@ The PNG is drawn from the same SVG by `@resvg/resvg-js` with the machine's own f
 app.use(require('../share/router')({ db, now }));
 ```
 
-The router calls T14's `ensureSchema`, so it works even before the programs router is mounted. "Open in Sanad" needs T14's `/programs` page to be mounted too.
+The router calls T14's `ensureSchema`, so it works even before the programs router is mounted. `server/src/app.js` mounts both, so "Open in Sanad" reaches T14's `/programs` page (tested in `server/test/share-programs.test.js`).
 
 The link's web address comes from `SANAD_PUBLIC_URL` (for example `https://sanad.example`). If it isn't set, the host that was asked is used. The real address is still TODO (see T16 note).
 
